@@ -1,5 +1,7 @@
-# MAP v3 | project=DetProf-stand | entry=- | loc=19/80
+# MAP v3 | project=chevron-stitch | entry=src/cli.py | loc=50/80
 # legend: U=node E=edge A=asset | col2: *=под пломбой -=живой | col5: -> = без договорных стыков (техзона) | bud:- = бюджета нет
+# W0 план: 23 узла и entry отмечены loc=0 (status:planned); entry=src/cli.py станет в W15; nb заполняется по реальным импортам
+# W1: pkg_src=src/__init__.py (метка пакета); entry пока = src/nodes/__init__.py (метка узлов + пропуск цепочки стенда run); src/cli.py — W15
 U config detprof/config.py - 94 -> raid:off bud:- entry:no nb:seals,cli
 U seals detprof/seals.py - 217 -> raid:off bud:- entry:no nb:config,cli
 U cli detprof/cli.py - 249 -> raid:off bud:- entry:no nb:main,config,seals,fixtures
@@ -17,3 +19,32 @@ U g5 detprof/g5_seams.py - 199 -> raid:off bud:- entry:no nb:g2,rules,schema
 U build detprof/build.py - 244 -> raid:off bud:- entry:no nb:bench,config,fixtures,heatmap,probe,seals,wavelock
 U brief detprof/brief.py - 99 -> raid:off bud:- entry:no nb:config,seals,wavelock
 U wavelock detprof/wavelock.py - 220 -> raid:off bud:- entry:no nb:config,seals
+U errors src/errors.py - 97 -> raid:off bud:- entry:no nb:-
+U textio src/textio.py - 200 -> raid:off bud:- entry:no nb:errors
+U raster src/raster.py - 190 -> raid:off bud:- entry:no nb:errors
+U resample src/resample.py - 244 -> raid:off bud:- entry:no nb:raster,errors
+U decode_png src/nodes/decode_png.py - 241 -> raid:off bud:- entry:no nb:png_filters,errors,raster
+U png_filters src/nodes/png_filters.py - 122 -> raid:off bud:- entry:no nb:errors
+U decode_bmp src/nodes/decode_bmp.py - 218 -> raid:off bud:- entry:no nb:errors,raster
+U decode_ppm src/nodes/decode_ppm.py - 206 -> raid:off bud:- entry:no nb:errors,raster
+U encode_png src/nodes/encode_png.py - 155 -> raid:off bud:- entry:no nb:errors,raster
+U load_image src/nodes/load_image.py - 155 -> raid:off bud:- entry:no nb:errors,decode_png,decode_bmp,decode_ppm
+U svg_path src/nodes/svg_path.py - 250 -> raid:off bud:- entry:no nb:svg_arc,errors
+U svg_arc src/nodes/svg_arc.py - 172 -> raid:off bud:- entry:no nb:errors
+U svg_scene src/nodes/svg_scene.py - 250 -> raid:off bud:- entry:no nb:svg_xform,svg_path,errors
+U svg_xform src/nodes/svg_xform.py - 173 -> raid:off bud:- entry:no nb:errors
+U svg_raster src/nodes/svg_raster.py - 239 -> raid:off bud:- entry:no nb:svg_scene,raster,errors
+U catalog src/nodes/catalog.py - 186 -> raid:off bud:- entry:no nb:errors
+U color_metric src/nodes/color_metric.py - 171 -> raid:off bud:- entry:no nb:errors,catalog
+U quantize src/nodes/quantize.py - 192 -> raid:off bud:- entry:no nb:median_cut,color_metric,load_image,errors,raster
+U median_cut src/nodes/median_cut.py - 149 -> raid:off bud:- entry:no nb:errors
+U params src/params.py - 250 -> raid:off bud:- entry:no nb:errors,catalog
+U map_threads src/nodes/map_threads.py - 159 -> raid:off bud:- entry:no nb:errors,catalog,color_metric
+U stitch src/nodes/stitch.py - 205 -> raid:off bud:- entry:no nb:errors
+U fills src/nodes/fills.py - 165 -> raid:off bud:- entry:no nb:errors
+U fill_chevron src/nodes/fill_chevron.py - 201 -> raid:off bud:- entry:no nb:fills,errors
+U render_fill src/nodes/render_fill.py - 211 -> raid:off bud:- entry:no nb:stitch,fill_chevron,fills,raster,errors
+U engine src/engine.py - 183 -> raid:off bud:- entry:no nb:errors,params,textio,raster,resample,catalog,load_image,svg_scene,svg_raster,quantize,map_threads,fill_chevron,render_fill,encode_png
+U cli_main src/cli.py - 83 -> raid:off bud:- entry:yes nb:engine,textio,errors
+U pkg_src src/__init__.py - 5 -> raid:off bud:- entry:no nb:-
+U entry src/nodes/__init__.py - 14 -> raid:off bud:- entry:no nb:-

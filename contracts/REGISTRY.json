@@ -1,5 +1,243 @@
 {
   "v": 3,
-  "note": "Единственный источник истины по контрактам (I-4). Боевые ID контрактов вносятся волнами CONTRACT с одобрением заказчика.",
-  "contracts": {}
+  "project": "chevron-stitch",
+  "phase": 1,
+  "note": "Единственный источник истины по плану узлов и обещаниям формата (I-4). Боевые ID контрактов вносятся в раздел contracts волнами CONTRACT только с одобрением заказчика; до одобрения раздел пуст. Статус planned значит: узел запланирован, файла ещё нет. Узлов 23: 17 в src/nodes и 6 общих модулей; ещё 3 файла поддержки (две метки пакетов и точка входа cli) в счёт 23 не входят.",
+  "contracts": {},
+  "nodes": {
+    "errors": {
+      "path": "src/errors.py",
+      "wave": "W1",
+      "status": "planned",
+      "role": "ошибка движка ChevronError, карта сообщений на русском, коды выхода 0/2/3/4"
+    },
+    "textio": {
+      "path": "src/textio.py",
+      "wave": "W1",
+      "status": "planned",
+      "role": "ввод-вывод UTF-8 с переводом строк LF; детерминированный JSON, float округляется до 6 знаков"
+    },
+    "raster": {
+      "path": "src/raster.py",
+      "wave": "W2",
+      "status": "planned",
+      "role": "растр RGB + альфа: маска прозрачности, наложение на фон, отпечаток sha256"
+    },
+    "resample": {
+      "path": "src/resample.py",
+      "wave": "W3",
+      "status": "planned",
+      "role": "подгонка к (width, height): contain, cover, stretch; уменьшение билинейное, увеличение по ближайшему"
+    },
+    "decode_png": {
+      "path": "src/nodes/decode_png.py",
+      "wave": "W4",
+      "status": "planned",
+      "role": "чтение PNG 8 бит типов 0/2/3/4/6, фильтры 0-4, проверка CRC, распаковка zlib"
+    },
+    "decode_bmp": {
+      "path": "src/nodes/decode_bmp.py",
+      "wave": "W5",
+      "status": "planned",
+      "role": "чтение BMP 24/32 бита без сжатия и 8 бит с палитрой"
+    },
+    "decode_ppm": {
+      "path": "src/nodes/decode_ppm.py",
+      "wave": "W5",
+      "status": "planned",
+      "role": "чтение PPM P6 и P3"
+    },
+    "encode_png": {
+      "path": "src/nodes/encode_png.py",
+      "wave": "W6",
+      "status": "planned",
+      "role": "запись PNG RGB8"
+    },
+    "load_image": {
+      "path": "src/nodes/load_image.py",
+      "wave": "W6",
+      "status": "planned",
+      "role": "определение формата по первым байтам (SVG/PNG/BMP/PPM) и вызов нужного читателя"
+    },
+    "svg_path": {
+      "path": "src/nodes/svg_path.py",
+      "wave": "W7",
+      "status": "planned",
+      "role": "разбор пути SVG: M/L/H/V/C/S/Q/T/Z, абсолютные и относительные"
+    },
+    "svg_arc": {
+      "path": "src/nodes/svg_arc.py",
+      "wave": "W7",
+      "status": "planned",
+      "role": "разбор эллиптической дуги A в пути SVG"
+    },
+    "svg_scene": {
+      "path": "src/nodes/svg_scene.py",
+      "wave": "W8",
+      "status": "planned",
+      "role": "разбор XML (xml.etree.ElementTree): преобразования, наследование стилей, фигуры"
+    },
+    "svg_raster": {
+      "path": "src/nodes/svg_raster.py",
+      "wave": "W9",
+      "status": "planned",
+      "role": "растеризация SVG: построчная заливка nonzero/evenodd, сглаживание 2x2, обводки"
+    },
+    "catalog": {
+      "path": "src/nodes/catalog.py",
+      "wave": "W10",
+      "status": "planned",
+      "role": "встроенный каталог 64 классических цветов пряжи (hex и названия, расстояние redmean >= 24)"
+    },
+    "color_metric": {
+      "path": "src/nodes/color_metric.py",
+      "wave": "W10",
+      "status": "planned",
+      "role": "расстояние redmean и таблица на 15 бит"
+    },
+    "quantize": {
+      "path": "src/nodes/quantize.py",
+      "wave": "W11",
+      "status": "planned",
+      "role": "детерминированное сокращение цветов до 1..16 кластеров (median cut); метка 255 — прозрачный фон"
+    },
+    "params": {
+      "path": "src/params.py",
+      "wave": "W12",
+      "status": "planned",
+      "role": "проверка заявки RenderRequest v1; слияние стиля и калибровки"
+    },
+    "map_threads": {
+      "path": "src/nodes/map_threads.py",
+      "wave": "W12",
+      "status": "planned",
+      "role": "подбор цвета каталога к кластерам и ручные переопределения"
+    },
+    "stitch": {
+      "path": "src/nodes/stitch.py",
+      "wave": "W13",
+      "status": "planned",
+      "role": "одиночный стежок-веретено: профиль, объём, блик, прокол, зерно; таблицы 257 значений"
+    },
+    "fills": {
+      "path": "src/nodes/fills.py",
+      "wave": "W13",
+      "status": "planned",
+      "role": "реестр сменных заливок и образец Sample(u, v_px, k1, k2, extra)"
+    },
+    "fill_chevron": {
+      "path": "src/nodes/fill_chevron.py",
+      "wave": "W14",
+      "status": "planned",
+      "role": "раскладка шевронной глади; регистрируется как chevron_satin"
+    },
+    "render_fill": {
+      "path": "src/nodes/render_fill.py",
+      "wave": "W14",
+      "status": "planned",
+      "role": "быстрая сборка пикселей кадра по образцам заливки"
+    },
+    "engine": {
+      "path": "src/engine.py",
+      "wave": "W15",
+      "status": "planned",
+      "role": "сборка всей цепочки render_request и запись before.png, after.png, result.json"
+    }
+  },
+  "support": {
+    "package_src": {
+      "path": "src/__init__.py",
+      "wave": "W1",
+      "status": "planned",
+      "role": "метка пакета src"
+    },
+    "package_nodes": {
+      "path": "src/nodes/__init__.py",
+      "wave": "W1",
+      "status": "planned",
+      "role": "метка пакета узлов"
+    },
+    "cli": {
+      "path": "src/cli.py",
+      "wave": "W15",
+      "status": "planned",
+      "role": "точка входа без экрана: python -m src.cli"
+    }
+  },
+  "exit_codes": {
+    "status": "proposed",
+    "map": {
+      "0": "успех",
+      "2": "ошибка входа: файл не найден, не читается, неизвестный формат",
+      "3": "ошибка данных изображения: повреждённый или неподдерживаемый файл",
+      "4": "ошибка параметров заявки"
+    }
+  },
+  "artifacts": {
+    "files": ["before.png", "after.png", "result.json"],
+    "png": "RGB8, без альфа-канала",
+    "result_json": "детерминированный: ключи по алфавиту, float округлён до 6 знаков, UTF-8, LF"
+  },
+  "style": {
+    "merge_order": ["DEFAULT_STYLE", "stitch.style", "stitch.calibration.overrides"],
+    "unknown_key": "отказ (ChevronError)",
+    "defaults": {
+      "taper_p": 2.2,
+      "taper_q": 0.65,
+      "puncture_k": 0.35,
+      "ambient": 0.52,
+      "diffuse": 0.48,
+      "sheen": 0.22,
+      "spec_exp": 6.0,
+      "fiber_amp": 0.06,
+      "stitch_amp": 0.07,
+      "gap_thread": 0.34,
+      "gap_bg": 0.30,
+      "min_half_px": 0.5
+    },
+    "ranges": {
+      "taper_p": [1.0, 6.0],
+      "taper_q": [0.1, 3.0],
+      "puncture_k": [0.0, 1.0],
+      "ambient": [0.0, 1.5],
+      "diffuse": [0.0, 1.5],
+      "sheen": [0.0, 1.0],
+      "spec_exp": [1.0, 32.0],
+      "fiber_amp": [0.0, 0.5],
+      "stitch_amp": [0.0, 0.5],
+      "gap_thread": [0.0, 1.0],
+      "gap_bg": [0.0, 1.0],
+      "min_half_px": [0.0, 4.0]
+    }
+  },
+  "fills": {
+    "interface": {
+      "sample": "Sample(u, v_px, k1, k2, extra)",
+      "fields": {
+        "u": "float от -1 до 1: вдоль стежка, -1 вход иглы, +1 выход",
+        "v_px": "float: смещение поперёк стежка в пикселях от оси",
+        "k1": "int: ключ зерна волокна (детерминированный целочисленный хеш)",
+        "k2": "int: ключ зерна стежка",
+        "extra": "float: множитель стратегии, по умолчанию 1.0"
+      },
+      "strategy_methods": ["name", "samples(request, layout)"],
+      "registry_api": ["register(name, cls)", "get(name)", "names()"]
+    },
+    "registered": {
+      "chevron_satin": {
+        "class": "ChevronSatinFill",
+        "file": "src/nodes/fill_chevron.py",
+        "wave": "W14",
+        "status": "planned"
+      }
+    },
+    "future": ["tatami", "satin_direction", "contour"],
+    "rule": "новая заливка регистрируется в fills.py и не меняет stitch.py"
+  },
+  "stand_adapter": {
+    "entry": "run(data: bytes) -> bytes",
+    "output": "детерминированный JSON (UTF-8, LF, float до 6 знаков)",
+    "float_decimals": 6,
+    "note": "нужен стенду для эталонов, замера скорости и цепочки узлов; типизированные функции узла остаются основным API движка"
+  }
 }
