@@ -1,0 +1,68 @@
+{
+  "cases": [
+    {
+      "id": "05_svg_shapes",
+      "input": {
+        "name": "input.svg",
+        "kind": "text",
+        "data": [
+          "<svg width=\"8\" height=\"8\" viewBox=\"0 0 8 8\">",
+          "<style>.red{fill:#ff0000}.blue{fill:#0000ff}</style>",
+          "<rect width=\"8\" height=\"8\" fill=\"#ffffff\"/>",
+          "<path class=\"red\" d=\"M1 1H7V7H1Z M3 3H5V5H3Z\" fill-rule=\"evenodd\"/>",
+          "<circle class=\"blue\" cx=\"6\" cy=\"6\" r=\"1\"/>",
+          "</svg>"
+        ]
+      },
+      "request": {
+        "version": 1,
+        "colors": 3,
+        "width": 8,
+        "height": 8,
+        "fit": "contain"
+      },
+      "expected": {
+        "format": "svg",
+        "width": 8,
+        "height": 8,
+        "fit": "contain",
+        "requested_colors": 3,
+        "color_count": 3,
+        "transparent_pixels": 0
+      },
+      "repeat": true
+    },
+    {
+      "id": "06_svg_path_arc",
+      "input": {
+        "name": "input.svg",
+        "kind": "text",
+        "data": [
+          "<svg width=\"8\" height=\"8\" viewBox=\"0 0 8 8\">",
+          "<g transform=\"translate(1 1) scale(.75)\">",
+          "<path d=\"M0 0 H4 A2 2 0 0 1 6 2 L6 6 Z\" fill=\"#00ff00\"/>",
+          "<path d=\"M1 1 l2 0 a1 1 0 1 0 2 2 z\" fill=\"#ff0000\"/>",
+          "</g>",
+          "</svg>"
+        ]
+      },
+      "request": {
+        "version": 1,
+        "colors": 2,
+        "width": 8,
+        "height": 8,
+        "fit": "contain"
+      },
+      "expected": {
+        "format": "svg",
+        "width": 8,
+        "height": 8,
+        "fit": "contain",
+        "requested_colors": 2,
+        "color_count": 2,
+        "transparent_min": 1
+      },
+      "repeat": true
+    }
+  ]
+}

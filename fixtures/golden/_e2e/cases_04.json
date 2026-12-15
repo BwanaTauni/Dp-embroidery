@@ -1,0 +1,160 @@
+{
+  "cases": [
+    {
+      "id": "07_transparent_override",
+      "input": {
+        "name": "input.png",
+        "kind": "base64",
+        "data": [
+          "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEElEQVR42mP4z8AAQkAMBQAz",
+          "3gP98dGkCgAAAABJRU5ErkJggg=="
+        ]
+      },
+      "request": {
+        "version": 1,
+        "colors": 2,
+        "width": 2,
+        "height": 2,
+        "fit": "contain",
+        "overrides": {
+          "0": "T07"
+        },
+        "stitch": {
+          "calibration": {
+            "overrides": {
+              "ambient": 0.7
+            }
+          }
+        }
+      },
+      "expected": {
+        "format": "png",
+        "width": 2,
+        "height": 2,
+        "fit": "contain",
+        "requested_colors": 2,
+        "color_count": 2,
+        "transparent_pixels": 2,
+        "overrides": [
+          {
+            "index": 0,
+            "thread": "T07"
+          }
+        ],
+        "style": {
+          "ambient": 0.7
+        },
+        "before_counts": {
+          "#FF0000": 1,
+          "#0000FF": 1,
+          "#FFFFFF": 2
+        }
+      },
+      "repeat": true
+    }
+  ],
+  "poison": [
+    {
+      "id": "01_no_input",
+      "request": {
+        "version": 1
+      },
+      "error": {
+        "type": "ChevronError",
+        "code": "input_not_found",
+        "exit": 3
+      }
+    },
+    {
+      "id": "02_bad_colors",
+      "input": {
+        "name": "input.ppm",
+        "kind": "text",
+        "data": [
+          "P3",
+          "1 1",
+          "255",
+          "0 0 0",
+          ""
+        ]
+      },
+      "request": {
+        "version": 1,
+        "colors": 17
+      },
+      "error": {
+        "type": "ChevronError",
+        "code": "invalid_params",
+        "exit": 2
+      }
+    },
+    {
+      "id": "03_unknown_thread",
+      "input": {
+        "name": "input.ppm",
+        "kind": "text",
+        "data": [
+          "P3",
+          "1 1",
+          "255",
+          "0 0 0",
+          ""
+        ]
+      },
+      "request": {
+        "version": 1,
+        "colors": 1,
+        "overrides": {
+          "0": "BAD"
+        }
+      },
+      "error": {
+        "type": "ChevronError",
+        "code": "invalid_color",
+        "exit": 2
+      }
+    },
+    {
+      "id": "04_output_file",
+      "input": {
+        "name": "input.ppm",
+        "kind": "text",
+        "data": [
+          "P3",
+          "1 1",
+          "255",
+          "0 0 0",
+          ""
+        ]
+      },
+      "request": {
+        "version": 1,
+        "colors": 1
+      },
+      "output": "file",
+      "error": {
+        "type": "ChevronError",
+        "code": "output_write",
+        "exit": 4
+      }
+    },
+    {
+      "id": "05_bad_format",
+      "input": {
+        "name": "input.bin",
+        "kind": "text",
+        "data": [
+          "not an image"
+        ]
+      },
+      "request": {
+        "version": 1
+      },
+      "error": {
+        "type": "ChevronError",
+        "code": "unsupported_format",
+        "exit": 3
+      }
+    }
+  ]
+}
