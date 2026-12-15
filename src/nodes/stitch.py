@@ -29,6 +29,7 @@ import json
 import math
 
 from src.errors import EXIT_OK, ChevronError
+import src.nodes.materials as materials
 
 NODE = "stitch"
 STEPS = 256
@@ -71,8 +72,9 @@ def _merge_style(style):
 class Shader:
     """Таблицы стежка (по 257 значений) и вычисление цвета пикселя нити."""
 
-    def __init__(self, style=None, thickness_px=3.0):
-        self.style = _merge_style(style)
+    def __init__(self, style=None, thickness_px=3.0, material=None):
+        self.style = materials.apply(_merge_style(style), material)
+        self.material = material
         if (isinstance(thickness_px, bool)
                 or not isinstance(thickness_px, (int, float))
                 or not math.isfinite(float(thickness_px))
@@ -115,6 +117,10 @@ class Shader:
                 * (1.0 + st["fiber_amp"] * (n1 - 0.5))
                 * (1.0 + st["stitch_amp"] * (n2 - 0.5)) * extra)
         spec = self.spec[ih] * dip
+        if self.material == "metallic":
+            glint = h01(k1 ^ (iu * 131), k2 ^ (ih * 2017))
+            if glint > 0.975:
+                spec += (glint - 0.975) * 12.0 * h
         out = []
         for c in _rgb(color):
             val = int(math.floor(c * base + 255.0 * spec + 0.5))
