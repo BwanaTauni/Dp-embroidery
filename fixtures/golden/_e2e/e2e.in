@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "colors": 1,
+  "input": {
+    "kind": "base64",
+    "data": "UDMKMSAxCjI1NQoyNTUgMCAwCg=="
+  },
+  "output": "build/smoke"
+}
