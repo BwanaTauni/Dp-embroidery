@@ -146,7 +146,7 @@ def pipeline(request, base=None):
     return before, after, result
 def _digest(rast):
     """Сводка файла: ширина, высота, sha256 байтов PNG."""
-    png = ep.encode_png(rast)
+    png = ep.encode_png(rast, preserve_alpha=rast.alpha is not None)
     return png, {"width": rast.width, "height": rast.height,
                  "sha256": hashlib.sha256(png).hexdigest()}
 def render_request(request, base=None):

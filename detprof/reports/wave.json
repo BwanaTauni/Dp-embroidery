@@ -1,9 +1,9 @@
 {
- "wave": "CODE:src/app.py,src/nodes/render_fill.py,MAP.md",
- "opened": "2026-12-15T17:08:08+00:00",
+ "wave": "CODE:src/nodes/encode_png.py,src/engine.py,MAP.md",
+ "opened": "2026-12-15T17:08:26+00:00",
  "allow": [
-  "src/app.py",
-  "src/nodes/render_fill.py",
+  "src/nodes/encode_png.py",
+  "src/engine.py",
   "MAP.md"
  ],
  "snapshot": {
@@ -387,7 +387,7 @@
   "src/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "src/__init__.py": "ea91ed380a7a6115d8830258853bcd2b37862fc065642c29785131920c3513cb",
   "src/__main__.py": "7c30a005542e0891c4b57af0a2ae8293dd61ee83730104da2556f5a13f060ca8",
-  "src/app.py": "0176675a775b043cac1feeb96fdcab0833a10fc5832fefcd6628f15d7cf4e966",
+  "src/app.py": "727be14e60f12a24bd6d9b65a9bb84736a5fbf67780a33ed46c841aa605f5c7d",
   "src/cli.py": "50a721063e113c01431b5d87dd067a98d72440d1bf0a954a0e9327f40bce974b",
   "src/engine.py": "f5d1008db85ff34a098cae705b7b2683c40f3fe21560a94b2762f876b86a76d4",
   "src/errors.py": "4b523c98f227978b505da6c41011ae6bcb400c19f05cd80d52729d81549eac3d",
@@ -429,7 +429,7 @@
  },
  "backed": [
   "MAP.md",
-  "src/app.py",
-  "src/nodes/render_fill.py"
+  "src/engine.py",
+  "src/nodes/encode_png.py"
  ]
 }

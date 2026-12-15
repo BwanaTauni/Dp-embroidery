@@ -27,7 +27,7 @@ U decode_png src/nodes/decode_png.py - 241 -> raid:off bud:- entry:no nb:png_fil
 U png_filters src/nodes/png_filters.py - 122 -> raid:off bud:- entry:no nb:errors
 U decode_bmp src/nodes/decode_bmp.py - 218 -> raid:off bud:- entry:no nb:errors,raster
 U decode_ppm src/nodes/decode_ppm.py - 206 -> raid:off bud:- entry:no nb:errors,raster
-U encode_png src/nodes/encode_png.py - 155 -> raid:off bud:- entry:no nb:errors,raster
+U encode_png src/nodes/encode_png.py - 164 -> raid:off bud:- entry:no nb:errors,raster
 U load_image src/nodes/load_image.py - 155 -> raid:off bud:- entry:no nb:errors,decode_png,decode_bmp,decode_ppm
 U svg_path src/nodes/svg_path.py - 250 -> raid:off bud:- entry:no nb:svg_arc,errors
 U svg_arc src/nodes/svg_arc.py - 172 -> raid:off bud:- entry:no nb:errors

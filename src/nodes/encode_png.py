@@ -32,9 +32,9 @@ def _chunk(tag, body):
     return struct.pack(">I", len(body)) + tag + body + struct.pack(">I", crc)
 
 
-def _filtered(raw, width, height):
+def _filtered(raw, width, height, channels=3):
     """Строки с байтом фильтра 0 (None): [0, пиксели строки] на каждую строку."""
-    stride = width * 3
+    stride = width * channels
     out = bytearray()
     for y in range(height):
         out.append(0)
@@ -42,7 +42,7 @@ def _filtered(raw, width, height):
     return bytes(out)
 
 
-def encode_png(raster):
+def encode_png(raster, preserve_alpha=False):
     """Raster -> байты PNG RGB8 (непрозрачный; прозрачное — на белом фоне)."""
     if not isinstance(raster, Raster):
         raise ChevronError("params.invalid", "encode_png: ждётся Raster")
@@ -50,9 +50,18 @@ def encode_png(raster):
     if not (1 <= width <= MAX_SIDE and 1 <= height <= MAX_SIDE) \
             or width * height > MAX_PIXELS:
         raise ChevronError("data.size", f"размер {width}x{height}")
-    opaque = raster.flatten((255, 255, 255)) if not raster.is_opaque() else raster
-    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
-    idat = zlib.compress(_filtered(opaque.rgb, width, height), ZLEVEL)
+    alpha = preserve_alpha and raster.alpha is not None
+    opaque = raster if alpha or raster.is_opaque() else raster.flatten((255, 255, 255))
+    raw = bytearray()
+    if alpha:
+        for i, value in enumerate(raster.alpha):
+            raw.extend(raster.rgb[i * 3:i * 3 + 3])
+            raw.append(value)
+    else:
+        raw = opaque.rgb
+    channels = 4 if alpha else 3
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 6 if alpha else 2, 0, 0, 0)
+    idat = zlib.compress(_filtered(raw, width, height, channels), ZLEVEL)
     return (SIGNATURE + _chunk(b"IHDR", ihdr) + _chunk(b"IDAT", idat)
             + _chunk(b"IEND", b""))
 
