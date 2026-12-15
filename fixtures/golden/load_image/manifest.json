@@ -1,0 +1,4 @@
+{
+ "contract": "load_image",
+ "eq": "canonical_json"
+}
