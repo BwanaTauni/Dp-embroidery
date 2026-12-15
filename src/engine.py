@@ -41,7 +41,6 @@ import src.resample as rs
 NODE = "engine"
 DEFAULT_THICKNESS = 3.0
 
-
 def load_input(data):
     """Байты входа -> ("svg", текст) или ("raster", Raster)."""
     fmt, payload = li.load_image(data, allow_svg=True)
@@ -51,11 +50,9 @@ def load_input(data):
         raise ChevronError("data.corrupt", "вход не растр")
     return fmt, payload
 
-
 def _hex(rgb):
     """[r, g, b] -> «rrggbb» строчными буквами."""
     return "%02x%02x%02x" % (rgb[0], rgb[1], rgb[2])
-
 
 def _input_raster(raw):
     """Формат, растр и сцена SVG без повторного разбора."""
@@ -64,7 +61,6 @@ def _input_raster(raw):
         scene = ss.parse_svg(payload)
         return fmt, sr.rasterize_scene(scene), scene
     return fmt, payload, None
-
 
 def _background_color(scene):
     """Непрозрачный первый прямоугольник, покрывающий весь холст, либо None."""
@@ -87,7 +83,6 @@ def _background_color(scene):
         return None
     return item["fill"]
 
-
 def _visible_labels(req, pal, scene):
     """Удалить только подтверждённый фон SVG; прозрачные метки уже равны 255."""
     labels = bytearray(pal["labels"])
@@ -107,7 +102,6 @@ def _visible_labels(req, pal, scene):
         return labels
     return bytearray(255 if value == idx else value for value in labels)
 
-
 def _studio_render(req, pal, threads, layout, scene, bg):
     """Ткань, образцы заливки и материал; старый путь вызывается отдельно."""
     labels = _visible_labels(req, pal, scene)
@@ -118,7 +112,6 @@ def _studio_render(req, pal, threads, layout, scene, bg):
                        fabric_base=req["fabric_base"], samples=samples,
                        material=req["thread_material"])
     return result, labels
-
 
 def _summary(req, request, fmt, pal, rows, labels, studio_active):
     """Сведения о картинке и реально использованных нитях."""
@@ -139,7 +132,6 @@ def _summary(req, request, fmt, pal, rows, labels, studio_active):
         if key in request:
             result[key] = req[key]
     return result
-
 
 def pipeline(request, base=None):
     """Цепочка без записи файлов -> (before, after, result)."""
@@ -165,13 +157,11 @@ def pipeline(request, base=None):
     result = _summary(req, request, fmt, pal, rows, labels, studio_active)
     return before, after, result
 
-
 def _digest(rast):
     """Сводка файла: ширина, высота, sha256 байтов PNG."""
     png = ep.encode_png(rast)
     return png, {"width": rast.width, "height": rast.height,
                  "sha256": hashlib.sha256(png).hexdigest()}
-
 
 def render_request(request, base=None):
     """Полная заявка -> записать три файла и вернуть словарь result.json."""
@@ -187,7 +177,6 @@ def render_request(request, base=None):
     tio.save_bytes(out_dir / "after.png", after_png)
     tio.save_json(out_dir / "result.json", result)
     return result
-
 
 def run(data):
     """Приём стенда: конверт {"node": "engine", "request": {...}} -> сводка."""
