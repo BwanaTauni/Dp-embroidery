@@ -1,9 +1,8 @@
 {
- "wave": "CODE:tests/test_stitch_controls.py,tests/test_phase4.py,MAP.md",
- "opened": "2026-12-15T16:49:03+00:00",
+ "wave": "CODE:src/studio_params.py,MAP.md",
+ "opened": "2026-12-15T16:50:19+00:00",
  "allow": [
-  "tests/test_stitch_controls.py",
-  "tests/test_phase4.py",
+  "src/studio_params.py",
   "MAP.md"
  ],
  "snapshot": {
@@ -11,7 +10,7 @@
   ".gitattributes": "1a1dbe176bc233b499d35a57db7513f2941c99ab9759f177830c9149be99005b",
   "AGENT.md": "97bfe61d067d5cda03ed9959c7eb7ebeae1c3b621a5902ceab3222085e5bed00",
   "CONSTITUTION.md": "cbadfe6762a4ce853093226a6d5c9821bdf8804a328a45966bdd67823d612b23",
-  "MAP.md": "01bf7916d4f358e75866074bc87feeb7a78195096fd12069e01f51b0b3347b8a",
+  "MAP.md": "bcc7f1480127ed3a91e48f2afa663270acad366336afe36afead1a750d61b6cc",
   "README.md": "5c52594ffcc8a8bc3228205ba2e5159fec856ab9cfddf7d7b75ff1e0c8c96f1f",
   "contracts/REGISTRY.json": "55ac182b273897ebeba4771dbaa7b301d35ec6f50a674047cc2d7bc73d0bbddb",
   "demo/MAP.md": "fe291c088be149774ba9a98a2b976ba60de97011ef02628da143989bf8a9ee8b",
@@ -423,10 +422,11 @@
   "src/resample.py": "d7ddcfabfa8332bb49ba09501174ce056b3b4067a05ee1d897df5ca69171f948",
   "src/studio_params.py": "6bdc34c8fe97833bd2bcdf646dbb73f3d436ad400505c31b2e7a25aeffd18156",
   "src/textio.py": "8b7624534fdff7881b7404ef1e8abf24e1467e9ca5605668488f03ea4a3abed1",
-  "tests/test_stitch_controls.py": "b39ea1f0be0fce134911deda1db10d63f552aac05a9a8e68e9ce6a85e65fe840"
+  "tests/test_phase4.py": "6d1af1c9a2ade47d06e64a5108351fdc92496ce9ece46c554cc172134a0f6ee4",
+  "tests/test_stitch_controls.py": "cd2955e87a7cae1d16897a4a416642b37fc2ecceaab998d71fbd0d593ec11a21"
  },
  "backed": [
   "MAP.md",
-  "tests/test_stitch_controls.py"
+  "src/studio_params.py"
  ]
 }

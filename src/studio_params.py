@@ -1,4 +1,4 @@
-"""Проверка дополнительных параметров студии; пока не меняют отрисовку."""
+"""Проверка дополнительных параметров студии для двигателя вышивки."""
 import math
 
 from src.errors import ChevronError
@@ -14,7 +14,7 @@ DEFAULTS = {'max_stitch_len_px': 16.0, 'fill_mode': 'auto',
 
 
 def validate(obj):
-    """Проверить и вернуть только пять будущих настроек студии."""
+    """Проверить и вернуть пять настроек студии."""
     result = {key: obj.get(key, DEFAULTS[key]) for key in KEYS}
     length = result['max_stitch_len_px']
     if (isinstance(length, bool) or not isinstance(length, (int, float))
