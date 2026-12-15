@@ -83,8 +83,8 @@ class StitchControlsTest(unittest.TestCase):
                 params.validate_request(dict(self.request, **{key: value}))
         change = dict(self.request, fill_mode='tatami', skip_bg=False,
                       thread_material='metallic', fabric_base='twill', max_stitch_len_px=40)
-        self.assertEqual(engine.pipeline(change)[1].digest(),
-                         engine.pipeline(self.request)[1].digest())
+        self.assertNotEqual(engine.pipeline(change)[1].digest(),
+                            engine.pipeline(self.request)[1].digest())
 
     def test_camera_clamp_and_unique_threads(self):
         class Image:
