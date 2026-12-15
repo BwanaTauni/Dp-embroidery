@@ -19,6 +19,14 @@ from src.gui_canvas import PreviewCanvas
 from src.gui_palette import ThreadPalette
 
 
+FILL_MODES = {'Авто: Гладь + Татами': 'auto', 'Гладь (Satin)': 'satin',
+              'Застил Татами': 'tatami', 'Шеврон': 'chevron'}
+MATERIALS = {'Полиэстер': 'polyester', 'Вискоза / Шёлк': 'rayon',
+             'Хлопок (матовый)': 'cotton', 'Металлик': 'metallic'}
+FABRICS = {'Фетр тёмный': 'felt_dark', 'Фетр светлый': 'felt_light',
+           'Габардин': 'gabardine', 'Саржа / Твил': 'twill'}
+
+
 class Application:
     """Настройки заявки, фоновый расчёт, просмотр и сохранение результата."""
 
@@ -27,7 +35,8 @@ class Application:
             raise RuntimeError('Для окна нужен tkinter в составе Python')
         self.root = root
         self.root.title('Chevron Stitch Renderer')
-        self.root.geometry('1100x750')
+        self.root.geometry('1200x820')
+        self._theme()
         self.input_path = None
         self.saved_output = None
         self.results = queue.Queue()
@@ -38,12 +47,35 @@ class Application:
         self.colors = tk.DoubleVar(value=8)
         self.thickness = tk.DoubleVar(value=3.0)
         self.angle = tk.DoubleVar(value=0.0)
+        self.max_stitch = tk.DoubleVar(value=16.0)
+        self.fill_mode = tk.StringVar(value='Авто: Гладь + Татами')
+        self.material = tk.StringVar(value='Полиэстер')
+        self.fabric = tk.StringVar(value='Фетр тёмный')
+        self.skip_bg = tk.BooleanVar(value=True)
         self.sheen = tk.DoubleVar(value=0.22)
         self.puncture = tk.DoubleVar(value=0.35)
         self.status = tk.StringVar(value='Откройте изображение')
         self._layout()
         self.root.protocol('WM_DELETE_WINDOW', self._close)
         self.root.after(100, self._poll)
+
+    def _theme(self):
+        self.root.configure(bg='#1e1e1e')
+        style = ttk.Style(self.root)
+        style.theme_use('clam')
+        style.configure('.', background='#2b2b2b', foreground='#f0f0f0',
+                        fieldbackground='#383838', bordercolor='#383838')
+        style.configure('TEntry', foreground='#ffffff', fieldbackground='#383838',
+                        insertcolor='#ffffff', bordercolor='#383838', lightcolor='#383838')
+        style.map('TEntry', bordercolor=[('focus', '#3b82f6')],
+                  lightcolor=[('focus', '#3b82f6')])
+        style.configure('TCombobox', foreground='#ffffff', fieldbackground='#383838')
+        style.map('TCombobox', fieldbackground=[('readonly', '#383838')],
+                  foreground=[('readonly', '#ffffff')])
+        style.map('TButton', background=[('active', '#3b82f6')])
+        self.root.option_add('*TCombobox*Listbox.background', '#383838')
+        self.root.option_add('*TCombobox*Listbox.foreground', '#ffffff')
+        self.root.option_add('*TCombobox*Listbox.selectBackground', '#3b82f6')
 
     def _layout(self):
         top = ttk.Frame(self.root, padding=8)
@@ -55,28 +87,56 @@ class Application:
         ttk.Button(top, text='Сохранить результат (PNG)', command=self._save).pack(side='right')
         controls = ttk.Frame(self.root, padding=8)
         controls.pack(fill='x')
-        self._slider(controls, 'Количество ниток', self.colors, 1, 16)
+        self._slider(controls, 'Количество ниток', self.colors, 1, 16, integer=True)
         self._slider(controls, 'Толщина нити, пкс', self.thickness, 1.5, 8.0)
+        self._slider(controls, 'Макс. длина стежка, пкс', self.max_stitch, 4, 40)
         self._slider(controls, 'Угол застила, °', self.angle, 0, 180)
         self._slider(controls, 'Блик', self.sheen, 0, 1)
         self._slider(controls, 'Глубина прокола', self.puncture, 0, 1)
-        self.render_button = ttk.Button(controls, text='Перерисовать', command=self._render)
-        self.render_button.pack(side='right')
+        self._materials()
         self.palette = ThreadPalette(self.root, on_change=lambda _: self._render())
         self.palette.pack(fill='x', padx=8)
         self.preview = PreviewCanvas(self.root)
         self.preview.pack(fill='both', expand=True, padx=8, pady=8)
         ttk.Label(self.root, textvariable=self.status, anchor='w').pack(fill='x', padx=8)
 
-    def _slider(self, parent, text, var, low, high):
+    def _materials(self):
+        pane = ttk.Frame(self.root, padding=8)
+        pane.pack(fill='x')
+        for name, var, options in (('Тип застила', self.fill_mode, FILL_MODES),
+                                   ('Материал нити', self.material, MATERIALS),
+                                   ('Ткань основы', self.fabric, FABRICS)):
+            ttk.Label(pane, text=name).pack(side='left', padx=3)
+            ttk.Combobox(pane, textvariable=var, values=list(options),
+                         state='readonly', width=19).pack(side='left', padx=3)
+        ttk.Checkbutton(pane, text='Не зашивать фон', variable=self.skip_bg).pack(side='left')
+        self.render_button = ttk.Button(pane, text='Перерисовать', command=self._render)
+        self.render_button.pack(side='right')
+        ttk.Label(self.root, text='Длина, тип застила, материалы и фон — будущие настройки').pack()
+
+    def _slider(self, parent, text, var, low, high, integer=False):
         pane = ttk.Frame(parent)
         pane.pack(side='left', padx=4)
         ttk.Label(pane, text=text).pack()
+        value = ttk.Label(pane, font=('Segoe UI', 10, 'bold'))
+        value.pack()
+        def update(*_):
+            value.configure(text=str(round(var.get())) if integer else f'{var.get():.2f}')
+        var.trace_add('write', update)
+        update()
         ttk.Scale(pane, variable=var, from_=low, to=high, length=130).pack()
+        if integer:
+            ticks = tk.Canvas(pane, width=130, height=10, bg='#2b2b2b', highlightthickness=0)
+            ticks.pack()
+            for i in range(16):
+                x = 4 + i * 122 / 15
+                ticks.create_line(x, 0, x, 8, fill='#f0f0f0')
 
     def _open(self):
-        path = filedialog.askopenfilename(filetypes=[
-            ('Изображения', '*.svg *.png *.bmp *.ppm'), ('Все файлы', '*.*')])
+        path = filedialog.askopenfilename(filetypes=[('Вектор SVG', '*.svg')])
+        if path and Path(path).suffix.lower() != '.svg':
+            messagebox.showerror('Неверный файл', 'Выберите файл SVG', parent=self.root)
+            return
         if path:
             self.input_path = str(Path(path).resolve())
             self.palette.overrides.clear()
@@ -91,6 +151,10 @@ class Application:
         return {'version': 1, 'input': self.input_path, 'width': w, 'height': h,
                 'colors': round(self.colors.get()), 'fit': 'contain',
                 'thickness_px': self.thickness.get(), 'angle_deg': self.angle.get(),
+                'max_stitch_len_px': self.max_stitch.get(),
+                'fill_mode': FILL_MODES[self.fill_mode.get()],
+                'thread_material': MATERIALS[self.material.get()],
+                'fabric_base': FABRICS[self.fabric.get()], 'skip_bg': self.skip_bg.get(),
                 'overrides': {str(k): v for k, v in self.palette.get_overrides().items()},
                 'stitch': {'style': {'sheen': self.sheen.get(),
                                      'puncture_k': self.puncture.get()}}}

@@ -15,6 +15,7 @@ import math
 
 from src.errors import EXIT_OK, ChevronError
 import src.nodes.catalog as catalog
+import src.studio_params as studio
 
 NODE = "params"
 VERSION = 1
@@ -24,7 +25,7 @@ FITS = ("contain", "cover", "stretch")
 LABEL_MAX = 15
 REQUIRED = ("version", "input", "width", "height", "colors")
 OPTIONAL = ("output", "fit", "background", "fill", "overrides", "stitch",
-            "thickness_px", "angle_deg")
+            "thickness_px", "angle_deg") + studio.KEYS
 DEFAULT_STYLE = {
     "taper_p": 2.2, "taper_q": 0.65, "puncture_k": 0.35, "ambient": 0.52,
     "diffuse": 0.48, "sheen": 0.22, "spec_exp": 6.0, "fiber_amp": 0.06,
@@ -177,9 +178,8 @@ def validate_request(obj):
         "fit": fit, "fill": fill,
         "background": _color_field(obj.get("background", "#ffffff"), "background"),
         "overrides": normalize_overrides(obj.get("overrides")),
-        "style": blend_style(obj.get("stitch")),
+        "style": blend_style(obj.get("stitch")), **studio.validate(obj),
     }
-
 def run(data):
     """Приём стенда: конверт {"node": "params", "request": {...}} -> сводка."""
     try:

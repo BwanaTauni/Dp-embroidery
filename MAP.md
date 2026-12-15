@@ -38,7 +38,7 @@ U catalog src/nodes/catalog.py - 186 -> raid:off bud:- entry:no nb:errors
 U color_metric src/nodes/color_metric.py - 171 -> raid:off bud:- entry:no nb:errors,catalog
 U quantize src/nodes/quantize.py - 192 -> raid:off bud:- entry:no nb:median_cut,color_metric,load_image,errors,raster
 U median_cut src/nodes/median_cut.py - 149 -> raid:off bud:- entry:no nb:errors
-U params src/params.py - 250 -> raid:off bud:- entry:no nb:errors,catalog
+U params src/params.py - 250 -> raid:off bud:- entry:no nb:errors,catalog,studio_params
 U map_threads src/nodes/map_threads.py - 159 -> raid:off bud:- entry:no nb:errors,catalog,color_metric
 U stitch src/nodes/stitch.py - 205 -> raid:off bud:- entry:no nb:errors
 U fills src/nodes/fills.py - 165 -> raid:off bud:- entry:no nb:errors
@@ -50,7 +50,7 @@ U pkg_src src/__init__.py - 5 -> raid:off bud:- entry:no nb:-
 U entry src/nodes/__init__.py - 14 -> raid:off bud:- entry:no nb:-
 U gui_canvas src/gui_canvas.py - 143 -> raid:off bud:- entry:no nb:-
 U gui_palette src/gui_palette.py - 95 -> raid:off bud:- entry:no nb:catalog,entry
-U app src/app.py - 183 -> raid:off bud:- entry:no nb:engine,gui_canvas,gui_palette
+U app src/app.py - 247 -> raid:off bud:- entry:no nb:engine,gui_canvas,gui_palette
 U gui_main src/__main__.py - 27 -> raid:off bud:- entry:yes nb:cli_main,app
 U tests_controls tests/test_stitch_controls.py - 88 -> raid:off bud:- entry:no nb:app,engine,params,errors
 U studio_params src/studio_params.py - 29 -> raid:off bud:- entry:no nb:errors
