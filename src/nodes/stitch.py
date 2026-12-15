@@ -30,16 +30,13 @@ import math
 
 from src.errors import EXIT_OK, ChevronError
 import src.nodes.materials as materials
+import src.thread_config as config
 
 NODE = "stitch"
-STEPS = 256
+STEPS = config.LUT_STEPS
 KEYS = ("taper_p", "taper_q", "puncture_k", "ambient", "diffuse", "sheen",
         "spec_exp", "fiber_amp", "stitch_amp", "min_half_px")
-DEFAULTS = {
-    "taper_p": 2.2, "taper_q": 0.65, "puncture_k": 0.35, "ambient": 0.52,
-    "diffuse": 0.48, "sheen": 0.22, "spec_exp": 6.0, "fiber_amp": 0.06,
-    "stitch_amp": 0.07, "min_half_px": 0.5,
-}
+DEFAULTS = dict(config.THREAD_DEFAULTS)
 
 
 def h01(k1, k2):
@@ -100,10 +97,7 @@ class Shader:
         u, v = float(sample[0]), float(sample[1])
         k1, k2 = int(sample[2]), int(sample[3])
         extra = float(sample[4]) if len(sample) > 4 else 1.0
-        if u < -1.0:
-            u = -1.0
-        elif u > 1.0:
-            u = 1.0
+        u = max(-1.0, min(1.0, u))
         iu = int(round((u + 1.0) * STEPS / 2.0))
         half = self.env[iu]
         if abs(v) > half or half <= 0.0:
@@ -119,8 +113,8 @@ class Shader:
         spec = self.spec[ih] * dip
         if self.material == "metallic":
             glint = h01(k1 ^ (iu * 131), k2 ^ (ih * 2017))
-            if glint > 0.975:
-                spec += (glint - 0.975) * 12.0 * h
+            if glint > config.GLINT_THRESHOLD:
+                spec += (glint - config.GLINT_THRESHOLD) * config.GLINT_STRENGTH * h
         out = []
         for c in _rgb(color):
             val = int(math.floor(c * base + 255.0 * spec + 0.5))

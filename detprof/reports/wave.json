@@ -1,8 +1,9 @@
 {
- "wave": "CODE:src/studio_params.py,MAP.md",
- "opened": "2026-12-15T16:50:19+00:00",
+ "wave": "CODE:src/thread_config.py,src/nodes/stitch.py,MAP.md",
+ "opened": "2026-12-15T17:03:28+00:00",
  "allow": [
-  "src/studio_params.py",
+  "src/thread_config.py",
+  "src/nodes/stitch.py",
   "MAP.md"
  ],
  "snapshot": {
@@ -420,13 +421,13 @@
   "src/params.py": "a3096663becd2a43082aebaf7d76da8c1283dade3d15135babc01260685a678b",
   "src/raster.py": "59d702b7b9d529197c327deaf976ababa922cef2975185241202771d32485fa9",
   "src/resample.py": "d7ddcfabfa8332bb49ba09501174ce056b3b4067a05ee1d897df5ca69171f948",
-  "src/studio_params.py": "6bdc34c8fe97833bd2bcdf646dbb73f3d436ad400505c31b2e7a25aeffd18156",
+  "src/studio_params.py": "e48e1ed03b40fd29e21395496a323b69c42ca7fa32043d001979c429e00be7bb",
   "src/textio.py": "8b7624534fdff7881b7404ef1e8abf24e1467e9ca5605668488f03ea4a3abed1",
   "tests/test_phase4.py": "6d1af1c9a2ade47d06e64a5108351fdc92496ce9ece46c554cc172134a0f6ee4",
   "tests/test_stitch_controls.py": "cd2955e87a7cae1d16897a4a416642b37fc2ecceaab998d71fbd0d593ec11a21"
  },
  "backed": [
   "MAP.md",
-  "src/studio_params.py"
+  "src/nodes/stitch.py"
  ]
 }
