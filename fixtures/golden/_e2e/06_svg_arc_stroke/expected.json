@@ -1,0 +1,60 @@
+{
+  "after_sha256": "00f08e8fc73f6761b7658b35eef0c2951ed3eb86686d6e06de89fb0c47546eb4",
+  "before_sha256": "0e99a0ec4da88e5af8532d720b5112609fc244ebe8ebe0b9909150ab3a9b6b91",
+  "result": {
+    "after": {
+      "file": "after.png",
+      "height": 8,
+      "sha256": "00f08e8fc73f6761b7658b35eef0c2951ed3eb86686d6e06de89fb0c47546eb4",
+      "width": 8
+    },
+    "background": "ffffff",
+    "before": {
+      "file": "before.png",
+      "height": 8,
+      "sha256": "0e99a0ec4da88e5af8532d720b5112609fc244ebe8ebe0b9909150ab3a9b6b91",
+      "width": 8
+    },
+    "colors": 16,
+    "fill": "chevron_satin",
+    "fit": "stretch",
+    "format": "svg",
+    "height": 8,
+    "labels_digest": "ee3c4e9eec75d16f6d5879e04af2cd3c9966076b018cf3a93c4596043a4974c5",
+    "output": "out",
+    "palette": [
+      {
+        "count": 4,
+        "hex": "E02020",
+        "index": 0,
+        "name": "Красный",
+        "rgb": [
+          255,
+          0,
+          0
+        ],
+        "source": "nearest",
+        "thread": 12
+      }
+    ],
+    "style": {
+      "ambient": 0.52,
+      "diffuse": 0.48,
+      "fiber_amp": 0.06,
+      "gap_bg": 0.3,
+      "gap_thread": 0.34,
+      "min_half_px": 0.5,
+      "puncture_k": 0.35,
+      "sheen": 0.22,
+      "spec_exp": 6.0,
+      "stitch_amp": 0.07,
+      "taper_p": 2.2,
+      "taper_q": 0.65
+    },
+    "threads": [
+      12
+    ],
+    "version": 1,
+    "width": 8
+  }
+}
