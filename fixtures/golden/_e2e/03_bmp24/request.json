@@ -1,0 +1,9 @@
+{
+ "version": 1,
+ "input": "input.bmp",
+ "output": "out",
+ "width": 8,
+ "height": 8,
+ "colors": 6,
+ "fit": "cover"
+}

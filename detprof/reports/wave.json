@@ -1,9 +1,9 @@
 {
- "wave": "FIXTURE:fixtures/golden/_e2e/02_png_alpha/request.json,fixtures/golden/_e2e/02_png_alpha/input.png,MAP.md",
+ "wave": "FIXTURE:fixtures/golden/_e2e/03_bmp24/request.json,fixtures/golden/_e2e/03_bmp24/input.bmp,MAP.md",
  "opened": "2026-12-15T14:53:45+00:00",
  "allow": [
-  "fixtures/golden/_e2e/02_png_alpha/request.json",
-  "fixtures/golden/_e2e/02_png_alpha/input.png",
+  "fixtures/golden/_e2e/03_bmp24/request.json",
+  "fixtures/golden/_e2e/03_bmp24/input.bmp",
   "MAP.md"
  ],
  "snapshot": {
@@ -70,6 +70,8 @@
   "fixtures/_stand/05.json": "ef3b6fe422d81a6347550103bb670f9a363bda9ae41ba21ff16e12ed5f5a4377",
   "fixtures/golden/_e2e/01_png_rgb/input.png": "8f4f256ab4c9bd2216cf4b0b8678eeaa2df97cb6710902a2d4cf9d443d5080ef",
   "fixtures/golden/_e2e/01_png_rgb/request.json": "bef3667ec5afd7c30afaddf8f568b6100cc964a3158fc0af9bdde673ead2ad20",
+  "fixtures/golden/_e2e/02_png_alpha/input.png": "e34dab13ca4ca4a9e7e88400a49d5d714cec4c7dc07a6f4ca13a694c7d09d79c",
+  "fixtures/golden/_e2e/02_png_alpha/request.json": "adc720d54350cd06b1f42792eb04788fc925884d0e6c91812b58c4232003e1da",
   "fixtures/golden/_e2e/04_ppm_p6/input.ppm": "8dee30e2caa26a23f15a2e903788b34b4bd247a15ccb4feed7ec8b3db1bc71ee",
   "fixtures/golden/_e2e/04_ppm_p6/request.json": "c310eafef8909169098f8a871b6183bad5ca74c1e1cada1edcbc13c39bad143d",
   "fixtures/golden/_e2e/05_svg_shapes/input.svg": "941d61bde422038d193cb872b1407e20297782a17bfd7c431edc3c42d65218f7",
