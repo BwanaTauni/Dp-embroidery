@@ -43,7 +43,7 @@ U map_threads src/nodes/map_threads.py - 159 -> raid:off bud:- entry:no nb:error
 U stitch src/nodes/stitch.py - 205 -> raid:off bud:- entry:no nb:errors,materials,thread_config
 U fills src/nodes/fills.py - 165 -> raid:off bud:- entry:no nb:errors
 U fill_chevron src/nodes/fill_chevron.py - 213 -> raid:off bud:- entry:no nb:fills,errors
-U render_fill src/nodes/render_fill.py - 219 -> raid:off bud:- entry:no nb:stitch,fill_chevron,fills,raster,errors,fabric
+U render_fill src/nodes/render_fill.py - 230 -> raid:off bud:- entry:no nb:stitch,fill_chevron,fills,raster,errors,fabric,thread_config
 U engine src/engine.py - 250 -> raid:off bud:- entry:no nb:errors,params,textio,raster,resample,catalog,load_image,svg_scene,svg_raster,quantize,map_threads,fill_chevron,render_fill,encode_png,color_metric,fill_tatami,studio_params
 U cli_main src/cli.py - 109 -> raid:off bud:- entry:no nb:engine,textio,errors
 U pkg_src src/__init__.py - 5 -> raid:off bud:- entry:no nb:-
@@ -57,6 +57,6 @@ U studio_params src/studio_params.py - 29 -> raid:off bud:- entry:no nb:errors
 U fabric src/nodes/fabric.py - 67 -> raid:off bud:- entry:no nb:errors,raster
 U materials src/nodes/materials.py - 23 -> raid:off bud:- entry:no nb:errors,thread_config
 U fill_satin src/nodes/fill_satin.py - 67 -> raid:off bud:- entry:no nb:errors,fills
-U fill_tatami src/nodes/fill_tatami.py - 68 -> raid:off bud:- entry:no nb:errors,fills,fill_satin
+U fill_tatami src/nodes/fill_tatami.py - 74 -> raid:off bud:- entry:no nb:errors,fills,fill_satin,thread_config
 U tests_phase4 tests/test_phase4.py - 82 -> raid:off bud:- entry:no nb:engine,fabric,fill_chevron,fill_satin,fill_tatami,materials,errors
 U thread_config src/thread_config.py - 34 -> raid:off bud:- entry:no nb:-

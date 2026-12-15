@@ -18,14 +18,12 @@ import src.engine as engine
 from src.gui_canvas import PreviewCanvas
 from src.gui_palette import ThreadPalette
 
-
 FILL_MODES = {'Авто: Гладь + Татами': 'auto', 'Гладь (Satin)': 'satin',
               'Застил Татами': 'tatami', 'Шеврон': 'chevron'}
 MATERIALS = {'Полиэстер': 'polyester', 'Вискоза / Шёлк': 'rayon',
              'Хлопок (матовый)': 'cotton', 'Металлик': 'metallic'}
 FABRICS = {'Фетр тёмный': 'felt_dark', 'Фетр светлый': 'felt_light',
            'Габардин': 'gabardine', 'Саржа / Твил': 'twill'}
-
 
 class Application:
     """Настройки заявки, фоновый расчёт, просмотр и сохранение результата."""
@@ -52,6 +50,8 @@ class Application:
         self.material = tk.StringVar(value='Полиэстер')
         self.fabric = tk.StringVar(value='Фетр тёмный')
         self.skip_bg = tk.BooleanVar(value=True)
+        self.density = tk.DoubleVar(value=1.0)
+        self.preview_bg = tk.StringVar(value='white')
         self.sheen = tk.DoubleVar(value=0.22)
         self.puncture = tk.DoubleVar(value=0.35)
         self.status = tk.StringVar(value='Откройте изображение')
@@ -69,13 +69,7 @@ class Application:
                         insertcolor='#ffffff', bordercolor='#383838', lightcolor='#383838')
         style.map('TEntry', bordercolor=[('focus', '#3b82f6')],
                   lightcolor=[('focus', '#3b82f6')])
-        style.configure('TCombobox', foreground='#ffffff', fieldbackground='#383838')
-        style.map('TCombobox', fieldbackground=[('readonly', '#383838')],
-                  foreground=[('readonly', '#ffffff')])
         style.map('TButton', background=[('active', '#3b82f6')])
-        self.root.option_add('*TCombobox*Listbox.background', '#383838')
-        self.root.option_add('*TCombobox*Listbox.foreground', '#ffffff')
-        self.root.option_add('*TCombobox*Listbox.selectBackground', '#3b82f6')
 
     def _layout(self):
         top = ttk.Frame(self.root, padding=8)
@@ -91,6 +85,7 @@ class Application:
         self._slider(controls, 'Толщина нити, пкс', self.thickness, 1.5, 8.0)
         self._slider(controls, 'Макс. длина стежка, пкс', self.max_stitch, 4, 40)
         self._slider(controls, 'Угол застила, °', self.angle, 0, 180)
+        self._slider(controls, 'Плотность', self.density, 0.5, 2.0)
         self._slider(controls, 'Блик', self.sheen, 0, 1)
         self._slider(controls, 'Глубина прокола', self.puncture, 0, 1)
         self._materials()
@@ -103,15 +98,24 @@ class Application:
     def _materials(self):
         pane = ttk.Frame(self.root, padding=8)
         pane.pack(fill='x')
-        for name, var, options in (('Тип застила', self.fill_mode, FILL_MODES),
-                                   ('Материал нити', self.material, MATERIALS),
-                                   ('Ткань основы', self.fabric, FABRICS)):
-            ttk.Label(pane, text=name).pack(side='left', padx=3)
-            ttk.Combobox(pane, textvariable=var, values=list(options),
-                         state='readonly', width=19).pack(side='left', padx=3)
+        for name, var, options in (('Тип', self.fill_mode, FILL_MODES),
+                                   ('Материал', self.material, MATERIALS),
+                                   ('Ткань', self.fabric, FABRICS)):
+            self._toggle(pane, name, var, options)
+        self._toggle(pane, 'Фон просмотра', self.preview_bg, {'Белый': 'white', 'Серый': 'grey'},
+                     command=lambda: self.preview.set_background(self.preview_bg.get()))
         ttk.Checkbutton(pane, text='Не зашивать фон', variable=self.skip_bg).pack(side='left')
         self.render_button = ttk.Button(pane, text='Перерисовать', command=self._render)
         self.render_button.pack(side='right')
+
+    def _toggle(self, parent, name, var, options, command=None):
+        row = ttk.Frame(parent)
+        row.pack(fill='x')
+        ttk.Label(row, text=name).pack(side='left', padx=3)
+        for label, value in options.items():
+            selected = value if var is self.preview_bg else label
+            ttk.Radiobutton(row, text=label, variable=var, value=selected,
+                            command=command).pack(side='left', padx=3)
 
     def _slider(self, parent, text, var, low, high, integer=False):
         pane = ttk.Frame(parent)
@@ -154,6 +158,7 @@ class Application:
                 'fill_mode': FILL_MODES[self.fill_mode.get()],
                 'thread_material': MATERIALS[self.material.get()],
                 'fabric_base': FABRICS[self.fabric.get()], 'skip_bg': self.skip_bg.get(),
+                'density': self.density.get(), 'preview_bg': self.preview_bg.get(),
                 'overrides': {str(k): v for k, v in self.palette.get_overrides().items()},
                 'stitch': {'style': {'sheen': self.sheen.get(),
                                      'puncture_k': self.puncture.get()}}}
@@ -235,7 +240,6 @@ class Application:
         if self.saved_output is not None:
             self.saved_output.cleanup()
         self.root.destroy()
-
 
 def main():
     """Запустить окно, не создавая его при импорте модуля."""

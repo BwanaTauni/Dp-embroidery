@@ -39,7 +39,7 @@ class PreviewCanvas(ttk.Frame if ttk else object):
             pane = ttk.Frame(area)
             pane.pack(side='left', fill='both', expand=True)
             ttk.Label(pane, text=title, anchor='center').pack(fill='x')
-            canvas = tk.Canvas(pane, background='#1e1e1e', highlightthickness=0)
+            canvas = tk.Canvas(pane, background='#ffffff', highlightthickness=0)
             canvas.pack(fill='both', expand=True)
             canvas.bind('<Configure>', self._resize)
             canvas.bind('<MouseWheel>', self._wheel)
@@ -49,6 +49,13 @@ class PreviewCanvas(ttk.Frame if ttk else object):
             canvas.bind('<B1-Motion>', self._drag)
             canvas.bind('<ButtonRelease-1>', self._end_drag)
             self.canvases.append(canvas)
+
+    def set_background(self, color):
+        """Сменить подложку прозрачных PNG, не пересчитывая изображение."""
+        if color not in ('white', 'grey'):
+            raise ValueError('Неизвестный фон просмотра')
+        for canvas in self.canvases:
+            canvas.configure(background='#ffffff' if color == 'white' else '#808080')
 
     def set_images(self, before, after):
         """Прочитать обе картинки; при ошибке прежняя пара остаётся видимой."""
