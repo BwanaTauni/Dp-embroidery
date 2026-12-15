@@ -1,9 +1,8 @@
 {
- "wave": "FIXTURE:fixtures/golden/_e2e/e2e.in,fixtures/golden/_e2e/e2e.out,MAP.md",
- "opened": "2026-12-15T14:58:55+00:00",
+ "wave": "FIXTURE:fixtures/golden/_e2e/01_png_rgb/expected.json,MAP.md",
+ "opened": "2026-12-15T15:18:46+00:00",
  "allow": [
-  "fixtures/golden/_e2e/e2e.in",
-  "fixtures/golden/_e2e/e2e.out",
+  "fixtures/golden/_e2e/01_png_rgb/expected.json",
   "MAP.md"
  ],
  "snapshot": {
@@ -83,6 +82,8 @@
   "fixtures/golden/_e2e/06_svg_arc_stroke/request.json": "d90b406d48172453e1292e02df9d9eb5fa86b64768e3ae65d1089c39183a7244",
   "fixtures/golden/_e2e/07_overrides_style/input.png": "93d7c856c03e03eba8696d69a247daf2edaae7d843b9d346a6ae746be05edbe8",
   "fixtures/golden/_e2e/07_overrides_style/request.json": "f6037e8fc4dbd5607e4972a414d06f9f5081d35577d783d716ba6cf0760eb5e5",
+  "fixtures/golden/_e2e/e2e.in": "c00fd70cd71e268d436f29126a1f2364acb8ad2b47bcc36dd848deb63fc4566b",
+  "fixtures/golden/_e2e/e2e.out": "a1689c7099ce25a530ba258e712c4548d37566c1a821bf6c119239026d2df18e",
   "fixtures/golden/catalog/01_first_white.in": "76d6990fbb9ea222bbcc89e945dcb133aa28f14afa22bba3c473875ad5dc88c8",
   "fixtures/golden/catalog/01_first_white.out": "4cbbdf18508b58cd7e6487a692e9a849e2ea6fd43aab8948ff2b594bf62d3f8f",
   "fixtures/golden/catalog/02_black_index7.in": "0578fe1115f4633ba364fec9a86ad728b1415f77b67e80add1359b891adf6a79",
