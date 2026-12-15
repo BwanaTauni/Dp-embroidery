@@ -1,25 +1,20 @@
 """Движок Chevron Stitch Renderer: вся цепочка render_request и три файла.
-
 Шаги: проверить заявку (params) -> прочитать вход -> при необходимости
 растеризовать SVG -> привести к размеру заявки (resample.fit) -> наложить
 на фон -> before.png -> сократить цвета (quantize) -> подобрать нитки
 (map_threads) -> уложить шевронную гладь (fill_chevron) -> собрать кадр
 (render_fill) -> after.png -> result.json.
-
 render_request(request, base=None) -> словарь результата. base — папка, от
 которой считаются пути input и output (по умолчанию текущая). Файлы:
 <output>/before.png, <output>/after.png, <output>/result.json; result.json
 ровный: ключи по алфавиту, float до 6 знаков, UTF-8, LF.
-
 Приём стенда: run(data) — конверт {"node": "engine", "request": {...}} ->
 сводка JSON без записи файлов; чужие данные насквозь.
 """
 from __future__ import annotations
-
 import hashlib
 import json
 from pathlib import Path
-
 from src.errors import EXIT_OK, ChevronError
 import src.nodes.catalog as catalog
 import src.nodes.color_metric as metric
@@ -37,10 +32,8 @@ import src.studio_params as studio
 import src.textio as tio
 from src.raster import Raster
 import src.resample as rs
-
 NODE = "engine"
 DEFAULT_THICKNESS = 3.0
-
 def load_input(data):
     """Байты входа -> ("svg", текст) или ("raster", Raster)."""
     fmt, payload = li.load_image(data, allow_svg=True)
@@ -49,11 +42,9 @@ def load_input(data):
     if not isinstance(payload, Raster):
         raise ChevronError("data.corrupt", "вход не растр")
     return fmt, payload
-
 def _hex(rgb):
     """[r, g, b] -> «rrggbb» строчными буквами."""
     return "%02x%02x%02x" % (rgb[0], rgb[1], rgb[2])
-
 def _input_raster(raw):
     """Формат, растр и сцена SVG без повторного разбора."""
     fmt, payload = load_input(raw)
@@ -61,7 +52,6 @@ def _input_raster(raw):
         scene = ss.parse_svg(payload)
         return fmt, sr.rasterize_scene(scene), scene
     return fmt, payload, None
-
 def _background_color(scene):
     """Непрозрачный первый прямоугольник, покрывающий весь холст, либо None."""
     if not scene or not scene.get("items"):
@@ -82,7 +72,6 @@ def _background_color(scene):
     if xs[0] > 0 or ys[0] > 0 or xs[1] < scene["width"] or ys[1] < scene["height"]:
         return None
     return item["fill"]
-
 def _visible_labels(req, pal, scene):
     """Удалить только подтверждённый фон SVG; прозрачные метки уже равны 255."""
     labels = bytearray(pal["labels"])
@@ -101,18 +90,17 @@ def _visible_labels(req, pal, scene):
     if visible and visible.count(idx) * 2 <= len(visible):
         return labels
     return bytearray(255 if value == idx else value for value in labels)
-
-def _studio_render(req, pal, threads, layout, scene, bg):
+def _studio_render(req, pal, threads, layout, scene, bg, modern=False):
     """Ткань, образцы заливки и материал; старый путь вызывается отдельно."""
     labels = _visible_labels(req, pal, scene)
     mode = req["fill_mode"]
     samples = None if mode == "chevron" else tatami.prepare(
-        labels, req["width"], req["height"], layout, req["max_stitch_len_px"], mode)
+        labels, req["width"], req["height"], layout, req["max_stitch_len_px"], mode,
+        density_px=req["thickness_px"] * req["density"] if modern else None)
     result = rf.render(labels, threads, layout, req["style"], bg=bg,
                        fabric_base=req["fabric_base"], samples=samples,
-                       material=req["thread_material"])
+                       material=req["thread_material"], skip_bg=modern and req["skip_bg"])
     return result, labels
-
 def _summary(req, request, fmt, pal, rows, labels, studio_active):
     """Сведения о картинке и реально использованных нитях."""
     used = set(labels) - {255}
@@ -128,11 +116,10 @@ def _summary(req, request, fmt, pal, rows, labels, studio_active):
               "output": req["output"], "palette": palette,
               "threads": mt.threads_summary(active)["threads"],
               "labels_digest": qz.labels_digest(labels), "style": req["style"]}
-    for key in ("thickness_px", "angle_deg", *studio.KEYS):
+    for key in ("thickness_px", "angle_deg", "density", "preview_bg", *studio.KEYS):
         if key in request:
             result[key] = req[key]
     return result
-
 def pipeline(request, base=None):
     """Цепочка без записи файлов -> (before, after, result)."""
     req = params.validate_request(request)
@@ -148,21 +135,20 @@ def pipeline(request, base=None):
     threads = [catalog.rgb_of(row["thread"]) for row in rows]
     layout = fc.describe(req["width"], req["height"], req["thickness_px"],
                          fc.DEFAULT_PERIOD, None, req["style"]["gap_thread"], req["angle_deg"])
-    studio_active = any(key in request for key in studio.KEYS)
+    modern = any(key in request for key in ("density", "preview_bg"))
+    studio_active = modern or any(key in request for key in studio.KEYS)
     if studio_active:
-        after, labels = _studio_render(req, pal, threads, layout, scene, bg)
+        after, labels = _studio_render(req, pal, threads, layout, scene, bg, modern)
     else:
         labels = pal["labels"]
         after = rf.render(labels, threads, layout, req["style"], bg=bg)
     result = _summary(req, request, fmt, pal, rows, labels, studio_active)
     return before, after, result
-
 def _digest(rast):
     """Сводка файла: ширина, высота, sha256 байтов PNG."""
     png = ep.encode_png(rast)
     return png, {"width": rast.width, "height": rast.height,
                  "sha256": hashlib.sha256(png).hexdigest()}
-
 def render_request(request, base=None):
     """Полная заявка -> записать три файла и вернуть словарь result.json."""
     before, after, result = pipeline(request, base)
@@ -177,7 +163,6 @@ def render_request(request, base=None):
     tio.save_bytes(out_dir / "after.png", after_png)
     tio.save_json(out_dir / "result.json", result)
     return result
-
 def run(data):
     """Приём стенда: конверт {"node": "engine", "request": {...}} -> сводка."""
     try:
@@ -193,8 +178,6 @@ def run(data):
                "before": before.digest(), "after": after.digest()}
     return (json.dumps(summary, ensure_ascii=False, sort_keys=True)
             + "\n").encode("utf-8")
-
-
 def _raises(kind, fn):
     """Вызов обязан дать ChevronError ровно этого вида."""
     try:
@@ -202,8 +185,6 @@ def _raises(kind, fn):
     except ChevronError as exc:
         return exc.kind == kind
     return False
-
-
 def selftest():
     """Самопроверка: полная заявка, три файла, отказы, детерминизм."""
     import tempfile
@@ -244,7 +225,5 @@ def selftest():
     ok = sum(1 for c in checks if c)
     print(f"самопроверка engine: {ok}/{len(checks)}")
     return EXIT_OK if ok == len(checks) else 20
-
-
 if __name__ == "__main__":
     raise SystemExit(selftest())

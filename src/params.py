@@ -1,5 +1,4 @@
 """Заявка RenderRequest v1 движка Chevron Stitch Renderer и слияние стиля.
-
 Поля: version (1), input (путь), width и height (1..4096), colors (1..16);
 необязательные: output, fit (contain/cover/stretch), background, fill,
 overrides, stitch, thickness_px, angle_deg. Лишнее поле — params.unknown.
@@ -9,14 +8,11 @@ overrides, stitch, thickness_px, angle_deg. Лишнее поле — params.unk
 "request": ...} -> сводка; чужие данные насквозь.
 """
 from __future__ import annotations
-
 import json
 import math
-
 from src.errors import EXIT_OK, ChevronError
 import src.nodes.catalog as catalog
 import src.studio_params as studio
-
 NODE = "params"
 VERSION = 1
 SIDE_MIN, SIDE_MAX = 1, 4096
@@ -25,7 +21,7 @@ FITS = ("contain", "cover", "stretch")
 LABEL_MAX = 15
 REQUIRED = ("version", "input", "width", "height", "colors")
 OPTIONAL = ("output", "fit", "background", "fill", "overrides", "stitch",
-            "thickness_px", "angle_deg") + studio.KEYS
+            "thickness_px", "angle_deg", "density", "preview_bg") + studio.KEYS
 DEFAULT_STYLE = {
     "taper_p": 2.2, "taper_q": 0.65, "puncture_k": 0.35, "ambient": 0.52,
     "diffuse": 0.48, "sheen": 0.22, "spec_exp": 6.0, "fiber_amp": 0.06,
@@ -168,8 +164,12 @@ def validate_request(obj):
     fill = obj.get("fill", "chevron_satin")
     if not isinstance(fill, str) or not fill.strip():
         raise ChevronError("params.invalid", f"fill={fill!r}")
+    preview = obj.get("preview_bg", "white")
+    if preview not in ("white", "grey"):
+        raise ChevronError("params.range", f"preview_bg={preview!r}")
     return {
-        "version": VERSION, "input": src, "output": out,
+        "density": _number(obj.get("density", 1.0), "density", 0.5, 2.0),
+        "preview_bg": preview, "version": VERSION, "input": src, "output": out,
         "width": _check_int(obj["width"], "width", SIDE_MIN, SIDE_MAX),
         "height": _check_int(obj["height"], "height", SIDE_MIN, SIDE_MAX),
         "colors": _check_int(obj["colors"], "colors", COLORS_MIN, COLORS_MAX),
@@ -196,7 +196,6 @@ def run(data):
                "overrides": len(req["overrides"])}
     return (json.dumps(summary, ensure_ascii=False, sort_keys=True)
             + "\n").encode("utf-8")
-
 def _raises(kind, fn):
     """Вызов обязан дать ChevronError ровно этого вида."""
     try:
@@ -204,7 +203,6 @@ def _raises(kind, fn):
     except ChevronError as exc:
         return exc.kind == kind
     return False
-
 def selftest():
     """Самопроверка: границы полей, стиль и порядок слияния, переопределения."""
     base = {"version": 1, "input": "in.png", "width": 8, "height": 8, "colors": 4}
@@ -245,6 +243,5 @@ def selftest():
     ok = sum(1 for c in checks if c)
     print(f"самопроверка params: {ok}/{len(checks)}")
     return EXIT_OK if ok == len(checks) else 20
-
 if __name__ == "__main__":
     raise SystemExit(selftest())
