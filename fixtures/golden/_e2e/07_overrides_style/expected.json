@@ -1,0 +1,74 @@
+{
+  "after_sha256": "6d3294ed2616a49cd74de5dea1d4abdc83ab85e7e74a6292b48c282ebda47f45",
+  "before_sha256": "69eb3e14831002ab721d5f4a150b46b071208e687585ad64a17ae10bf0fcc522",
+  "result": {
+    "after": {
+      "file": "after.png",
+      "height": 8,
+      "sha256": "6d3294ed2616a49cd74de5dea1d4abdc83ab85e7e74a6292b48c282ebda47f45",
+      "width": 8
+    },
+    "background": "ffffff",
+    "before": {
+      "file": "before.png",
+      "height": 8,
+      "sha256": "69eb3e14831002ab721d5f4a150b46b071208e687585ad64a17ae10bf0fcc522",
+      "width": 8
+    },
+    "colors": 2,
+    "fill": "chevron_satin",
+    "fit": "stretch",
+    "format": "png",
+    "height": 8,
+    "labels_digest": "37babd5618bfa04deb9737d95b76ce844a519723a6f9b13334554f99b3ffb7ba",
+    "output": "out",
+    "palette": [
+      {
+        "count": 32,
+        "hex": "FFFFFF",
+        "index": 0,
+        "name": "Белый",
+        "rgb": [
+          0,
+          0,
+          0
+        ],
+        "source": "label",
+        "thread": 0
+      },
+      {
+        "count": 32,
+        "hex": "000000",
+        "index": 1,
+        "name": "Чёрный",
+        "rgb": [
+          255,
+          0,
+          0
+        ],
+        "source": "color",
+        "thread": 7
+      }
+    ],
+    "style": {
+      "ambient": 0.9,
+      "diffuse": 0.48,
+      "fiber_amp": 0.06,
+      "gap_bg": 0.2,
+      "gap_thread": 0.34,
+      "min_half_px": 0.5,
+      "puncture_k": 0.35,
+      "sheen": 0.22,
+      "spec_exp": 6.0,
+      "stitch_amp": 0.07,
+      "taper_p": 2.2,
+      "taper_q": 0.65
+    },
+    "threads": [
+      0,
+      7
+    ],
+    "version": 1,
+    "width": 8
+  }
+}
