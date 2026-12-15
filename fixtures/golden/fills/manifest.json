@@ -1,0 +1,4 @@
+{
+ "contract": "fills",
+ "eq": "canonical_json"
+}
