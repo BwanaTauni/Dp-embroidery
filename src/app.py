@@ -158,7 +158,8 @@ class Application:
                 'fill_mode': FILL_MODES[self.fill_mode.get()],
                 'thread_material': MATERIALS[self.material.get()],
                 'fabric_base': FABRICS[self.fabric.get()], 'skip_bg': self.skip_bg.get(),
-                'density': self.density.get(), 'preview_bg': self.preview_bg.get(),
+                'density': self.density.get() if hasattr(self, 'density') else 1.0,
+                'preview_bg': self.preview_bg.get() if hasattr(self, 'preview_bg') else 'white',
                 'overrides': {str(k): v for k, v in self.palette.get_overrides().items()},
                 'stitch': {'style': {'sheen': self.sheen.get(),
                                      'puncture_k': self.puncture.get()}}}
@@ -240,7 +241,6 @@ class Application:
         if self.saved_output is not None:
             self.saved_output.cleanup()
         self.root.destroy()
-
 def main():
     """Запустить окно, не создавая его при импорте модуля."""
     if tk is None:
