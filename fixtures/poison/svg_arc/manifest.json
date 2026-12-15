@@ -1,0 +1,25 @@
+{
+ "contract": "svg_arc",
+ "refusals": {
+  "01_too_few_args": {
+   "type": "ChevronError",
+   "msg_prefix": "повреждённый файл изображения"
+  },
+  "02_bad_flag": {
+   "type": "ChevronError",
+   "msg_prefix": "повреждённый файл изображения"
+  },
+  "03_not_number": {
+   "type": "ChevronError",
+   "msg_prefix": "повреждённый файл изображения"
+  },
+  "04_not_list": {
+   "type": "ChevronError",
+   "msg_prefix": "повреждённый файл изображения"
+  },
+  "05_flag_bool": {
+   "type": "ChevronError",
+   "msg_prefix": "повреждённый файл изображения"
+  }
+ }
+}
