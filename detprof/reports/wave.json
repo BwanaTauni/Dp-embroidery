@@ -1,8 +1,8 @@
 {
- "wave": "CODE:src/params.py,MAP.md",
- "opened": "2026-12-15T15:48:02+00:00",
+ "wave": "CODE:src/app.py,MAP.md",
+ "opened": "2026-12-15T15:48:36+00:00",
  "allow": [
-  "src/params.py",
+  "src/app.py",
   "MAP.md"
  ],
  "snapshot": {
@@ -413,13 +413,13 @@
   "src/nodes/svg_raster.py": "d9e767957af3eb64d353df521d726c177e00048a0464988541019c10eb12b588",
   "src/nodes/svg_scene.py": "e24b62186095d352f013561785ce8f0560a679fb1fcccbd65e8a174a5ba58ae2",
   "src/nodes/svg_xform.py": "999df9e933241cd038b77336539cce393db76282af1cb21ad742ad2609ae1cbc",
-  "src/params.py": "60f3f3588974a866d4f20cdb2f697beab0774468b1529789e00d1a6615e00b89",
+  "src/params.py": "6ebd3a16e0c1b310e15b4a4fe58a590fc031067cdb8286926c51d71af6ddc96c",
   "src/raster.py": "59d702b7b9d529197c327deaf976ababa922cef2975185241202771d32485fa9",
   "src/resample.py": "d7ddcfabfa8332bb49ba09501174ce056b3b4067a05ee1d897df5ca69171f948",
   "src/textio.py": "8b7624534fdff7881b7404ef1e8abf24e1467e9ca5605668488f03ea4a3abed1"
  },
  "backed": [
   "MAP.md",
-  "src/params.py"
+  "src/app.py"
  ]
 }

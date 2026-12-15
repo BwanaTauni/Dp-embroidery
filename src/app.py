@@ -36,6 +36,8 @@ class Application:
         self.width = tk.StringVar(value='512')
         self.height = tk.StringVar(value='512')
         self.colors = tk.DoubleVar(value=8)
+        self.thickness = tk.DoubleVar(value=3.0)
+        self.angle = tk.DoubleVar(value=0.0)
         self.sheen = tk.DoubleVar(value=0.22)
         self.puncture = tk.DoubleVar(value=0.35)
         self.status = tk.StringVar(value='Откройте изображение')
@@ -54,9 +56,10 @@ class Application:
         controls = ttk.Frame(self.root, padding=8)
         controls.pack(fill='x')
         self._slider(controls, 'Количество ниток', self.colors, 1, 16)
+        self._slider(controls, 'Толщина нити, пкс', self.thickness, 1.5, 8.0)
+        self._slider(controls, 'Угол застила, °', self.angle, 0, 180)
         self._slider(controls, 'Блик', self.sheen, 0, 1)
         self._slider(controls, 'Глубина прокола', self.puncture, 0, 1)
-        ttk.Label(controls, text='Толщина и угол: пока не поддерживаются').pack(side='left', padx=8)
         self.render_button = ttk.Button(controls, text='Перерисовать', command=self._render)
         self.render_button.pack(side='right')
         self.palette = ThreadPalette(self.root, on_change=lambda _: self._render())
@@ -87,6 +90,7 @@ class Application:
             raise ValueError('Ширина и высота должны быть от 1 до 4096')
         return {'version': 1, 'input': self.input_path, 'width': w, 'height': h,
                 'colors': round(self.colors.get()), 'fit': 'contain',
+                'thickness_px': self.thickness.get(), 'angle_deg': self.angle.get(),
                 'overrides': {str(k): v for k, v in self.palette.get_overrides().items()},
                 'stitch': {'style': {'sheen': self.sheen.get(),
                                      'puncture_k': self.puncture.get()}}}
