@@ -1,7 +1,7 @@
 """Шевронная гладь (chevron_satin) движка Chevron Stitch Renderer: раскладка.
 
 Стежки укладываются рядами; ось ряда — ломаная «шеврон» с периодом period
-и размахом amplitude:
+и размахом amplitude. Угол angle_deg поворачивает рисунок вокруг центра кадра.
     wave(x) = amplitude * (1 - |2 * frac(x / period) - 1|)
 Ряды идут по вертикали через row_gap = thickness * (1 + gap_thread).
 Стежки в ряду длиной stitch_len = period / STITCHES_PER_PERIOD идут подряд
@@ -47,7 +47,7 @@ def _positive(value, name):
 
 
 def describe(width, height, thickness=DEFAULT_THICKNESS, period=DEFAULT_PERIOD,
-             amplitude=None, gap_thread=DEFAULT_GAP):
+             amplitude=None, gap_thread=DEFAULT_GAP, angle_deg=0.0):
     """Раскладка заливки на кадр width x height -> словарь layout."""
     if type(width) is not int or type(height) is not int or width < 1 or height < 1:
         raise ChevronError("params.range", f"кадр {width!r}x{height!r}")
@@ -63,12 +63,18 @@ def describe(width, height, thickness=DEFAULT_THICKNESS, period=DEFAULT_PERIOD,
     if (isinstance(gap_thread, bool) or not isinstance(gap_thread, (int, float))
             or float(gap_thread) < 0):
         raise ChevronError("params.range", f"gap_thread={gap_thread!r}")
+    if (isinstance(angle_deg, bool) or not isinstance(angle_deg, (int, float))
+            or not math.isfinite(float(angle_deg)) or not 0 <= angle_deg <= 180):
+        raise ChevronError("params.range", f"angle_deg={angle_deg!r}")
     row_gap = _positive(thickness * (1.0 + float(gap_thread)), "row_gap")
     stitch_len = _positive(period / STITCHES_PER_PERIOD, "stitch_len")
     return {"width": width, "height": height, "thickness": thickness,
             "period": period, "amplitude": amp, "row_gap": row_gap,
             "stitch_len": stitch_len,
-            "cos": period / math.hypot(period, 2.0 * amp)}
+            "cos": period / math.hypot(period, 2.0 * amp),
+            "angle_deg": float(angle_deg),
+            "angle_cos": math.cos(math.radians(angle_deg)),
+            "angle_sin": math.sin(math.radians(angle_deg))}
 
 
 def wave_at(x, layout):
@@ -82,6 +88,12 @@ def sample_at(x, y, layout):
     """Точка кадра (x, y) -> Sample стежка или None (вне кадра)."""
     if not (0.0 <= x < layout["width"] and 0.0 <= y < layout["height"]):
         return None
+    angle = layout.get("angle_deg", 0.0)
+    if angle:
+        c, s = layout["angle_cos"], layout["angle_sin"]
+        dx, dy = x - layout["width"] / 2.0, y - layout["height"] / 2.0
+        x = c * dx + s * dy + layout["width"] / 2.0
+        y = -s * dx + c * dy + layout["height"] / 2.0
     yy = float(y) - wave_at(x, layout)
     row_gap = layout["row_gap"]
     row = int(math.floor(yy / row_gap))

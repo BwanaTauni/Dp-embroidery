@@ -1,4 +1,4 @@
-# MAP v3 | project=chevron-stitch | entry=src/cli.py | loc=52/80
+# MAP v3 | project=chevron-stitch | entry=src/__main__.py | loc=54/80
 # legend: U=node E=edge A=asset | col2: *=под пломбой -=живой | col5: -> = без договорных стыков (техзона) | bud:- = бюджета нет
 # W0 план: 23 узла и entry отмечены loc=0 (status:planned); entry=src/cli.py станет в W15; nb заполняется по реальным импортам
 # W1: pkg_src=src/__init__.py (метка пакета); entry пока = src/nodes/__init__.py (метка узлов + пропуск цепочки стенда run); src/cli.py — W15
@@ -45,8 +45,10 @@ U fills src/nodes/fills.py - 165 -> raid:off bud:- entry:no nb:errors
 U fill_chevron src/nodes/fill_chevron.py - 201 -> raid:off bud:- entry:no nb:fills,errors
 U render_fill src/nodes/render_fill.py - 211 -> raid:off bud:- entry:no nb:stitch,fill_chevron,fills,raster,errors
 U engine src/engine.py - 183 -> raid:off bud:- entry:no nb:errors,params,textio,raster,resample,catalog,load_image,svg_scene,svg_raster,quantize,map_threads,fill_chevron,render_fill,encode_png
-U cli_main src/cli.py - 109 -> raid:off bud:- entry:yes nb:engine,textio,errors
+U cli_main src/cli.py - 109 -> raid:off bud:- entry:no nb:engine,textio,errors
 U pkg_src src/__init__.py - 5 -> raid:off bud:- entry:no nb:-
 U entry src/nodes/__init__.py - 14 -> raid:off bud:- entry:no nb:-
 U gui_canvas src/gui_canvas.py - 102 -> raid:off bud:- entry:no nb:-
 U gui_palette src/gui_palette.py - 78 -> raid:off bud:- entry:no nb:catalog,entry
+U app src/app.py - 179 -> raid:off bud:- entry:no nb:engine,gui_canvas,gui_palette
+U gui_main src/__main__.py - 27 -> raid:off bud:- entry:yes nb:cli_main,app
