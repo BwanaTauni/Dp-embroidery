@@ -1,0 +1,83 @@
+{
+  "cases": [
+    {
+      "id": "01_png_palette",
+      "input": {
+        "name": "input.png",
+        "kind": "base64",
+        "data": [
+          "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAE0lEQVR42mP4z8DwH4QZwAQQ",
+          "AABCzwX7zvXspgAAAABJRU5ErkJggg=="
+        ]
+      },
+      "request": {
+        "version": 1,
+        "colors": 1,
+        "width": 4,
+        "height": 4,
+        "fit": "contain"
+      },
+      "expected": {
+        "format": "png",
+        "width": 4,
+        "height": 4,
+        "fit": "contain",
+        "requested_colors": 1,
+        "color_count": 1,
+        "transparent_pixels": 4,
+        "before_counts": {
+          "#FF0000": 12,
+          "#FFFFFF": 4
+        }
+      },
+      "repeat": true
+    },
+    {
+      "id": "02_bmp_palette",
+      "input": {
+        "name": "input.bmp",
+        "kind": "base64",
+        "data": [
+          "Qk1GBAAAAAAAADYEAAAoAAAABAAAAAQAAAABAAgAAAAAABAAAAAAAAAAAAAAAAABAAAAAAAA",
+          "AAAAAAAA/wAA/wAA/wAAAAD//wD/AP8A//8AAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQF",
+          "BgcAAQIDBAUGBwABAgM="
+        ]
+      },
+      "request": {
+        "version": 1,
+        "colors": 8,
+        "width": 4,
+        "height": 4,
+        "fit": "cover"
+      },
+      "expected": {
+        "format": "bmp",
+        "width": 4,
+        "height": 4,
+        "fit": "cover",
+        "requested_colors": 8,
+        "color_count": 8,
+        "transparent_pixels": 0
+      },
+      "repeat": true
+    }
+  ]
+}

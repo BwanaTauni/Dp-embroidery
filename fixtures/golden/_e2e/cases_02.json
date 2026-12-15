@@ -1,0 +1,67 @@
+{
+  "cases": [
+    {
+      "id": "03_ppm_p6",
+      "input": {
+        "name": "input.ppm",
+        "kind": "base64",
+        "data": [
+          "UDYKNCA0CjI1NQoAAAAQBwsgDhYwFSFAHCxQIzdgKkJwMU2AOFiQP2OgRm6wTXnAVITQW4/g",
+          "YprwaaU="
+        ]
+      },
+      "request": {
+        "version": 1,
+        "colors": 16,
+        "width": 8,
+        "height": 8,
+        "fit": "stretch"
+      },
+      "expected": {
+        "format": "ppm",
+        "width": 8,
+        "height": 8,
+        "fit": "stretch",
+        "requested_colors": 16,
+        "color_count": 16,
+        "transparent_pixels": 0
+      },
+      "repeat": true
+    },
+    {
+      "id": "04_ppm_p3",
+      "input": {
+        "name": "input.ppm",
+        "kind": "text",
+        "data": [
+          "P3",
+          "2 1",
+          "255",
+          "255 0 0 0 0 255",
+          ""
+        ]
+      },
+      "request": {
+        "version": 1,
+        "colors": 2,
+        "width": 3,
+        "height": 2,
+        "fit": "stretch"
+      },
+      "expected": {
+        "format": "ppm",
+        "width": 3,
+        "height": 2,
+        "fit": "stretch",
+        "requested_colors": 2,
+        "color_count": 2,
+        "transparent_pixels": 0,
+        "before_counts": {
+          "#FF0000": 2,
+          "#0000FF": 4
+        }
+      },
+      "repeat": true
+    }
+  ]
+}
