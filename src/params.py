@@ -2,8 +2,8 @@
 
 Поля: version (1), input (путь), width и height (1..4096), colors (1..16);
 необязательные: output, fit (contain/cover/stretch), background, fill,
-overrides, stitch, thickness_px, angle_deg. Неизвестное поле — params.unknown. Стиль: DEFAULT_STYLE ->
-stitch.style -> stitch.calibration.overrides (params.style / params.range).
+overrides, stitch, thickness_px, angle_deg. Лишнее поле — params.unknown.
+Стиль: DEFAULT_STYLE -> stitch.style -> stitch.calibration.overrides.
 Переопределения: ключ — цвет "#rrggbb" или метка 0..15, значение — нитка
 (номер 0..63, hex или название). run(data) — конверт {"node": "params",
 "request": ...} -> сводка; чужие данные насквозь.
