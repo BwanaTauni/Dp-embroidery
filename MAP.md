@@ -44,13 +44,13 @@ U stitch src/nodes/stitch.py - 211 -> raid:off bud:- entry:no nb:errors,material
 U fills src/nodes/fills.py - 165 -> raid:off bud:- entry:no nb:errors
 U fill_chevron src/nodes/fill_chevron.py - 213 -> raid:off bud:- entry:no nb:fills,errors
 U render_fill src/nodes/render_fill.py - 219 -> raid:off bud:- entry:no nb:stitch,fill_chevron,fills,raster,errors,fabric
-U engine src/engine.py - 186 -> raid:off bud:- entry:no nb:errors,params,textio,raster,resample,catalog,load_image,svg_scene,svg_raster,quantize,map_threads,fill_chevron,render_fill,encode_png
+U engine src/engine.py - 261 -> raid:off bud:- entry:no nb:errors,params,textio,raster,resample,catalog,load_image,svg_scene,svg_raster,quantize,map_threads,fill_chevron,render_fill,encode_png,color_metric,fill_tatami,studio_params
 U cli_main src/cli.py - 109 -> raid:off bud:- entry:no nb:engine,textio,errors
 U pkg_src src/__init__.py - 5 -> raid:off bud:- entry:no nb:-
 U entry src/nodes/__init__.py - 14 -> raid:off bud:- entry:no nb:-
 U gui_canvas src/gui_canvas.py - 143 -> raid:off bud:- entry:no nb:-
 U gui_palette src/gui_palette.py - 95 -> raid:off bud:- entry:no nb:catalog,entry
-U app src/app.py - 247 -> raid:off bud:- entry:no nb:engine,gui_canvas,gui_palette
+U app src/app.py - 246 -> raid:off bud:- entry:no nb:engine,gui_canvas,gui_palette
 U gui_main src/__main__.py - 27 -> raid:off bud:- entry:yes nb:cli_main,app
 U tests_controls tests/test_stitch_controls.py - 129 -> raid:off bud:- entry:no nb:app,engine,params,errors
 U studio_params src/studio_params.py - 29 -> raid:off bud:- entry:no nb:errors

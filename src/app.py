@@ -112,7 +112,6 @@ class Application:
         ttk.Checkbutton(pane, text='Не зашивать фон', variable=self.skip_bg).pack(side='left')
         self.render_button = ttk.Button(pane, text='Перерисовать', command=self._render)
         self.render_button.pack(side='right')
-        ttk.Label(self.root, text='Длина, тип застила, материалы и фон — будущие настройки').pack()
 
     def _slider(self, parent, text, var, low, high, integer=False):
         pane = ttk.Frame(parent)

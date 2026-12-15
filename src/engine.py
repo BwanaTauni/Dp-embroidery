@@ -22,6 +22,8 @@ from pathlib import Path
 
 from src.errors import EXIT_OK, ChevronError
 import src.nodes.catalog as catalog
+import src.nodes.color_metric as metric
+import src.nodes.fill_tatami as tatami
 import src.nodes.encode_png as ep
 import src.nodes.fill_chevron as fc
 import src.nodes.load_image as li
@@ -31,6 +33,7 @@ import src.nodes.render_fill as rf
 import src.nodes.svg_raster as sr
 import src.nodes.svg_scene as ss
 import src.params as params
+import src.studio_params as studio
 import src.textio as tio
 from src.raster import Raster
 import src.resample as rs
@@ -54,40 +57,112 @@ def _hex(rgb):
     return "%02x%02x%02x" % (rgb[0], rgb[1], rgb[2])
 
 
+def _input_raster(raw):
+    """Формат, растр и сцена SVG без повторного разбора."""
+    fmt, payload = load_input(raw)
+    if fmt == "svg":
+        scene = ss.parse_svg(payload)
+        return fmt, sr.rasterize_scene(scene), scene
+    return fmt, payload, None
+
+
+def _background_color(scene):
+    """Непрозрачный первый прямоугольник, покрывающий весь холст, либо None."""
+    if not scene or not scene.get("items"):
+        return None
+    item = scene["items"][0]
+    if (item.get("name") != "rect" or item.get("fill") is None
+            or item.get("opacity", 1) != 1 or item.get("fill_opacity", 1) != 1):
+        return None
+    paths = item.get("subpaths") or []
+    if len(paths) != 1 or not paths[0].get("closed"):
+        return None
+    pts = paths[0].get("points") or []
+    if len(pts) != 4:
+        return None
+    xs, ys = sorted({p[0] for p in pts}), sorted({p[1] for p in pts})
+    if len(xs) != 2 or len(ys) != 2 or len({tuple(p) for p in pts}) != 4:
+        return None
+    if xs[0] > 0 or ys[0] > 0 or xs[1] < scene["width"] or ys[1] < scene["height"]:
+        return None
+    return item["fill"]
+
+
+def _visible_labels(req, pal, scene):
+    """Удалить только подтверждённый фон SVG; прозрачные метки уже равны 255."""
+    labels = bytearray(pal["labels"])
+    color = _background_color(scene) if req["skip_bg"] else None
+    if color is None or not pal["palette"]:
+        return labels
+    idx = min(range(len(pal["palette"])),
+              key=lambda i: metric.dist2(color, pal["palette"][i]["rgb"]))
+    w, h = req["width"], req["height"]
+    border = list(labels[:w]) + (list(labels[(h - 1) * w:]) if h > 1 else [])
+    for y in range(1, h - 1):
+        border.append(labels[y * w])
+        if w > 1:
+            border.append(labels[y * w + w - 1])
+    visible = [value for value in border if value != 255]
+    if visible and visible.count(idx) * 2 <= len(visible):
+        return labels
+    return bytearray(255 if value == idx else value for value in labels)
+
+
+def _studio_render(req, pal, threads, layout, scene, bg):
+    """Ткань, образцы заливки и материал; старый путь вызывается отдельно."""
+    labels = _visible_labels(req, pal, scene)
+    mode = req["fill_mode"]
+    samples = None if mode == "chevron" else tatami.prepare(
+        labels, req["width"], req["height"], layout, req["max_stitch_len_px"], mode)
+    result = rf.render(labels, threads, layout, req["style"], bg=bg,
+                       fabric_base=req["fabric_base"], samples=samples,
+                       material=req["thread_material"])
+    return result, labels
+
+
+def _summary(req, request, fmt, pal, rows, labels, studio_active):
+    """Сведения о картинке и реально использованных нитях."""
+    used = set(labels) - {255}
+    active = [row for row in rows if not studio_active or row["index"] in used]
+    indices = {row["index"] for row in active}
+    palette = [{"index": row["index"], "rgb": list(cl["rgb"]),
+                "count": cl["count"], "thread": row["thread"],
+                "hex": row["hex"], "name": row["name"], "source": row["source"]}
+               for row, cl in zip(rows, pal["palette"]) if row["index"] in indices]
+    result = {"version": req["version"], "format": fmt, "width": req["width"],
+              "height": req["height"], "fit": req["fit"], "fill": req["fill"],
+              "background": _hex(req["background"]), "colors": req["colors"],
+              "output": req["output"], "palette": palette,
+              "threads": mt.threads_summary(active)["threads"],
+              "labels_digest": qz.labels_digest(labels), "style": req["style"]}
+    for key in ("thickness_px", "angle_deg", *studio.KEYS):
+        if key in request:
+            result[key] = req[key]
+    return result
+
+
 def pipeline(request, base=None):
-    """Цепочка без записи файлов -> (before, after, result, req)."""
+    """Цепочка без записи файлов -> (before, after, result)."""
     req = params.validate_request(request)
     base = Path(".") if base is None else Path(base)
     src_path = Path(req["input"])
     raw = tio.load_bytes(src_path if src_path.is_absolute() else base / src_path)
-    fmt, payload = load_input(raw)
-    rast = sr.rasterize_scene(ss.parse_svg(payload)) if fmt == "svg" else payload
+    fmt, rast, scene = _input_raster(raw)
     fitted = rs.fit(rast, req["width"], req["height"], req["fit"])
     bg = tuple(req["background"])
     before = fitted.flatten(bg)
     pal = qz.quantize(fitted, req["colors"])
     rows = mt.map_clusters(pal["palette"], req["overrides"])
-    threads = [catalog.rgb_of(r["thread"]) for r in rows]
-    style = req["style"]
+    threads = [catalog.rgb_of(row["thread"]) for row in rows]
     layout = fc.describe(req["width"], req["height"], req["thickness_px"],
-                         fc.DEFAULT_PERIOD, None, style["gap_thread"], req["angle_deg"])
-    after = rf.render(pal["labels"], threads, layout, style, bg=bg)
-    palette = [{"index": row["index"], "rgb": list(cl["rgb"]),
-                "count": cl["count"], "thread": row["thread"],
-                "hex": row["hex"], "name": row["name"],
-                "source": row["source"]}
-               for row, cl in zip(rows, pal["palette"])]
-    result = {"version": req["version"], "format": fmt,
-              "width": req["width"], "height": req["height"],
-              "fit": req["fit"], "fill": req["fill"],
-              "background": _hex(bg), "colors": req["colors"],
-              "output": req["output"], "palette": palette,
-              "threads": mt.threads_summary(rows)["threads"],
-              "labels_digest": qz.labels_digest(pal["labels"]),
-              "style": style}
-    for key in ("thickness_px", "angle_deg"):
-        if key in request:
-            result[key] = req[key]
+                         fc.DEFAULT_PERIOD, None, req["style"]["gap_thread"], req["angle_deg"])
+    studio_active = any(key in request for key in studio.KEYS)
+    if studio_active:
+        after, labels = _studio_render(req, pal, threads, layout, scene, bg)
+    else:
+        labels = pal["labels"]
+        after = rf.render(labels, threads, layout, req["style"], bg=bg)
+    result = _summary(req, request, fmt, pal, rows, labels, studio_active)
     return before, after, result
 
 
