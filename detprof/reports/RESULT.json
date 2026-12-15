@@ -1,16 +1,11 @@
 {
-  "cmd": "run",
-  "ts": "2026-12-15T15:21:55+00:00",
-  "seal_id": "FFB0B683 - Sirppala - Civilian Minmatar Shuttle",
-  "gates": {
-    "G1": "fail",
-    "G2": "ok",
-    "G4": "skip",
-    "G5": "ok"
-  },
-  "color": "RED",
+  "cmd": "build",
+  "ts": "2026-12-15T15:27:05+00:00",
+  "seal_id": "DFB2DD1E - Halenan - Utu",
+  "gates": {},
+  "color": "GREEN",
   "status": "OK",
-  "next": "см. статусы рубежей в gates",
+  "next": "см. dist/ и BUILDINFO.txt",
   "warnings": [],
-  "wall_ms": 556
+  "wall_ms": 8869
 }
