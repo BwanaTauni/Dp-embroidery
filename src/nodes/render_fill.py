@@ -1,24 +1,4 @@
-"""Быстрая сборка кадра по образцам заливки движка Chevron Stitch Renderer.
-
-По меткам кластеров (bytearray, 255 — прозрачный фон) и цветам ниток
-собирается растр RGB: для каждого пикселя берётся образец стежка из
-стратегии заливки (ChevronSatinFill), образец раскрашивается шейдером
-(stitch.Shader) и кладётся в кадр. Если образца нет (просвет между нитями
-или дырочка иглы) — пиксель получает затемнённый фон: фон * (1 - gap_bg).
-
-Каждая строка кадра: метка -> цвет нитки; метка 255 -> чистый фон
-background. Пиксели вне кадра и неизвестные метки пропускаются с отказом
-data.corrupt (метка >= числа цветов и не 255) или params.invalid (цвет не
-тройка 0..255).
-
-Функции: render(labels, threads, layout, style=None, thickness=None,
-bg=(255, 255, 255)) -> Raster; render_stats(labels, threads, layout,
-style) -> {"pixels", "covered", "gaps", "bg"}.
-
-Приём стенда: run(data) — конверт {"node": "render_fill", "width": W,
-"height": H, "labels": base64, "threads": [[r,g,b], ...], "style": {...},
-"background": [r,g,b], "thickness": T} -> сводка JSON; чужие данные насквозь.
-"""
+"""Сборка кадра из образцов стежков и цветов нитей."""
 from __future__ import annotations
 
 import base64
@@ -32,6 +12,7 @@ import src.nodes.fills as fills
 from src.nodes.fills import Sample
 from src.nodes.stitch import Shader
 from src.raster import Raster
+from src.thread_config import SHADOW_OFFSETS
 
 NODE = "render_fill"
 LABEL_BG = 255
@@ -78,15 +59,45 @@ def _thread_at(label, threads, cache):
     return cache[label]
 
 
+def _transparent(labels, threads, layout, style, thickness, samples, material):
+    """Прозрачный кадр: нити и мягкая тень справа снизу."""
+    w, h = layout['width'], layout['height']
+    labels = fabric.background_labels(labels, w, h)
+    sh_style, _ = _split_style(style)
+    sh = Shader(sh_style, thickness, material)
+    out = Raster.blank(w, h)
+    cache = {}
+    for i, label in enumerate(labels):
+        if label == LABEL_BG:
+            continue
+        y, x = divmod(i, w)
+        sample = fc.sample_at(x + 0.5, y + 0.5, layout) if samples is None else samples.get(i)
+        px = sh.shade(_thread_at(label, threads, cache), tuple(sample)) if sample else None
+        if px is not None:
+            out.rgb[i * 3:i * 3 + 3] = bytes(px)
+            out.alpha[i] = 255
+    covered = bytes(out.alpha)
+    for i, alpha in enumerate(covered):
+        if not alpha:
+            continue
+        y, x = divmod(i, w)
+        for dx, dy, strength in SHADOW_OFFSETS:
+            if x + dx < w and y + dy < h:
+                j = (y + dy) * w + x + dx
+                if not covered[j]:
+                    out.alpha[j] = max(out.alpha[j], strength)
+    return out
+
+
 def render(labels, threads, layout, style=None, thickness=None,
            bg=(255, 255, 255), fabric_base=None, skip_bg=False, samples=None, material=None):
     """Метки + цвета ниток + раскладка -> Raster RGB (без альфы)."""
     bg = _check_rgb(bg)
     w, h = layout["width"], layout["height"]
     _check_labels(labels, w, h)
-    if fabric_base is not None and skip_bg:
-        labels = fabric.background_labels(labels, w, h)
     thick = layout["thickness"] if thickness is None else thickness
+    if skip_bg:
+        return _transparent(labels, threads, layout, style, thick, samples, material)
     sh_style, gap_bg = _split_style(style)
     sh = Shader(sh_style, thick, material)
     gap_scale = 1.0 - gap_bg

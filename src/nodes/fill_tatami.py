@@ -4,6 +4,7 @@ import math
 from src.errors import ChevronError
 from src.nodes.fills import Sample
 import src.nodes.fill_satin as satin
+from src.thread_config import row_spacing
 
 
 def _edge(labels, width, height, index):
@@ -50,10 +51,15 @@ def add_span(out, label, row, points, layout, max_length, labels, width, height)
         out[index] = Sample(u, v, k1, k2, 1.0)
 
 
-def prepare(labels, width, height, layout, max_length=16.0, mode='tatami'):
+def prepare(labels, width, height, layout, max_length=16.0, mode='tatami', density_px=None):
     """Собрать образцы татами, глади или автоматического смешанного режима."""
     if mode not in ('auto', 'satin', 'tatami'):
         raise ChevronError('params.range', f'неизвестный тип застила {mode!r}')
+    if density_px is not None:
+        if not math.isfinite(density_px) or density_px <= 0:
+            raise ChevronError('params.range', 'недопустимая плотность')
+        layout = dict(layout, row_gap=row_spacing(layout['thickness'],
+                                                  density_px / layout['thickness']))
     out = {}
     for label, row, points in satin.spans(labels, width, height, layout):
         if mode == 'satin' or (mode == 'auto' and satin.span_width(points) <= max_length):
