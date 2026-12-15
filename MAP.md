@@ -52,5 +52,5 @@ U gui_canvas src/gui_canvas.py - 143 -> raid:off bud:- entry:no nb:-
 U gui_palette src/gui_palette.py - 95 -> raid:off bud:- entry:no nb:catalog,entry
 U app src/app.py - 247 -> raid:off bud:- entry:no nb:engine,gui_canvas,gui_palette
 U gui_main src/__main__.py - 27 -> raid:off bud:- entry:yes nb:cli_main,app
-U tests_controls tests/test_stitch_controls.py - 88 -> raid:off bud:- entry:no nb:app,engine,params,errors
+U tests_controls tests/test_stitch_controls.py - 129 -> raid:off bud:- entry:no nb:app,engine,params,errors
 U studio_params src/studio_params.py - 29 -> raid:off bud:- entry:no nb:errors

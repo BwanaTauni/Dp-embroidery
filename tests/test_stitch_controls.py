@@ -59,11 +59,52 @@ class StitchControlsTest(unittest.TestCase):
         obj.input_path = self.request['input']
         obj.width, obj.height, obj.colors = Value('32'), Value('32'), Value(1)
         obj.thickness, obj.angle = Value(6), Value(45)
+        obj.max_stitch = Value(20)
+        obj.fill_mode, obj.material = Value('Шеврон'), Value('Хлопок (матовый)')
+        obj.fabric, obj.skip_bg = Value('Саржа / Твил'), Value(False)
         obj.sheen, obj.puncture, obj.palette = Value(.8), Value(.7), Palette()
         req = params.validate_request(obj._request())
         self.assertEqual((req['thickness_px'], req['angle_deg']), (6, 45))
         self.assertEqual((req['style']['sheen'], req['style']['puncture_k']), (.8, .7))
         self.assertEqual(req['overrides'][0]['label'], 0)
+        self.assertEqual((req['max_stitch_len_px'], req['fill_mode']), (20, 'chevron'))
+        self.assertEqual((req['thread_material'], req['fabric_base']), ('cotton', 'twill'))
+        self.assertFalse(req['skip_bg'])
+
+    def test_studio_options(self):
+        req = params.validate_request(self.request)
+        self.assertEqual([req[k] for k in ('max_stitch_len_px', 'fill_mode',
+                         'thread_material', 'fabric_base', 'skip_bg')],
+                         [16.0, 'auto', 'polyester', 'felt_dark', True])
+        for key, value in (('max_stitch_len_px', 3.9), ('max_stitch_len_px', True),
+                           ('fill_mode', 'bad'), ('thread_material', None),
+                           ('fabric_base', []), ('skip_bg', 1)):
+            with self.subTest(key=key), self.assertRaises(ChevronError):
+                params.validate_request(dict(self.request, **{key: value}))
+        change = dict(self.request, fill_mode='tatami', skip_bg=False,
+                      thread_material='metallic', fabric_base='twill', max_stitch_len_px=40)
+        self.assertEqual(engine.pipeline(change)[1].digest(),
+                         engine.pipeline(self.request)[1].digest())
+
+    def test_camera_clamp_and_unique_threads(self):
+        class Image:
+            def width(self): return 1000
+            def height(self): return 400
+        class Canvas:
+            def winfo_width(self): return 200
+            def winfo_height(self): return 100
+        view = app.PreviewCanvas.__new__(app.PreviewCanvas)
+        view.originals, view.canvases = [Image(), Image()], [Canvas(), Canvas()]
+        view.level, view.offset = view.LEVELS.index((1, 1)), [-9999, 9999]
+        view._clamp()
+        self.assertEqual(view.offset, [-800, 0])
+        palette = app.ThreadPalette.__new__(app.ThreadPalette)
+        palette.rows = [{'index': 0, 'hex': '000000'}, {'index': 1, 'hex': '000000'},
+                        {'index': 2, 'hex': 'FFFFFF'}]
+        palette.overrides = {}
+        self.assertEqual(sorted(map(len, palette._groups().values())), [1, 2])
+        self.assertEqual(palette._foreground('#000000'), '#ffffff')
+        self.assertEqual(palette._foreground('#FFFFFF'), '#1e1e1e')
 
     def test_seven_existing_examples(self):
         with tempfile.TemporaryDirectory(dir=ROOT) as temp:
