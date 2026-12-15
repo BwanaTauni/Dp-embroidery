@@ -79,7 +79,7 @@ def _thread_at(label, threads, cache):
 
 
 def render(labels, threads, layout, style=None, thickness=None,
-           bg=(255, 255, 255), fabric_base=None, skip_bg=False):
+           bg=(255, 255, 255), fabric_base=None, skip_bg=False, samples=None, material=None):
     """Метки + цвета ниток + раскладка -> Raster RGB (без альфы)."""
     bg = _check_rgb(bg)
     w, h = layout["width"], layout["height"]
@@ -88,7 +88,7 @@ def render(labels, threads, layout, style=None, thickness=None,
         labels = fabric.background_labels(labels, w, h)
     thick = layout["thickness"] if thickness is None else thickness
     sh_style, gap_bg = _split_style(style)
-    sh = Shader(sh_style, thick)
+    sh = Shader(sh_style, thick, material)
     gap_scale = 1.0 - gap_bg
     gap = tuple(int(bg[i] * gap_scale + 0.5) for i in range(3))
     out = fabric.make(w, h, fabric_base) if fabric_base is not None else Raster.solid(w, h, bg)
@@ -104,7 +104,8 @@ def render(labels, threads, layout, style=None, thickness=None,
                     buf[j:j + 3] = bytes(fabric.shadow(buf[j:j + 3], labels, w, h, x, y))
                 continue
             thread = _thread_at(lab, threads, cache)
-            s = fc.sample_at(float(x) + 0.5, float(y) + 0.5, layout)
+            s = (fc.sample_at(float(x) + 0.5, float(y) + 0.5, layout)
+                 if samples is None else samples.get(row + x))
             px = sh.shade(thread, tuple(s)) if s is not None else None
             j = (row + x) * 3
             if px is None and fabric_base is not None:

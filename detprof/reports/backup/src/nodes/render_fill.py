@@ -1,0 +1,218 @@
+"""Быстрая сборка кадра по образцам заливки движка Chevron Stitch Renderer.
+
+По меткам кластеров (bytearray, 255 — прозрачный фон) и цветам ниток
+собирается растр RGB: для каждого пикселя берётся образец стежка из
+стратегии заливки (ChevronSatinFill), образец раскрашивается шейдером
+(stitch.Shader) и кладётся в кадр. Если образца нет (просвет между нитями
+или дырочка иглы) — пиксель получает затемнённый фон: фон * (1 - gap_bg).
+
+Каждая строка кадра: метка -> цвет нитки; метка 255 -> чистый фон
+background. Пиксели вне кадра и неизвестные метки пропускаются с отказом
+data.corrupt (метка >= числа цветов и не 255) или params.invalid (цвет не
+тройка 0..255).
+
+Функции: render(labels, threads, layout, style=None, thickness=None,
+bg=(255, 255, 255)) -> Raster; render_stats(labels, threads, layout,
+style) -> {"pixels", "covered", "gaps", "bg"}.
+
+Приём стенда: run(data) — конверт {"node": "render_fill", "width": W,
+"height": H, "labels": base64, "threads": [[r,g,b], ...], "style": {...},
+"background": [r,g,b], "thickness": T} -> сводка JSON; чужие данные насквозь.
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+
+from src.errors import EXIT_OK, ChevronError
+import src.nodes.fabric as fabric
+import src.nodes.fill_chevron as fc
+import src.nodes.fills as fills
+from src.nodes.fills import Sample
+from src.nodes.stitch import Shader
+from src.raster import Raster
+
+NODE = "render_fill"
+LABEL_BG = 255
+GAP_BG = 0.30
+
+
+def _check_rgb(color):
+    """Цвет (r, g, b): три целых 0..255 -> кортеж; иначе params.invalid."""
+    ok = (isinstance(color, (tuple, list)) and len(color) == 3
+          and all(type(c) is int and 0 <= c <= 255 for c in color))
+    if not ok:
+        raise ChevronError("params.invalid", f"цвет {color!r}")
+    return (color[0], color[1], color[2])
+
+
+def _check_labels(labels, width, height):
+    """Метки: последовательность байтов длиной width * height."""
+    if len(labels) != width * height:
+        raise ChevronError("data.corrupt",
+                           f"метки {len(labels)} != {width * height}")
+    return labels
+
+
+def _split_style(style):
+    """Стиль -> (стиль для шейдера, gap_bg): ключи фона шейдеру не нужны."""
+    if style is None:
+        return None, GAP_BG
+    if not isinstance(style, dict):
+        raise ChevronError("params.style", "стиль должен быть словарём")
+    gap = style.get("gap_bg", GAP_BG)
+    if (isinstance(gap, bool) or not isinstance(gap, (int, float))
+            or not 0.0 <= float(gap) <= 1.0):
+        raise ChevronError("params.range", f"gap_bg={gap!r}")
+    rest = {k: v for k, v in style.items() if k not in ("gap_bg", "gap_thread")}
+    return rest, float(gap)
+
+
+def _thread_at(label, threads, cache):
+    """Цвет потока для метки; кэш по метке, отказ на неизвестной метке."""
+    if label not in cache:
+        if not 0 <= label < len(threads):
+            raise ChevronError("data.corrupt", f"метка {label} вне палитры")
+        cache[label] = _check_rgb(threads[label])
+    return cache[label]
+
+
+def render(labels, threads, layout, style=None, thickness=None,
+           bg=(255, 255, 255), fabric_base=None, skip_bg=False):
+    """Метки + цвета ниток + раскладка -> Raster RGB (без альфы)."""
+    bg = _check_rgb(bg)
+    w, h = layout["width"], layout["height"]
+    _check_labels(labels, w, h)
+    if fabric_base is not None and skip_bg:
+        labels = fabric.background_labels(labels, w, h)
+    thick = layout["thickness"] if thickness is None else thickness
+    sh_style, gap_bg = _split_style(style)
+    sh = Shader(sh_style, thick)
+    gap_scale = 1.0 - gap_bg
+    gap = tuple(int(bg[i] * gap_scale + 0.5) for i in range(3))
+    out = fabric.make(w, h, fabric_base) if fabric_base is not None else Raster.solid(w, h, bg)
+    buf = out.rgb
+    cache = {}
+    for y in range(h):
+        row = y * w
+        for x in range(w):
+            lab = labels[row + x]
+            if lab == LABEL_BG:
+                if fabric_base is not None:
+                    j = (row + x) * 3
+                    buf[j:j + 3] = bytes(fabric.shadow(buf[j:j + 3], labels, w, h, x, y))
+                continue
+            thread = _thread_at(lab, threads, cache)
+            s = fc.sample_at(float(x) + 0.5, float(y) + 0.5, layout)
+            px = sh.shade(thread, tuple(s)) if s is not None else None
+            j = (row + x) * 3
+            if px is None and fabric_base is not None:
+                px = tuple(int(v * gap_scale + 0.5) for v in buf[j:j + 3])
+            buf[j], buf[j + 1], buf[j + 2] = gap if px is None else px
+    return out
+
+
+def render_stats(labels, threads, layout, style=None, thickness=None):
+    """Счётчики кадра: пиксели, нитки, просветы, фон (без сборки растра)."""
+    w, h = layout["width"], layout["height"]
+    _check_labels(labels, w, h)
+    sh_style, _gap = _split_style(style)
+    sh = Shader(sh_style, layout["thickness"] if thickness is None else thickness)
+    covered = gaps = bg_n = 0
+    cache = {}
+    for y in range(h):
+        row = y * w
+        for x in range(w):
+            lab = labels[row + x]
+            if lab == LABEL_BG:
+                bg_n += 1
+                continue
+            s = fc.sample_at(float(x) + 0.5, float(y) + 0.5, layout)
+            if sh.shade(_thread_at(lab, threads, cache), tuple(s)) is None:
+                gaps += 1
+            else:
+                covered += 1
+    return {"pixels": w * h, "covered": covered, "gaps": gaps, "bg": bg_n}
+
+
+def run(data):
+    """Приём стенда: конверт {"node": "render_fill", ...} -> сводка JSON."""
+    try:
+        obj = json.loads(bytes(data).decode("utf-8"))
+    except (UnicodeDecodeError, TypeError, ValueError):
+        obj = None
+    if not (isinstance(obj, dict) and obj.get("node") == NODE):
+        return bytes(data)
+    w, h = int(obj.get("width", 8)), int(obj.get("height", 8))
+    try:
+        labels = base64.b64decode(str(obj.get("labels", "")), validate=True)
+    except ValueError as exc:
+        raise ChevronError("data.corrupt", "labels: base64 не читается") from exc
+    layout = fc.describe(w, h, obj.get("thickness", fc.DEFAULT_THICKNESS),
+                         obj.get("period", fc.DEFAULT_PERIOD))
+    threads = obj.get("threads") or []
+    rast = render(labels, threads, layout, obj.get("style"),
+                  bg=_check_rgb(obj.get("background", [255, 255, 255])))
+    stats = render_stats(labels, threads, layout, obj.get("style"),
+                         obj.get("thickness", layout["thickness"]))
+    summary = {"node": NODE, "width": w, "height": h,
+               "digest": hashlib.sha256(bytes(rast.rgb)).hexdigest()}
+    summary.update(stats)
+    return (json.dumps(summary, ensure_ascii=False, sort_keys=True)
+            + "\n").encode("utf-8")
+
+
+def _raises(kind, fn):
+    """Вызов обязан дать ChevronError ровно этого вида."""
+    try:
+        fn()
+    except ChevronError as exc:
+        return exc.kind == kind
+    return False
+
+
+def selftest():
+    """Самопроверка: фон, нитка, просвет, отказы, детерминизм."""
+    lay = fc.describe(8, 8, thickness=4.0, amplitude=0.0)
+    labels, bg_only = bytes([0] * 64), bytes([LABEL_BG] * 64)
+    threads, back = [(200, 30, 30), (10, 200, 10)], (10, 20, 30)
+    r = render(bg_only, threads, lay, bg=back)
+    r2 = render(labels, threads, lay, bg=back)
+    gap_r = render(labels, threads, lay, bg=back, style={"gap_bg": 1.0})
+    env = json.dumps({"node": NODE, "width": 2, "height": 1,
+                      "labels": base64.b64encode(bytes([0, LABEL_BG])).decode(),
+                      "threads": [[200, 30, 30]], "thickness": 1.0,
+                      "period": 4.0}).encode("utf-8")
+    out = json.loads(run(env).decode("utf-8")); stat = render_stats(labels, threads, lay)
+    man = render(bytes([0, LABEL_BG]), threads, fc.describe(2, 1, 1.0, 4.0))
+    checks = [
+        r.pixel(0, 0) == (10, 20, 30, 255) and r.pixel(7, 7) == (10, 20, 30, 255),
+        r2.pixel(0, 0) == (7, 14, 21, 255) and gap_r.pixel(0, 0) == (0, 0, 0, 255),
+        r2.pixel(0, 3)[0] > r2.pixel(0, 3)[1] * 2 and r2.pixel(0, 3)[0] < 200,
+        render(labels, threads, lay, bg=back).digest() == r2.digest(),
+        stat["pixels"] == 64 and stat["bg"] == 0 and stat["gaps"] > 0
+        and stat["covered"] + stat["gaps"] == 64,
+        render_stats(bg_only, threads, lay) == {"pixels": 64, "covered": 0,
+                                                "gaps": 0, "bg": 64},
+        out["node"] == NODE and out["width"] == 2 and out["bg"] == 1
+        and out["pixels"] == 2 and out["gaps"] == 0 and out["covered"] == 1
+        and out["height"] == 1,
+        out["digest"] == hashlib.sha256(bytes(man.rgb)).hexdigest(),
+        _raises("data.corrupt", lambda: render(bytes([0] * 5), threads, lay))
+        and _raises("data.corrupt", lambda: render(bytes([3] * 64), threads, lay))
+        and _raises("params.invalid", lambda: render(labels, [(300, 0, 0)], lay))
+        and _raises("params.invalid", lambda: render(labels, threads, lay, bg=(0, 0)))
+        and _raises("params.range", lambda: render(labels, threads, lay,
+                                                   style={"gap_bg": 2.0}))
+        and run(b"x") == b"x",
+        fills.get("chevron_satin") is fc.ChevronSatinFill
+        and isinstance(fc.sample_at(0.5, 0.5, lay), Sample),
+    ]
+    ok = sum(1 for c in checks if c)
+    print(f"самопроверка render_fill: {ok}/{len(checks)}")
+    return EXIT_OK if ok == len(checks) else 20
+
+
+if __name__ == "__main__":
+    raise SystemExit(selftest())
