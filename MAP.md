@@ -1,4 +1,4 @@
-# MAP v3 | project=Chevron-Stitch-Renderer | entry=chevron_cli | loc=77/80
+# MAP v3 | project=Chevron-Stitch-Renderer | entry=src/cli.py | loc=77/80
 # legend: U=node E=edge A=asset | col2: *=под пломбой -=живой | col5: -> = без договорных стыков
 # (техзона) | bud:- = бюджета нет
 U config detprof/config.py - 94 -> raid:off bud:- entry:no nb:seals,cli
@@ -48,7 +48,7 @@ U render_fill src/nodes/render_fill.py - 179 -> bud:- nb:fills,stitch,map_thread
 U engine src/engine.py - 192 -> raid:off bud:- entry:no nb:errors,raster
 U src_init src/__init__.py - 1 -> raid:off bud:- entry:no nb:-
 U nodes_init src/nodes/__init__.py - 8 -> raid:off bud:- entry:no nb:-
-U chevron_cli src/cli.py - 131 -> raid:off bud:- entry:yes nb:engine,errors
+U chevron_cli src/cli.py - 154 -> raid:off bud:- entry:yes nb:engine,errors
 U registry contracts/REGISTRY.json - 172 -> raid:off bud:- entry:no nb:-
 U plan fixtures/PLAN.md - 89 -> raid:off bud:- entry:no nb:-
 E load_image decode_png skip # план W0
