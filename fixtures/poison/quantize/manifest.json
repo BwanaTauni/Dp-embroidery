@@ -1,0 +1,25 @@
+{
+ "contract": "quantize",
+ "refusals": {
+  "01_colors_0": {
+   "type": "ChevronError",
+   "msg_prefix": "значение вне допустимых границ"
+  },
+  "02_colors_17": {
+   "type": "ChevronError",
+   "msg_prefix": "значение вне допустимых границ"
+  },
+  "03_colors_bool": {
+   "type": "ChevronError",
+   "msg_prefix": "значение вне допустимых границ"
+  },
+  "04_bad_b64": {
+   "type": "ChevronError",
+   "msg_prefix": "повреждённый файл изображения"
+  },
+  "05_bad_ppm": {
+   "type": "ChevronError",
+   "msg_prefix": "неизвестный формат файла"
+  }
+ }
+}

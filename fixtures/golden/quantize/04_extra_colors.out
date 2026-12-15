@@ -1,0 +1,1 @@
+{"bg": 0, "format": "ppm", "height": 1, "k": 2, "labels_digest": "507503b51960cceda8d924904fb85377fe7d177fb8dfcf56b24e4557644ed486", "node": "quantize", "palette": [{"count": 2, "rgb": [0, 0, 255]}, {"count": 2, "rgb": [255, 0, 0]}], "width": 4}
