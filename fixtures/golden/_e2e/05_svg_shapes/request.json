@@ -1,0 +1,9 @@
+{
+ "version": 1,
+ "input": "input.svg",
+ "output": "out",
+ "width": 8,
+ "height": 8,
+ "colors": 8,
+ "fit": "stretch"
+}
