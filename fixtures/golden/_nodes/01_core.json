@@ -1,0 +1,177 @@
+{
+  "errors": {
+    "g": [
+      {"o":"exit","a":["ok"],"e":0,"x":1},{"o":"exit","a":["usage"],"e":2},
+      {"o":"exit","a":["input"],"e":3},{"o":"exit","a":["internal"],"e":4,"x":1},
+      {"o":"message","a":["invalid_image"],"e":"Повреждённое изображение."},
+      {"o":"message","a":["E_IMAGE"],"e":"Повреждённое изображение."}
+    ],
+    "p": [
+      {"o":"error_code","a":["mystery"],"r":{"type":"ChevronError","code":"invalid_request"}},
+      {"o":"error_empty","a":[],"r":{"type":"ChevronError","code":"invalid_request"}}
+    ]
+  },
+  "textio": {
+    "g": [
+      {"o":"text_round","a":["Привет\r\nмир\r"],"e":"Привет\nмир\n","x":1},
+      {"o":"json","a":[{"b":2,"a":1}],"e":"{\"a\":1,\"b\":2}"},
+      {"o":"six","a":[1.23456789],"e":"1.234568"},{"o":"text_repeat","a":[{"z":1,"a":2}],"e":true},
+      {"o":"utf8","a":["Ёж"],"e":"d081d0b6","x":1}
+    ],
+    "p": [
+      {"o":"text_bad","a":["ff"],"r":{"type":"ChevronError","code":"input_read"}},
+      {"o":"json_bad","a":["1e"],"r":{"type":"ChevronError","code":"invalid_json"}}
+    ]
+  },
+  "raster": {
+    "g": [
+      {"o":"raster","a":[1,1,[[1,2,3,255]]],"e":{"size":[1,1],"rgba":[1,2,3,255]},"x":1},
+      {"o":"raster","a":[2,1,[[1,2,3],[4,5,6]]],"e":{"rgb":[1,2,3,4,5,6],"alpha":[255,255]}},
+      {"o":"raster","a":[2,1,[[1,2,3,0],[4,5,6,128]]],"e":{"alpha":[0,128]}},
+      {"o":"mask","a":[2,1,[[1,2,3,0],[4,5,6,1]]],"e":[0,255]},
+      {"o":"digest","a":[1,1,[[0,0,0,255]]],
+        "e":"933b0ea1e2f0a0a50420ad482e3fb13647ffaca11d5b541e7cd110ae8b6c0aa9","x":1}
+    ],
+    "p": [
+      {"o":"raster","a":[0,1,[]],"r":{"type":"ChevronError","code":"invalid_size"}},
+      {"o":"raster","a":[2,1,[[1,2,3]]],"r":{"type":"ChevronError","code":"invalid_color"}}
+    ]
+  },
+  "resample": {
+    "g": [
+      {"o":"layout","a":[2,1,2,4,"contain"],"e":[2,1,0,1],"x":1},
+      {"o":"layout","a":[2,1,2,4,"cover"],"e":[8,4,-3,0]},
+      {"o":"layout","a":[2,1,3,2,"stretch"],"e":[3,2,0,0]},
+      {"o":"resize","a":[2,1,1,1,[[255,0,0],[0,0,255]],"stretch"],"e":{"rgb":[128,0,128]}},
+      {"o":"resize","a":[1,1,2,2,[[255,0,0]],"contain"],
+        "e":{"size":[2,2],"rgb":[255,0,0,255,0,0,255,0,0,255,0,0]},"x":1}
+    ],
+    "p": [
+      {"o":"layout","a":[2,1,0,1,"contain"],"r":{"type":"ChevronError","code":"invalid_size"}},
+      {"o":"layout","a":[2,1,1,1,"bad"],"r":{"type":"ChevronError","code":"invalid_params"}}
+    ]
+  },
+  "decode_png": {
+    "g": [
+      {"o":"png","a":[{"png":{"type":0,"rows":[[7]]}}],"e":{"rgb":[7,7,7],"alpha":[255]},"x":1},
+      {"o":"png","a":[{"png":{"type":2,"rows":[[255,0,0]]}}],"e":{"rgb":[255,0,0]}},
+      {"o":"png","a":[{"png":{"type":3,"rows":[[1]],"palette":[[255,0,0],[0,0,255]]}}],
+        "e":{"rgb":[0,0,255]}},
+      {"o":"png","a":[{"png":{"type":4,"rows":[[7,128]]}}],"e":{"rgb":[7,7,7],"alpha":[128]}},
+      {"o":"png","a":[{"png":{"type":6,"rows":[[1,2,3,0]]}}],"e":{"rgba":[1,2,3,0]},"x":1},
+      {"o":"png_filters","a":[],"e":{"size":[2,5],"first":[0,0,255],"last":[80,4,251]}},
+      {"o":"png_repeat","a":[{"png":{"type":2,"rows":[[255,0,0]]}}],"e":true}
+    ],
+    "p": [
+      {"o":"png_crc","a":[],"r":{"type":"ChevronError","code":"invalid_image"}},
+      {"o":"png_zlib","a":[],"r":{"type":"ChevronError","code":"invalid_image"}}
+    ]
+  },
+  "decode_bmp": {
+    "g": [
+      {"o":"bmp","a":[{"bmp":{"bpp":24,"rows":[[[255,0,0]]],"top":false}}],"e":{"rgb":[255,0,0]},
+        "x":1},
+      {"o":"bmp","a":[{"bmp":{"bpp":32,"rows":[[[255,0,0,128]]],"top":false}}],
+        "e":{"rgba":[255,0,0,128]}},
+      {"o":"bmp","a":[{"bmp":{"bpp":8,"rows":[[0,1]],"top":false,"palette":[[255,0,0],[0,0,255]]}}],
+        "e":{"rgb":[255,0,0,0,0,255]}},
+      {"o":"bmp","a":[{"bmp":{"bpp":24,"rows":[[[255,0,0]],[[0,0,255]]],"top":true}}],
+        "e":{"rgb":[255,0,0,0,0,255]}},
+      {"o":"bmp","a":[{"bmp":{"bpp":24,"rows":[[[255,0,0]],[[0,0,255]]],"top":false}}],
+        "e":{"rgb":[255,0,0,0,0,255]},"x":1}
+    ],
+    "p": [
+      {"o":"bmp","a":[{"hex":"424d"}],"r":{"type":"ChevronError","code":"invalid_image"}},
+      {"o":"bmp","a":[{"bmp":{"bpp":8,"rows":[[1]],"top":false,"palette":[[255,0,0]]}}],
+        "r":{"type":"ChevronError","code":"invalid_image"}}
+    ]
+  },
+  "decode_ppm": {
+    "g": [
+      {"o":"ppm","a":[{"text":"P3\n1 1\n255\n255 0 0\n"}],"e":{"rgb":[255,0,0]},"x":1},
+      {"o":"ppm","a":[{"hex":"50360a3120310a3235350a0000ff"}],"e":{"rgb":[0,0,255]}},
+      {"o":"ppm","a":[{"text":"P3 # x\n1 1\n15\n15 0 0\n"}],"e":{"rgb":[255,0,0]}},
+      {"o":"ppm16","a":[],"e":{"rgb":[255,0,128]},"x":1},
+      {"o":"ppm_repeat","a":[{"text":"P3\n1 1\n255\n0 255 0\n"}],"e":true}
+    ],
+    "p": [
+      {"o":"ppm","a":[{"text":"P3\n1 1\n255\nx 0 0\n"}],
+        "r":{"type":"ChevronError","code":"invalid_image"}},
+      {"o":"ppm","a":[{"text":"P6\n1 1\n255\n"}],"r":{"type":"ChevronError","code":"invalid_image"}}
+    ]
+  },
+  "encode_png": {
+    "g": [
+      {"o":"encode","a":[1,1,[255,0,0]],"e":{"size":[1,1],"rgb":[255,0,0],"type":2,"filters":[0]},
+        "x":1},
+      {"o":"encode","a":[2,1,[255,0,0,0,0,255]],"e":{"size":[2,1],"rgb":[255,0,0,0,0,255]}},
+      {"o":"encode","a":[1,2,[255,0,0,0,0,255]],"e":{"size":[1,2],"filters":[0,0]}},
+      {"o":"encode_repeat","a":[1,1,[255,0,0]],"e":true},
+      {"o":"encode_alpha","a":[2,1,[[255,0,0,0],[0,0,255,255]]],"e":{"rgb":[255,255,255,0,0,255]},
+        "x":1}
+    ],
+    "p": [
+      {"o":"encode","a":[0,1,[]],"r":{"type":"ChevronError","code":"invalid_size"}},
+      {"o":"encode","a":[2,1,[255,0,0]],"r":{"type":"ChevronError","code":"invalid_color"}}
+    ]
+  },
+  "load_image": {
+    "g": [
+      {"o":"load","a":[{"svg":"<svg width=\"1\" height=\"1\"/>"}],"e":{"size":[1,1]},"x":1},
+      {"o":"load","a":[{"png":{"type":2,"rows":[[255,0,0]]}}],"e":{"rgb":[255,0,0]}},
+      {"o":"load","a":[{"bmp":{"bpp":24,"rows":[[[0,0,255]]],"top":false}}],"e":{"rgb":[0,0,255]}},
+      {"o":"load","a":[{"text":"P3\n1 1\n255\n0 255 0\n"}],"e":{"rgb":[0,255,0]}},
+      {"o":"load","a":[{"hex":"50360a3120310a3235350aff0000"}],"e":{"rgb":[255,0,0]},"x":1}
+    ],
+    "p": [
+      {"o":"load","a":[{"text":"not an image"}],
+        "r":{"type":"ChevronError","code":"unsupported_format"}},
+      {"o":"load","a":[{"hex":""}],"r":{"type":"ChevronError","code":"unsupported_format"}}
+    ]
+  },
+  "svg_path": {
+    "g": [
+      {"o":"path","a":["M1 2 L3 4 H5 V6"],"e":[["M",[1,2]],["L",[3,4]],["H",[5]],["V",[6]]],"x":1},
+      {"o":"path","a":["M0 0 C1 2 3 4 5 6 S7 8 9 10"],
+        "e":[["M",[0,0]],["C",[1,2,3,4,5,6]],["S",[7,8,9,10]]]},
+      {"o":"path","a":["M0 0 Q1 2 3 4 T5 6"],"e":[["M",[0,0]],["Q",[1,2,3,4]],["T",[5,6]]]},
+      {"o":"path","a":["M1 1 L2 2 Z"],"e":[["M",[1,1]],["L",[2,2]],["Z",[]]]},
+      {"o":"path","a":["m1 1 l2 3 h4 v5 z"],
+        "e":[["M",[1,1]],["L",[3,4]],["H",[7]],["V",[9]],["Z",[]]],"x":1}
+    ],
+    "p": [
+      {"o":"path","a":["X1 2"],"r":{"type":"ChevronError","code":"invalid_params"}},
+      {"o":"path","a":["M1"],"r":{"type":"ChevronError","code":"invalid_params"}}
+    ]
+  },
+  "svg_arc": {
+    "g": [
+      {"o":"arc","a":[0,0,2,2,0,0,1,2,0],"e":{"end":[2,0],"nonempty":true},"x":1},
+      {"o":"arc","a":[0,0,2,2,0,1,1,2,0],"e":{"end":[2,0],"nonempty":true}},
+      {"o":"arc","a":[0,0,2,2,0,0,0,2,0],"e":{"end":[2,0],"nonempty":true}},
+      {"o":"arc","a":[0,0,2,2,0,0,1,2,0],"e":{"end":[2,0],"nonempty":true}},
+      {"o":"arc","a":[0,0,0,2,0,0,1,3,0],"e":[[1,0,2,0,3,0]],"x":1},
+      {"o":"arc_compare","a":[],"e":{"large_gt":true,"sweep_diff":true}}
+    ],
+    "p": [
+      {"o":"arc","a":[0,0,2,2,0,2,1,2,0],"r":{"type":"ChevronError","code":"invalid_params"}},
+      {"o":"arc","a":[0,0,2,2],"r":{"type":"ChevronError","code":"invalid_params"}}
+    ]
+  },
+  "svg_scene": {
+    "g": [
+      {"o":"scene_tags","a":[{"svg":"<svg><rect/><circle/></svg>"}],"e":["rect","circle"],"x":1},
+      {"o":"scene_tags","a":[{"svg":"<svg><g><rect/></g></svg>"}],"e":["rect"]},
+      {"o":"scene_fill","a":[{"svg":"<svg><rect style=\"fill:red\"/></svg>"}],"e":"red"},
+      {"o":"scene_transform","a":[{"svg":"<svg><g transform=\"translate(2 3)\"><rect/></g></svg>"}],
+        "e":[1,0,0,1,2,3]},
+      {"o":"scene_nested","a":[{"svg":"<svg fill=\"blue\"><g opacity=\".5\"><rect/></g></svg>"}],
+        "e":{"fill":"blue","opacity":0.5},"x":1}
+    ],
+    "p": [
+      {"o":"scene","a":[{"svg":"<svg>"}],"r":{"type":"ChevronError","code":"invalid_image"}},
+      {"o":"scene","a":[{"svg":"<svg width=\"bad\"/>"}],
+        "r":{"type":"ChevronError","code":"invalid_image"}}
+    ]
+  }
+}
