@@ -45,6 +45,6 @@ U fills src/nodes/fills.py - 165 -> raid:off bud:- entry:no nb:errors
 U fill_chevron src/nodes/fill_chevron.py - 201 -> raid:off bud:- entry:no nb:fills,errors
 U render_fill src/nodes/render_fill.py - 211 -> raid:off bud:- entry:no nb:stitch,fill_chevron,fills,raster,errors
 U engine src/engine.py - 183 -> raid:off bud:- entry:no nb:errors,params,textio,raster,resample,catalog,load_image,svg_scene,svg_raster,quantize,map_threads,fill_chevron,render_fill,encode_png
-U cli_main src/cli.py - 83 -> raid:off bud:- entry:yes nb:engine,textio,errors
+U cli_main src/cli.py - 109 -> raid:off bud:- entry:yes nb:engine,textio,errors
 U pkg_src src/__init__.py - 5 -> raid:off bud:- entry:no nb:-
 U entry src/nodes/__init__.py - 14 -> raid:off bud:- entry:no nb:-

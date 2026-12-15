@@ -1,9 +1,8 @@
 {
- "wave": "FIXTURE:fixtures/golden/svg_scene/e2e.in,fixtures/golden/svg_scene/e2e.out,MAP.md",
- "opened": "2026-12-15T14:53:50+00:00",
+ "wave": "CODE:src/cli.py,MAP.md",
+ "opened": "2026-12-15T14:57:24+00:00",
  "allow": [
-  "fixtures/golden/svg_scene/e2e.in",
-  "fixtures/golden/svg_scene/e2e.out",
+  "src/cli.py",
   "MAP.md"
  ],
  "snapshot": {
@@ -272,6 +271,8 @@
   "fixtures/golden/svg_scene/04_line_opacity.out": "eb38b83489437f4d2ce6c3e029b03ce0c37077ab767825ebaec37669ee5730d4",
   "fixtures/golden/svg_scene/05_viewbox_scale.in": "131c5e59a5b28ff1b5a392cd0c27d13a839259d11214bbc2fe85caaacdc0d65a",
   "fixtures/golden/svg_scene/05_viewbox_scale.out": "2aad06b57c03381e393a9fc2f9d6e2a9b4d0f0137c67fd3416a5978b309a751b",
+  "fixtures/golden/svg_scene/e2e.in": "a40a75e0fc5def32d0238b7d63904fa285486824286885030ab657c0348a4518",
+  "fixtures/golden/svg_scene/e2e.out": "ca7092615cc8560b369bf15a535697d0e0cce53681a540096d781293fd8f45b6",
   "fixtures/golden/svg_scene/manifest.json": "9139e68239170173feef31e519e8b674e8d35469cf81c2459067fd7a09ec3690",
   "fixtures/poison/catalog/01_index_64.in": "9e1b2568f07b83b3df44d693fb126930f152bbeed82770bcf6a1be9aa285f03d",
   "fixtures/poison/catalog/02_index_neg.in": "b4b6ae82e3f7c6de8fe33e1a907be4719c2fb485eed4944b7f9d52f8a206e586",
@@ -404,6 +405,7 @@
   "src/textio.py": "8b7624534fdff7881b7404ef1e8abf24e1467e9ca5605668488f03ea4a3abed1"
  },
  "backed": [
-  "MAP.md"
+  "MAP.md",
+  "src/cli.py"
  ]
 }
