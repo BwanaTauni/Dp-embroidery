@@ -1,0 +1,25 @@
+{
+ "contract": "stitch",
+ "refusals": {
+  "01_thickness_0": {
+   "type": "ChevronError",
+   "msg_prefix": "значение вне допустимых границ"
+  },
+  "02_unknown_style": {
+   "type": "ChevronError",
+   "msg_prefix": "неизвестный параметр стиля"
+  },
+  "03_bad_color": {
+   "type": "ChevronError",
+   "msg_prefix": "значение вне допустимых границ"
+  },
+  "04_short_sample": {
+   "type": "ChevronError",
+   "msg_prefix": "неверная заявка"
+  },
+  "05_samples_not_list": {
+   "type": "ChevronError",
+   "msg_prefix": "неверная заявка"
+  }
+ }
+}
