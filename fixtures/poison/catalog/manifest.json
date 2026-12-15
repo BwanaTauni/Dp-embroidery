@@ -1,0 +1,25 @@
+{
+ "contract": "catalog",
+ "refusals": {
+  "01_index_64": {
+   "type": "ChevronError",
+   "msg_prefix": "значение вне допустимых границ"
+  },
+  "02_index_neg": {
+   "type": "ChevronError",
+   "msg_prefix": "значение вне допустимых границ"
+  },
+  "03_unknown_name": {
+   "type": "ChevronError",
+   "msg_prefix": "неизвестный параметр"
+  },
+  "04_index_bool": {
+   "type": "ChevronError",
+   "msg_prefix": "значение вне допустимых границ"
+  },
+  "05_name_empty": {
+   "type": "ChevronError",
+   "msg_prefix": "неизвестный параметр"
+  }
+ }
+}
