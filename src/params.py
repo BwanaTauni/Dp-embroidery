@@ -2,7 +2,7 @@
 
 Поля: version (1), input (путь), width и height (1..4096), colors (1..16);
 необязательные: output, fit (contain/cover/stretch), background, fill,
-overrides, stitch. Неизвестное поле — params.unknown. Стиль: DEFAULT_STYLE ->
+overrides, stitch, thickness_px, angle_deg. Неизвестное поле — params.unknown. Стиль: DEFAULT_STYLE ->
 stitch.style -> stitch.calibration.overrides (params.style / params.range).
 Переопределения: ключ — цвет "#rrggbb" или метка 0..15, значение — нитка
 (номер 0..63, hex или название). run(data) — конверт {"node": "params",
@@ -23,7 +23,8 @@ COLORS_MIN, COLORS_MAX = 1, 16
 FITS = ("contain", "cover", "stretch")
 LABEL_MAX = 15
 REQUIRED = ("version", "input", "width", "height", "colors")
-OPTIONAL = ("output", "fit", "background", "fill", "overrides", "stitch")
+OPTIONAL = ("output", "fit", "background", "fill", "overrides", "stitch",
+            "thickness_px", "angle_deg")
 DEFAULT_STYLE = {
     "taper_p": 2.2, "taper_q": 0.65, "puncture_k": 0.35, "ambient": 0.52,
     "diffuse": 0.48, "sheen": 0.22, "spec_exp": 6.0, "fiber_amp": 0.06,
@@ -37,17 +38,20 @@ STYLE_RANGES = {
     "stitch_amp": (0.0, 0.5), "gap_thread": (0.0, 1.0), "gap_bg": (0.0, 1.0),
     "min_half_px": (0.0, 4.0),
 }
-
 def _is_int(value):
     """Целое число, но не bool."""
     return type(value) is int
-
 def _check_int(value, name, lo, hi):
     """Целое в границах lo..hi, иначе params.range."""
     if not _is_int(value) or not lo <= value <= hi:
         raise ChevronError("params.range", f"{name}={value!r} вне {lo}..{hi}")
     return value
-
+def _number(value, name, lo, hi):
+    """Проверить конечное число в заданном диапазоне."""
+    if (isinstance(value, bool) or not isinstance(value, (int, float))
+            or not math.isfinite(value) or not lo <= value <= hi):
+        raise ChevronError("params.range", f"{name}={value!r} вне {lo}..{hi}")
+    return float(value)
 def parse_hex(text):
     """Строка «#rgb» или «#rrggbb» -> [r, g, b]; битая -> params.invalid."""
     if not isinstance(text, str):
@@ -61,7 +65,6 @@ def parse_hex(text):
     if len(h) != 6 or any(ch not in "0123456789abcdef" for ch in h):
         raise ChevronError("params.invalid", f"цвет не читается: {text!r}")
     return [int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)]
-
 def _color_field(value, name):
     """Цвет заявки: hex-строка или [r, g, b] -> [r, g, b]."""
     if isinstance(value, str):
@@ -70,7 +73,6 @@ def _color_field(value, name):
             and all(_is_int(c) and 0 <= c <= 255 for c in value)):
         return list(value)
     raise ChevronError("params.invalid", f"{name}: цвет {value!r} не читается")
-
 def _style_value(key, value):
     """Значение стиля: число (не bool) в границах STYLE_RANGES -> float."""
     if key not in DEFAULT_STYLE:
@@ -82,7 +84,6 @@ def _style_value(key, value):
     if not lo <= float(value) <= hi:
         raise ChevronError("params.range", f"{key}={value!r} вне {lo}..{hi}")
     return float(value)
-
 def blend_style(stitch=None):
     """Слить DEFAULT_STYLE + stitch.style + calibration.overrides -> словарь."""
     if stitch is None:
@@ -107,7 +108,6 @@ def blend_style(stitch=None):
         for key in layer:
             style[key] = _style_value(key, layer[key])
     return style
-
 def _thread_index(value):
     """Нитка из переопределения: номер 0..63, hex каталога или название."""
     if _is_int(value):
@@ -121,7 +121,6 @@ def _thread_index(value):
             raise ChevronError("params.unknown", f"нет нитки {value!r}")
         return catalog.by_name(value)
     raise ChevronError("params.invalid", f"нитка {value!r} не читается")
-
 def normalize_overrides(raw):
     """Переопределения -> ровный список {"label", "rgb", "thread"}."""
     if raw is None:
@@ -144,7 +143,6 @@ def normalize_overrides(raw):
     out.sort(key=lambda e: (e["label"] is None, e["label"] or 0,
                             e["rgb"] or [0, 0, 0]))
     return out
-
 def validate_request(obj):
     """Заявка RenderRequest v1 -> нормализованный словарь или отказ."""
     if not isinstance(obj, dict):
@@ -174,6 +172,8 @@ def validate_request(obj):
         "width": _check_int(obj["width"], "width", SIDE_MIN, SIDE_MAX),
         "height": _check_int(obj["height"], "height", SIDE_MIN, SIDE_MAX),
         "colors": _check_int(obj["colors"], "colors", COLORS_MIN, COLORS_MAX),
+        "thickness_px": _number(obj.get("thickness_px", 3.0), "thickness_px", 1.5, 8.0),
+        "angle_deg": _number(obj.get("angle_deg", 0.0), "angle_deg", 0.0, 180.0),
         "fit": fit, "fill": fill,
         "background": _color_field(obj.get("background", "#ffffff"), "background"),
         "overrides": normalize_overrides(obj.get("overrides")),

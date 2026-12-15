@@ -69,8 +69,8 @@ def pipeline(request, base=None):
     rows = mt.map_clusters(pal["palette"], req["overrides"])
     threads = [catalog.rgb_of(r["thread"]) for r in rows]
     style = req["style"]
-    layout = fc.describe(req["width"], req["height"], DEFAULT_THICKNESS,
-                         fc.DEFAULT_PERIOD, None, style["gap_thread"])
+    layout = fc.describe(req["width"], req["height"], req["thickness_px"],
+                         fc.DEFAULT_PERIOD, None, style["gap_thread"], req["angle_deg"])
     after = rf.render(pal["labels"], threads, layout, style, bg=bg)
     palette = [{"index": row["index"], "rgb": list(cl["rgb"]),
                 "count": cl["count"], "thread": row["thread"],
@@ -85,6 +85,9 @@ def pipeline(request, base=None):
               "threads": mt.threads_summary(rows)["threads"],
               "labels_digest": qz.labels_digest(pal["labels"]),
               "style": style}
+    for key in ("thickness_px", "angle_deg"):
+        if key in request:
+            result[key] = req[key]
     return before, after, result
 
 
