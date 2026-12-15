@@ -1,0 +1,158 @@
+{
+  "after_sha256": "1be57cd7c48444d35b4aba84788f5d463df7e6c56fc21b114d6c8f9ba9849f46",
+  "before_sha256": "633e01f798702faab6acbbc67b508fbf8d8ad30471e4a3b3aabddb9ead832499",
+  "result": {
+    "after": {
+      "file": "after.png",
+      "height": 8,
+      "sha256": "1be57cd7c48444d35b4aba84788f5d463df7e6c56fc21b114d6c8f9ba9849f46",
+      "width": 8
+    },
+    "background": "ffffff",
+    "before": {
+      "file": "before.png",
+      "height": 8,
+      "sha256": "633e01f798702faab6acbbc67b508fbf8d8ad30471e4a3b3aabddb9ead832499",
+      "width": 8
+    },
+    "colors": 8,
+    "fill": "chevron_satin",
+    "fit": "stretch",
+    "format": "svg",
+    "height": 8,
+    "labels_digest": "114cb7ddc9deb976b280b6edfcf564e7bd1e22afaff34d16af6569c50fce5f63",
+    "output": "out",
+    "palette": [
+      {
+        "count": 8,
+        "hex": "000000",
+        "index": 0,
+        "name": "Чёрный",
+        "rgb": [
+          0,
+          0,
+          0
+        ],
+        "source": "nearest",
+        "thread": 7
+      },
+      {
+        "count": 8,
+        "hex": "1E30C8",
+        "index": 1,
+        "name": "Синий",
+        "rgb": [
+          0,
+          0,
+          255
+        ],
+        "source": "nearest",
+        "thread": 44
+      },
+      {
+        "count": 8,
+        "hex": "4CA22E",
+        "index": 2,
+        "name": "Травяной",
+        "rgb": [
+          0,
+          255,
+          0
+        ],
+        "source": "nearest",
+        "thread": 30
+      },
+      {
+        "count": 8,
+        "hex": "40C8D8",
+        "index": 3,
+        "name": "Аквамарин",
+        "rgb": [
+          0,
+          255,
+          255
+        ],
+        "source": "nearest",
+        "thread": 38
+      },
+      {
+        "count": 8,
+        "hex": "E02020",
+        "index": 4,
+        "name": "Красный",
+        "rgb": [
+          255,
+          0,
+          0
+        ],
+        "source": "nearest",
+        "thread": 12
+      },
+      {
+        "count": 8,
+        "hex": "C2189A",
+        "index": 5,
+        "name": "Фуксия",
+        "rgb": [
+          255,
+          0,
+          255
+        ],
+        "source": "nearest",
+        "thread": 11
+      },
+      {
+        "count": 8,
+        "hex": "FFF01F",
+        "index": 6,
+        "name": "Лимонный",
+        "rgb": [
+          255,
+          255,
+          0
+        ],
+        "source": "nearest",
+        "thread": 24
+      },
+      {
+        "count": 8,
+        "hex": "FFFFFF",
+        "index": 7,
+        "name": "Белый",
+        "rgb": [
+          255,
+          255,
+          255
+        ],
+        "source": "nearest",
+        "thread": 0
+      }
+    ],
+    "style": {
+      "ambient": 0.52,
+      "diffuse": 0.48,
+      "fiber_amp": 0.06,
+      "gap_bg": 0.3,
+      "gap_thread": 0.34,
+      "min_half_px": 0.5,
+      "puncture_k": 0.35,
+      "sheen": 0.22,
+      "spec_exp": 6.0,
+      "stitch_amp": 0.07,
+      "taper_p": 2.2,
+      "taper_q": 0.65
+    },
+    "threads": [
+      0,
+      7,
+      11,
+      12,
+      24,
+      30,
+      38,
+      44
+    ],
+    "version": 1,
+    "width": 8
+  }
+}
