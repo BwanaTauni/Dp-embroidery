@@ -1,9 +1,9 @@
 {
- "wave": "FIXTURE:fixtures/FROZEN.json,fixtures/PLAN.md,MAP.md",
- "opened": "2026-12-15T15:28:42+00:00",
+ "wave": "CODE:src/gui_canvas.py,src/gui_palette.py,MAP.md",
+ "opened": "2026-12-15T15:33:06+00:00",
  "allow": [
-  "fixtures/FROZEN.json",
-  "fixtures/PLAN.md",
+  "src/gui_canvas.py",
+  "src/gui_palette.py",
   "MAP.md"
  ],
  "snapshot": {
@@ -62,7 +62,8 @@
   "detprof/wavelock.py": "a153e91b1fafe3511ba709eaa94bf8a3150512fc3a22d4313f66f93e12f47149",
   "docs/ARCHITECTURE.md": "122321a040dde4f7c422e15c8ac542185be1135a1cbbdd9bfb4c6a58b40dc5c4",
   "docs/HISTORY_CONSTITUTION_v31.md": "5a7f5d0c828bc5e97ab8d451304c80c45b8479597f79b6199c1c710238f40afb",
-  "fixtures/PLAN.md": "bf01288fe676e3c9bf761ec7ef0b80919155e6b636b25ef1847945a81130457a",
+  "fixtures/FROZEN.json": "18db048210115da850df13e0a4c3d4f75548a4d207615147a2cd693c2dcfdda9",
+  "fixtures/PLAN.md": "cfcba88671d5c5443d3c24ecdb4bb071511ab2eb93bed2b0bd54160e46b1de53",
   "fixtures/_stand/01.json": "5cec3e922fbc890c7e5753626c5befc8a19af9a31d753e2daade553051222fa1",
   "fixtures/_stand/02.json": "9e761f03d782c81081d3fc683762531cb6c586a16b12df070be5f9e8a925a4dd",
   "fixtures/_stand/03.json": "b075e117c0832bd938c46c9f04b236f7cbe2c0235e1df977f4fc086b9e33e721",
@@ -415,7 +416,6 @@
   "src/textio.py": "8b7624534fdff7881b7404ef1e8abf24e1467e9ca5605668488f03ea4a3abed1"
  },
  "backed": [
-  "MAP.md",
-  "fixtures/PLAN.md"
+  "MAP.md"
  ]
 }

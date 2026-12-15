@@ -1,4 +1,4 @@
-# MAP v3 | project=chevron-stitch | entry=src/cli.py | loc=50/80
+# MAP v3 | project=chevron-stitch | entry=src/cli.py | loc=52/80
 # legend: U=node E=edge A=asset | col2: *=под пломбой -=живой | col5: -> = без договорных стыков (техзона) | bud:- = бюджета нет
 # W0 план: 23 узла и entry отмечены loc=0 (status:planned); entry=src/cli.py станет в W15; nb заполняется по реальным импортам
 # W1: pkg_src=src/__init__.py (метка пакета); entry пока = src/nodes/__init__.py (метка узлов + пропуск цепочки стенда run); src/cli.py — W15
@@ -48,3 +48,5 @@ U engine src/engine.py - 183 -> raid:off bud:- entry:no nb:errors,params,textio,
 U cli_main src/cli.py - 109 -> raid:off bud:- entry:yes nb:engine,textio,errors
 U pkg_src src/__init__.py - 5 -> raid:off bud:- entry:no nb:-
 U entry src/nodes/__init__.py - 14 -> raid:off bud:- entry:no nb:-
+U gui_canvas src/gui_canvas.py - 95 -> raid:off bud:- entry:no nb:-
+U gui_palette src/gui_palette.py - 71 -> raid:off bud:- entry:no nb:catalog
