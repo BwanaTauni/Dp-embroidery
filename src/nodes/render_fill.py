@@ -26,6 +26,7 @@ import hashlib
 import json
 
 from src.errors import EXIT_OK, ChevronError
+import src.nodes.fabric as fabric
 import src.nodes.fill_chevron as fc
 import src.nodes.fills as fills
 from src.nodes.fills import Sample
@@ -78,17 +79,19 @@ def _thread_at(label, threads, cache):
 
 
 def render(labels, threads, layout, style=None, thickness=None,
-           bg=(255, 255, 255)):
+           bg=(255, 255, 255), fabric_base=None, skip_bg=False):
     """Метки + цвета ниток + раскладка -> Raster RGB (без альфы)."""
     bg = _check_rgb(bg)
     w, h = layout["width"], layout["height"]
     _check_labels(labels, w, h)
+    if fabric_base is not None and skip_bg:
+        labels = fabric.background_labels(labels, w, h)
     thick = layout["thickness"] if thickness is None else thickness
     sh_style, gap_bg = _split_style(style)
     sh = Shader(sh_style, thick)
     gap_scale = 1.0 - gap_bg
     gap = tuple(int(bg[i] * gap_scale + 0.5) for i in range(3))
-    out = Raster.solid(w, h, bg)
+    out = fabric.make(w, h, fabric_base) if fabric_base is not None else Raster.solid(w, h, bg)
     buf = out.rgb
     cache = {}
     for y in range(h):
@@ -96,11 +99,16 @@ def render(labels, threads, layout, style=None, thickness=None,
         for x in range(w):
             lab = labels[row + x]
             if lab == LABEL_BG:
+                if fabric_base is not None:
+                    j = (row + x) * 3
+                    buf[j:j + 3] = bytes(fabric.shadow(buf[j:j + 3], labels, w, h, x, y))
                 continue
             thread = _thread_at(lab, threads, cache)
             s = fc.sample_at(float(x) + 0.5, float(y) + 0.5, layout)
             px = sh.shade(thread, tuple(s)) if s is not None else None
             j = (row + x) * 3
+            if px is None and fabric_base is not None:
+                px = tuple(int(v * gap_scale + 0.5) for v in buf[j:j + 3])
             buf[j], buf[j + 1], buf[j + 2] = gap if px is None else px
     return out
 
@@ -176,8 +184,7 @@ def selftest():
                       "labels": base64.b64encode(bytes([0, LABEL_BG])).decode(),
                       "threads": [[200, 30, 30]], "thickness": 1.0,
                       "period": 4.0}).encode("utf-8")
-    out = json.loads(run(env).decode("utf-8"))
-    stat = render_stats(labels, threads, lay)
+    out = json.loads(run(env).decode("utf-8")); stat = render_stats(labels, threads, lay)
     man = render(bytes([0, LABEL_BG]), threads, fc.describe(2, 1, 1.0, 4.0))
     checks = [
         r.pixel(0, 0) == (10, 20, 30, 255) and r.pixel(7, 7) == (10, 20, 30, 255),
