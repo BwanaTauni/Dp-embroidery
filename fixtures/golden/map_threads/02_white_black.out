@@ -1,0 +1,1 @@
+{"count": 2, "node": "map_threads", "rows": [{"cluster_rgb": [255, 255, 255], "hex": "FFFFFF", "index": 0, "name": "Белый", "source": "nearest", "thread": 0}, {"cluster_rgb": [0, 0, 0], "hex": "000000", "index": 1, "name": "Чёрный", "source": "nearest", "thread": 7}], "threads": [0, 7]}

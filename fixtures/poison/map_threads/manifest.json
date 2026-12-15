@@ -1,0 +1,25 @@
+{
+ "contract": "map_threads",
+ "refusals": {
+  "01_palette_not_list": {
+   "type": "ChevronError",
+   "msg_prefix": "значение вне допустимых границ"
+  },
+  "02_color_short": {
+   "type": "ChevronError",
+   "msg_prefix": "значение вне допустимых границ"
+  },
+  "03_thread_64": {
+   "type": "ChevronError",
+   "msg_prefix": "значение вне допустимых границ"
+  },
+  "04_overrides_not_list": {
+   "type": "ChevronError",
+   "msg_prefix": "значение вне допустимых границ"
+  },
+  "05_unknown_field": {
+   "type": "ChevronError",
+   "msg_prefix": "неизвестный параметр"
+  }
+ }
+}
