@@ -1,14 +1,21 @@
 """Палитра ниток и выбор замены из встроенного каталога."""
-import tkinter as tk
-from tkinter import ttk
+try:
+    import tkinter as tk
+    from tkinter import ttk
+except ModuleNotFoundError as exc:
+    if exc.name not in ('tkinter', '_tkinter'):
+        raise
+    tk = ttk = None
 
 from src.nodes import catalog
 
 
-class ThreadPalette(ttk.Frame):
+class ThreadPalette(ttk.Frame if ttk else object):
     """Показывает до 16 ниток и сообщает о замене выбранного цвета."""
 
     def __init__(self, master, on_change=None, **kwargs):
+        if ttk is None:
+            raise RuntimeError('Для окна нужен tkinter в составе Python')
         super().__init__(master, **kwargs)
         self.on_change = on_change
         self.rows = []

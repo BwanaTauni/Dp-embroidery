@@ -1,15 +1,22 @@
 """Два синхронных окна просмотра PNG/PPM без дополнительных библиотек."""
-import tkinter as tk
-from tkinter import ttk
+try:
+    import tkinter as tk
+    from tkinter import ttk
+except ModuleNotFoundError as exc:
+    if exc.name not in ('tkinter', '_tkinter'):
+        raise
+    tk = ttk = None
 
 
-class PreviewCanvas(ttk.Frame):
+class PreviewCanvas(ttk.Frame if ttk else object):
     """Масштаб и перетаскивание одновременно для изображений до и после."""
 
     LEVELS = ((1, 8), (1, 4), (1, 2), (1, 1), (2, 1), (4, 1), (8, 1))
     MAX_PIXELS = 32_000_000
 
     def __init__(self, master, **kwargs):
+        if ttk is None:
+            raise RuntimeError('Для окна нужен tkinter в составе Python')
         super().__init__(master, **kwargs)
         self.level = 3
         self.offset = [0, 0]
