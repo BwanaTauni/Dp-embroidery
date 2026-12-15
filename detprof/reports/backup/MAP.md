@@ -1,4 +1,4 @@
-# MAP v3 | project=chevron-stitch | entry=src/__main__.py | loc=61/80
+# MAP v3 | project=chevron-stitch | entry=src/__main__.py | loc=62/80
 # legend: U=node E=edge A=asset | col2: *=под пломбой -=живой | col5: -> = без договорных стыков (техзона) | bud:- = бюджета нет
 # W0 план: 23 узла и entry отмечены loc=0 (status:planned); entry=src/cli.py станет в W15; nb заполняется по реальным импортам
 # W1: pkg_src=src/__init__.py (метка пакета); entry пока = src/nodes/__init__.py (метка узлов + пропуск цепочки стенда run); src/cli.py — W15
@@ -40,7 +40,7 @@ U quantize src/nodes/quantize.py - 192 -> raid:off bud:- entry:no nb:median_cut,
 U median_cut src/nodes/median_cut.py - 149 -> raid:off bud:- entry:no nb:errors
 U params src/params.py - 250 -> raid:off bud:- entry:no nb:errors,catalog,studio_params
 U map_threads src/nodes/map_threads.py - 159 -> raid:off bud:- entry:no nb:errors,catalog,color_metric
-U stitch src/nodes/stitch.py - 211 -> raid:off bud:- entry:no nb:errors,materials
+U stitch src/nodes/stitch.py - 205 -> raid:off bud:- entry:no nb:errors,materials,thread_config
 U fills src/nodes/fills.py - 165 -> raid:off bud:- entry:no nb:errors
 U fill_chevron src/nodes/fill_chevron.py - 213 -> raid:off bud:- entry:no nb:fills,errors
 U render_fill src/nodes/render_fill.py - 219 -> raid:off bud:- entry:no nb:stitch,fill_chevron,fills,raster,errors,fabric
@@ -59,3 +59,4 @@ U materials src/nodes/materials.py - 31 -> raid:off bud:- entry:no nb:errors
 U fill_satin src/nodes/fill_satin.py - 67 -> raid:off bud:- entry:no nb:errors,fills
 U fill_tatami src/nodes/fill_tatami.py - 68 -> raid:off bud:- entry:no nb:errors,fills,fill_satin
 U tests_phase4 tests/test_phase4.py - 82 -> raid:off bud:- entry:no nb:engine,fabric,fill_chevron,fill_satin,fill_tatami,materials,errors
+U thread_config src/thread_config.py - 34 -> raid:off bud:- entry:no nb:-

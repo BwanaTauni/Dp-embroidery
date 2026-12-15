@@ -1,17 +1,9 @@
 """Оптические свойства нитей; полиэстер совместим с прежним шейдером."""
 from src.errors import ChevronError
+import src.thread_config as config
 
-PRESETS = {
-    'polyester': {},
-    'rayon': {'sheen': 1.65, 'spec_exp': 1.6, 'ambient': 1.0,
-              'diffuse': 0.95, 'fiber_amp': 0.65, 'puncture_k': 0.9},
-    'cotton': {'sheen': 0.18, 'spec_exp': 0.7, 'ambient': 1.08,
-               'diffuse': 0.9, 'fiber_amp': 2.4, 'puncture_k': 1.0},
-    'metallic': {'sheen': 2.0, 'spec_exp': 2.4, 'ambient': 0.75,
-                 'diffuse': 0.85, 'fiber_amp': 0.75, 'puncture_k': 0.85},
-}
-LIMITS = {'sheen': 1.0, 'spec_exp': 32.0, 'ambient': 1.5, 'diffuse': 1.5,
-          'fiber_amp': 0.5, 'puncture_k': 1.0}
+PRESETS = config.MATERIAL_PRESETS
+LIMITS = config.MATERIAL_LIMITS
 
 
 def apply(style, material):

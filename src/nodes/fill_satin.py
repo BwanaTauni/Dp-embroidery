@@ -47,7 +47,7 @@ def add_span(out, label, row, points, layout, max_length):
     length = width / count
     for along, index, across in points:
         tile = min(count - 1, max(0, int((along - left) / length)))
-        u = 2 * (along - left - tile * length) / length - 1
+        u = max(-1.0, min(1.0, 2 * (along - left - tile * length) / length - 1))
         v = across - (row + 0.5) * layout['row_gap']
         k1 = (row * 2017 + tile * 131 + label * 8191) & 0x7fffff
         k2 = ((row & 255) << 16) ^ (tile & 65535)
