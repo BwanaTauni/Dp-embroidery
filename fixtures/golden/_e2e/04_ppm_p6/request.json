@@ -1,0 +1,9 @@
+{
+ "version": 1,
+ "input": "input.ppm",
+ "output": "out",
+ "width": 8,
+ "height": 8,
+ "colors": 1,
+ "fit": "stretch"
+}
