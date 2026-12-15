@@ -1,8 +1,8 @@
 {
- "wave": "FIXTURE:fixtures/golden/_e2e/06_svg_arc_stroke/expected.json,MAP.md",
- "opened": "2026-12-15T15:19:58+00:00",
+ "wave": "REPAIR:detprof/probe.py,MAP.md",
+ "opened": "2026-12-15T15:21:43+00:00",
  "allow": [
-  "fixtures/golden/_e2e/06_svg_arc_stroke/expected.json",
+  "detprof/probe.py",
   "MAP.md"
  ],
  "snapshot": {
@@ -82,6 +82,7 @@
   "fixtures/golden/_e2e/05_svg_shapes/expected.json": "1ea2f42f52cdabf7f91bf4ff90db4c0bcbdb1ab6624002cbb6748190dba0a91b",
   "fixtures/golden/_e2e/05_svg_shapes/input.svg": "941d61bde422038d193cb872b1407e20297782a17bfd7c431edc3c42d65218f7",
   "fixtures/golden/_e2e/05_svg_shapes/request.json": "ae81a551510f014f146a58d065c91c3c762c5feab44d8f3095b0b57b0259921f",
+  "fixtures/golden/_e2e/06_svg_arc_stroke/expected.json": "e1d5c22fe343b1e03b62879dabe952f3840acfab414804e3060488d6a87ddb77",
   "fixtures/golden/_e2e/06_svg_arc_stroke/input.svg": "d3aaaec111e2e280c5d10fe0ca1f56d1709831af99d153ae199ed5f273b54555",
   "fixtures/golden/_e2e/06_svg_arc_stroke/request.json": "d90b406d48172453e1292e02df9d9eb5fa86b64768e3ae65d1089c39183a7244",
   "fixtures/golden/_e2e/07_overrides_style/expected.json": "623c3c582bd11c1a945abb398720a12a75a1c75d705c2c3a0db62c5e83d4ef21",
@@ -413,6 +414,7 @@
   "src/textio.py": "8b7624534fdff7881b7404ef1e8abf24e1467e9ca5605668488f03ea4a3abed1"
  },
  "backed": [
-  "MAP.md"
+  "MAP.md",
+  "detprof/probe.py"
  ]
 }

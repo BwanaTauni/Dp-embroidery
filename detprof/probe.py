@@ -171,7 +171,7 @@ def _mutant_main(spec_path):
         msrc = Path(spec["src"]).read_text(encoding="utf-8")
         mod = types.ModuleType("mutant")
         exec(compile(msrc, spec["src"], "exec"), mod.__dict__)
-    except Exception:
+    except (Exception, SystemExit):
         print(json.dumps({"killed": True, "why": "crash"}))
         return 0
     run = getattr(mod, "run", None)
@@ -181,7 +181,11 @@ def _mutant_main(spec_path):
     from detprof import fixtures
     golden = Path(spec["golden"]) if spec.get("golden") else None
     poison = Path(spec["poison"]) if spec.get("poison") else None
-    violations = fixtures.judge(golden, poison if poison else None, run)
+    try:
+        violations = fixtures.judge(golden, poison if poison else None, run)
+    except SystemExit:
+        print(json.dumps({"killed": True, "why": "crash"}))
+        return 0
     print(json.dumps({"killed": bool(violations),
                       "why": "violations" if violations else "survived",
                       "violations": len(violations)}))
@@ -207,8 +211,10 @@ def _timeout_probe():
                                              encoding="utf-8", newline="\n")
         (golden / "01.in").write_bytes(b"xy")
         (golden / "01.out").write_bytes(b"xy")
-        return _run_mutant("def run(d):\n    while True:\n        pass\n",
-                           golden, None, Path.cwd(), timeout=0.5) is True
+        return all(_run_mutant(src, golden, None, Path.cwd(), timeout=0.5)
+                   for src in ("def run(d):\n    while True:\n        pass\n",
+                               "raise SystemExit(0)",
+                               "def run(d):\n    raise SystemExit(0)\n"))
 
 
 def selftest():

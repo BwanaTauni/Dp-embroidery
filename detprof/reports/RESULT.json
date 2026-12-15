@@ -1,16 +1,16 @@
 {
   "cmd": "run",
-  "ts": "2026-12-15T15:20:24+00:00",
+  "ts": "2026-12-15T15:21:55+00:00",
   "seal_id": "FFB0B683 - Sirppala - Civilian Minmatar Shuttle",
   "gates": {
-    "G1": "ok",
+    "G1": "fail",
     "G2": "ok",
     "G4": "skip",
     "G5": "ok"
   },
-  "color": "YELLOW",
+  "color": "RED",
   "status": "OK",
   "next": "см. статусы рубежей в gates",
   "warnings": [],
-  "wall_ms": 519
+  "wall_ms": 556
 }

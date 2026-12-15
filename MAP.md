@@ -12,7 +12,7 @@ U g1 detprof/g1_integrity.py - 220 -> raid:off bud:- entry:no nb:config,seals,ma
 U maplib detprof/maplib.py - 206 -> raid:off bud:- entry:no nb:-
 U fixtures detprof/fixtures.py - 249 -> raid:off bud:- entry:no nb:schema,rules
 U g2 detprof/g2_contracts.py - 250 -> raid:off bud:- entry:no nb:fixtures,schema,rules,config
-U probe detprof/probe.py - 242 -> raid:off bud:- entry:no nb:config,fixtures
+U probe detprof/probe.py - 248 -> raid:off bud:- entry:no nb:config,fixtures
 U bench detprof/bench.py - 242 -> raid:off bud:- entry:no nb:config,heatmap
 U heatmap detprof/heatmap.py - 137 -> raid:off bud:- entry:no nb:bench,config
 U g5 detprof/g5_seams.py - 199 -> raid:off bud:- entry:no nb:g2,rules,schema
