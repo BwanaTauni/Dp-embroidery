@@ -66,6 +66,8 @@ def prepare(labels, width, height, layout, max_length=16.0, mode='tatami', densi
             satin.add_span(out, label, row, points, layout, max_length)
         else:
             add_span(out, label, row, points, layout, max_length, labels, width, height)
+    if density_px is not None and mode in ('auto', 'satin'):
+        out.update(satin.cross_stroke(labels, width, height, layout, max_length))
     return out
 
 
