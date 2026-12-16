@@ -31,18 +31,11 @@ _SUB2 = tuple((dx, dy) for dy in (-.25, .25) for dx in (-.25, .25))
 def _clamp(x, lo=0.0, hi=1.0):
     return lo if x < lo else hi if x > hi else x
 
-
 def _byte(x):
     return 0 if x <= 0 else 255 if x >= 255 else int(x + .5)
-
-
 def _smooth(a, b, x):
     t = _clamp((x - a) / (b - a)); return t * t * (3.0 - 2.0 * t)  # noqa: E702
-
-
 def _bell(x): y = 1.0 + x * x; return 1.0 / (y * y)  # noqa: E702
-
-
 def _end_jitter(k1, k2, far):
     z = (int(k1) * 0x9E3779B97F4A7C15 ^ int(k2) * 0xBF58476D1CE4E5B9
          ^ (0xD1B54A32D192ED03 if far else 0x94D049BB133111EB)) & _MASK
@@ -50,14 +43,11 @@ def _end_jitter(k1, k2, far):
     z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & _MASK
     z ^= z >> 31
     return (-1.0 if z & 1 else 1.0) * (.4 + .45 * ((z >> 40) / 16777216.0))
-
-
 @lru_cache(maxsize=8192)
 def _variation(k1, k2):
     """SplitMix64: stable across runs and independent of PYTHONHASHSEED."""
     state = (int(k1) * 0x9E3779B97F4A7C15 + int(k2) * 0xBF58476D1CE4E5B9
              + 0x94D049BB133111EB) & _MASK
-
     def rnd():
         nonlocal state
         state = (state + 0x9E3779B97F4A7C15) & _MASK
@@ -65,17 +55,13 @@ def _variation(k1, k2):
         z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & _MASK
         z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & _MASK
         return ((z ^ (z >> 31)) >> 40) / 16777216.0
-
     phase, bright = TAU * rnd(), .985 + .030 * rnd()
     twist, gloss = .92 + .16 * rnd(), .82 + .36 * rnd()
     hue, spec, grain = (rnd() - .5) * .030, (rnd() - .5) * .05, rnd()
     tint = (1.0 + hue, 1.0 - .15 * hue, 1.0 - .85 * hue)
     return phase, bright, twist, gloss, tint, spec, grain
-
-
 class Sample:
     """One stitch-local shading sample; trailing slots are kernel scratch."""
-
     __slots__ = ("u", "v_px", "k1", "k2", "extra", "taper_bias", "alpha", "edge_alpha",
                  "s_px", "axial", "length_px", "cone", "var", "width_px", "overlap", "layer")
     def __init__(self, u: float, v_px: float, k1: int, k2: int,
@@ -95,12 +81,13 @@ class StitchKernel:
     """True-width calibrated coverage and macro-photographic thread shading."""
     __slots__ = ("quality", "_q", "angle", "width", "twist", "gloss",
                  "occlusion", "fuzz", "puncture_k", "ply_k", "overlap_k",
-                 "_lu", "_lz", "_spec_u")
+                 "_lu", "_lz", "_spec_u", "short_45")
     def __init__(self, style=None, angle: float = 0.0, width: float = 1.0,
                  quality: str = "enhanced") -> None:
         if quality not in _Q:
             raise ValueError("quality must be fast, detailed, or enhanced")
         self.quality, self._q = quality, _Q[quality]
+        self.short_45 = False
         self.angle, self.width = float(angle), max(.05, float(width))
         cfg = dict(_BASE)
         if isinstance(style, str):
@@ -120,6 +107,8 @@ class StitchKernel:
         self._lz = sqrt(max(.05, 1.0 - self._lu * self._lu))
         self._spec_u = _clamp(-.32 * ca + .20 * sa, -.58, .58)
     def _cone(self, s):
+        if self.short_45:
+            return min(1.0, .85 + .15 * s.v_px / 2.0)
         if s.v_px >= 4.0:
             return 1.0
         near = 1.0 - s.v_px / 4.0
@@ -168,7 +157,7 @@ class StitchKernel:
     def coverage(self, sample) -> float:
         """Return smooth 0..1 alpha, with rounded anti-aliased needle ends."""
         cross = self.edge_alpha(sample)
-        ax = sample.axial
+        ax = None if self.short_45 else sample.axial
         if ax is not None and ax < 1.5 and sample.length_px and sample.s_px is not None:
             ax += _end_jitter(sample.k1, sample.k2, sample.s_px >= .5 * sample.length_px)
         end = 1.0 if ax is None or ax >= .65 else _smooth(-.65, .65, ax)
@@ -185,7 +174,7 @@ class StitchKernel:
             foot = .004 if foot < .004 else 4.0 if foot > 4.0 else foot
             e = .5 * foot
             a = 1.0 if au <= 1.0 else 0.0 if au >= 1.0 + e else 1.0 - (au - 1.0) / e
-            ax = sample.axial
+            ax = None if self.short_45 else sample.axial
             if ax is not None and ax < 1.5 and sample.length_px and sample.s_px is not None:
                 ax += _end_jitter(sample.k1, sample.k2, sample.s_px >= .5 * sample.length_px)
             if ax is not None and ax < .65:
@@ -245,6 +234,17 @@ class StitchKernel:
         return (_byte(r * lum * tr + white * sheen),
                 _byte(g * lum * tg + white * (sheen - .03)),
                 _byte(b * lum * tb + white * (sheen - .08)))
+def configure_short(shader, layout, puncture):
+    """Убрать глубокие проколы только для короткого режима."""
+    if layout.get('fill_mode') != 'short_45':
+        return
+    if hasattr(shader, 'kernel'):
+        shader.kernel.short_45 = True
+        shader.kernel.puncture_k = puncture
+    else:
+        shader.style['puncture_k'] = puncture
+        n = len(shader.dip) - 1
+        shader.dip = [1.0 - puncture * (-1.0 + 2.0 * i / n) ** 4 for i in range(n + 1)]
 def run(value):
     """Пропустить данные при проверке цепочки узлов."""
     return bytes(value)

@@ -1,9 +1,9 @@
 {
- "wave": "CODE:src/nodes/fill_tatami.py,src/thread_config.py,MAP.md",
- "opened": "2026-12-16T14:30:18+00:00",
+ "wave": "CODE:src/nodes/stitch_macro.py,src/nodes/render_fill.py,MAP.md",
+ "opened": "2026-12-16T14:31:17+00:00",
  "allow": [
-  "src/nodes/fill_tatami.py",
-  "src/thread_config.py",
+  "src/nodes/stitch_macro.py",
+  "src/nodes/render_fill.py",
   "MAP.md"
  ],
  "snapshot": {
@@ -11,7 +11,7 @@
   ".gitattributes": "1a1dbe176bc233b499d35a57db7513f2941c99ab9759f177830c9149be99005b",
   "AGENT.md": "97bfe61d067d5cda03ed9959c7eb7ebeae1c3b621a5902ceab3222085e5bed00",
   "CONSTITUTION.md": "cbadfe6762a4ce853093226a6d5c9821bdf8804a328a45966bdd67823d612b23",
-  "MAP.md": "ec09576be438f2ce6054f8f0680703c52d3f10d1f5e07b81c46ee4c6dff6bc57",
+  "MAP.md": "860d57de4ff7836d492ccbbedb5b763d21d1ef804e77c108fb51421741fced76",
   "README.md": "5c52594ffcc8a8bc3228205ba2e5159fec856ab9cfddf7d7b75ff1e0c8c96f1f",
   "contracts/REGISTRY.json": "55ac182b273897ebeba4771dbaa7b301d35ec6f50a674047cc2d7bc73d0bbddb",
   "demo/MAP.md": "fe291c088be149774ba9a98a2b976ba60de97011ef02628da143989bf8a9ee8b",
@@ -404,7 +404,7 @@
   "src/nodes/fabric.py": "3055bf48178bc30cf6c1b1ceeac2359996d0ef576906337c935c764c15c2451a",
   "src/nodes/fill_chevron.py": "304cf6d199288b1cd01f8ff91fb3ce07e8518aef0638497e4531bda509039123",
   "src/nodes/fill_satin.py": "dcc958c277af5478c58f7345377668cb197b344b9fa30664c759974ae39c1897",
-  "src/nodes/fill_tatami.py": "097fd0b730749709282f12dc50edcab0979ef46945d607294a5f8f53c397fd1c",
+  "src/nodes/fill_tatami.py": "5d77bba2934b9f375cb6d8dbcc9f2ac19e92d8d22a7f9a8ae46f0b365e1320c4",
   "src/nodes/fills.py": "a966c0b440e87bf671104003b1b4277ddab0bbb05eb5d3834c2c16b2c1d64eaf",
   "src/nodes/load_image.py": "01e702e38f2b61f2499c6ab45c1543c71a0386222dadb5501a01aa5f3423b742",
   "src/nodes/map_threads.py": "80cb758672986843ec2767aced8072b6314948665872780b3022cb44eccfb878",
@@ -426,13 +426,13 @@
   "src/resample.py": "d7ddcfabfa8332bb49ba09501174ce056b3b4067a05ee1d897df5ca69171f948",
   "src/studio_params.py": "e48e1ed03b40fd29e21395496a323b69c42ca7fa32043d001979c429e00be7bb",
   "src/textio.py": "8b7624534fdff7881b7404ef1e8abf24e1467e9ca5605668488f03ea4a3abed1",
-  "src/thread_config.py": "af6b1f801ee29cbfd8151e15f08b49c1c300d32579a8ef5245c32b7d1a599e55",
+  "src/thread_config.py": "7e2ef3c3cb37b73862d43988a526b52038eebea63c696dede1e2cc8fdd064278",
   "tests/test_phase4.py": "6d1af1c9a2ade47d06e64a5108351fdc92496ce9ece46c554cc172134a0f6ee4",
   "tests/test_stitch_controls.py": "cd2955e87a7cae1d16897a4a416642b37fc2ecceaab998d71fbd0d593ec11a21"
  },
  "backed": [
   "MAP.md",
-  "src/nodes/fill_tatami.py",
-  "src/thread_config.py"
+  "src/nodes/render_fill.py",
+  "src/nodes/stitch_macro.py"
  ]
 }

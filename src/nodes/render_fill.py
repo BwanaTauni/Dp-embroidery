@@ -4,7 +4,6 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
-
 from src.errors import EXIT_OK, ChevronError
 import src.nodes.fabric as fabric
 import src.nodes.fill_chevron as fc
@@ -13,12 +12,11 @@ from src.nodes.fills import Sample
 from src.nodes.stitch import Shader
 from src.raster import Raster
 from src.thread_config import (SHADOW_OFFSETS, QUALITY_PRESETS, contour, choose_shader,
-                               contact_shadow)
-
+                               contact_shadow, SHORT45_PUNCTURE)
+from src.nodes.stitch_macro import configure_short
 NODE = "render_fill"
 LABEL_BG = 255
 GAP_BG = 0.30
-
 def _check_rgb(color):
     """Цвет (r, g, b): три целых 0..255 -> кортеж; иначе params.invalid."""
     ok = (isinstance(color, (tuple, list)) and len(color) == 3
@@ -79,6 +77,7 @@ def _transparent(labels, threads, layout, style, thickness, samples, material, q
     labels = fabric.background_labels(labels, w, h)
     sh_style, _ = _split_style(style)
     sh = choose_shader(sh_style, thickness, material, quality, shader_style, Shader, True)
+    configure_short(sh, layout, SHORT45_PUNCTURE)
     out = Raster.blank(w, h)
     cache = {}
     active = []
@@ -99,7 +98,7 @@ def _transparent(labels, threads, layout, style, thickness, samples, material, q
             if out.alpha[i]:
                 active.append(i)
     _shadow(out, active, quality)
-    if samples is not None:
+    if samples is not None and layout.get('fill_mode') != 'short_45':
         contour(out, labels, threads, sh, _thread_at)
     if quality in ('detailed', 'enhanced') and shader_style == 'macro':
         contact_shadow(out, labels)
@@ -128,6 +127,7 @@ def render(labels, threads, layout, style=None, thickness=None,
                             shader_style)
     sh_style, gap_bg = _split_style(style)
     sh = choose_shader(sh_style, thick, material, quality, shader_style, Shader, False)
+    configure_short(sh, layout, SHORT45_PUNCTURE)
     gap_scale = 1.0 - gap_bg
     gap = tuple(int(bg[i] * gap_scale + 0.5) for i in range(3))
     out = fabric.make(w, h, fabric_base) if fabric_base is not None else Raster.solid(w, h, bg)

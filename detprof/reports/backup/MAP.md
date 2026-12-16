@@ -57,9 +57,9 @@ U studio_params src/studio_params.py - 29 -> raid:off bud:- entry:no nb:errors
 U fabric src/nodes/fabric.py - 67 -> raid:off bud:- entry:no nb:errors,raster
 U materials src/nodes/materials.py - 23 -> raid:off bud:- entry:no nb:errors,thread_config
 U fill_satin src/nodes/fill_satin.py - 228 -> raid:off bud:- entry:no nb:errors,fills,stitch_macro
-U fill_tatami src/nodes/fill_tatami.py - 76 -> raid:off bud:- entry:no nb:errors,fills,fill_satin,thread_config
+U fill_tatami src/nodes/fill_tatami.py - 110 -> raid:off bud:- entry:no nb:errors,fills,fill_satin,thread_config
 U tests_phase4 tests/test_phase4.py - 82 -> raid:off bud:- entry:no nb:engine,fabric,fill_chevron,fill_satin,fill_tatami,materials,errors
-U thread_config src/thread_config.py - 166 -> raid:off bud:- entry:no nb:stitch_macro
+U thread_config src/thread_config.py - 170 -> raid:off bud:- entry:no nb:stitch_macro
 U svg_paint src/nodes/svg_paint.py - 110 -> raid:off bud:- entry:no nb:errors
 U gui_swatch src/gui_swatch.py - 102 -> raid:off bud:- entry:no nb:stitch,thread_config
 U stitch_macro src/nodes/stitch_macro.py - 250 -> raid:off bud:- entry:no nb:-
