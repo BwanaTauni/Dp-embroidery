@@ -6,6 +6,12 @@
 import math
 from collections import Counter
 
+QUALITY_ORDER = ('fast', 'detailed', 'enhanced')
+QUALITY_PRESETS = {
+    'fast': {'samples': 1, 'fibers': 0, 'occlusion': 0.0, 'glow': 0.0},
+    'detailed': {'samples': 4, 'fibers': 0, 'occlusion': 0.06, 'glow': 0.0},
+    'enhanced': {'samples': 4, 'fibers': 4, 'occlusion': 0.22, 'glow': 0.10},
+}
 LUT_STEPS = 256
 THREAD_DEFAULTS = {
     'taper_p': 2.2, 'taper_q': 0.65, 'puncture_k': 0.35, 'ambient': 0.52,

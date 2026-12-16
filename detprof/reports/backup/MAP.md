@@ -61,4 +61,4 @@ U fill_tatami src/nodes/fill_tatami.py - 76 -> raid:off bud:- entry:no nb:errors
 U tests_phase4 tests/test_phase4.py - 82 -> raid:off bud:- entry:no nb:engine,fabric,fill_chevron,fill_satin,fill_tatami,materials,errors
 U thread_config src/thread_config.py - 82 -> raid:off bud:- entry:no nb:-
 U svg_paint src/nodes/svg_paint.py - 110 -> raid:off bud:- entry:no nb:errors
-U gui_swatch src/gui_swatch.py - 70 -> raid:off bud:- entry:no nb:stitch
+U gui_swatch src/gui_swatch.py - 71 -> raid:off bud:- entry:no nb:stitch,thread_config

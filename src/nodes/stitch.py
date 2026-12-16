@@ -1,27 +1,4 @@
-"""Одиночный стежок-веретено движка Chevron Stitch Renderer: физика и блик.
-
-Стежок задан локальной координатой u вдоль нити (-1 вход иглы, +1 выход) и
-смещением v_px поперёк оси. Профиль веретена: w = (1 - |u|^p)^q, полуширина
-half_px = max(w * T / 2, min_half_px). Если |v_px| > half_px — нити нет
-(просвет, тёмная дырочка иглы), функция возвращает None.
-
-Цилиндрическая тень: r = min(1, |v_px| / half_px), h = sqrt(1 - r^2).
-Прокол сужает яркость к кончикам: dip = 1 - k * u^4. Свет:
-    base = (ambient + diffuse * h) * dip * (1 + fiber_amp * (n1 - 0.5))
-           * (1 + stitch_amp * (n2 - 0.5)) * extra
-    spec = sheen * h^spec_exp * dip
-    out  = clamp(round(c * base + 255 * spec), 0, 255)
-где n1, n2 — детерминированное целое зерно волокна (k1) и стежка (k2).
-
-Скорость: все степени и корни вынесены в таблицы по 257 значений (ENV —
-полуширина, DIP — прокол, CYL — h, SPEC — блик); в цикле пикселя нет pow
-и sqrt. Зерно — целочисленный хеш H01(k1, k2) -> [0, 1).
-
-Тесты: selftest() — 12 проверок. Приём стенда: run(data) — конверт
-{"node": "stitch", "style": {...}, "thickness_px": T, "color": [r, g, b],
-"samples": [[u, v_px, k1, k2, extra], ...]} -> сводка JSON; чужие данные
-насквозь.
-"""
+"""Одиночный стежок: освещение, волокна и сглаживание краёв."""
 from __future__ import annotations
 
 import hashlib
@@ -69,9 +46,12 @@ def _merge_style(style):
 class Shader:
     """Таблицы стежка (по 257 значений) и вычисление цвета пикселя нити."""
 
-    def __init__(self, style=None, thickness_px=3.0, material=None, silky=False):
+    def __init__(self, style=None, thickness_px=3.0, material=None, silky=False, quality=None):
         self.style = materials.apply(_merge_style(style), material)
         self.material = material
+        if quality is not None and quality not in config.QUALITY_PRESETS:
+            raise ChevronError("params.range", f"quality={quality!r}")
+        self.quality = quality
         self.silky = silky
         if (isinstance(thickness_px, bool)
                 or not isinstance(thickness_px, (int, float))
@@ -143,7 +123,40 @@ class Shader:
             warmth = config.SILK_WARMTH * (1.0 - r) * (1.0 - channel / 2) if self.silky else 0
             val = int(math.floor(c * base + 255.0 * spec + warmth + 0.5))
             out.append(0 if val < 0 else 255 if val > 255 else val)
-        return tuple(out)
+        return self._optics(tuple(out), u, v, half) if self.quality == "enhanced" else tuple(out)
+
+    def _optics(self, color, u, v, half):
+        """Четыре спиральных волокна, ложбинка, блик и рассеянный свет нити."""
+        r = max(-1.0, min(1.0, v / half))
+        phase = math.pi * (2.0 * r + 2.4 * u)
+        strands = 0.5 + 0.5 * math.cos(phase * 4.0)
+        valley = 1.0 - config.QUALITY_PRESETS['enhanced']['occlusion'] * abs(r) ** 3
+        ribbon = math.exp(-((r - 0.18) / 0.16) ** 2)
+        glow = config.QUALITY_PRESETS['enhanced']['glow'] * (1.0 - abs(r))
+        return tuple(max(0, min(255, round(c * valley * (0.89 + 0.11 * strands + glow)
+                                           + 22 * ribbon))) for c in color)
+
+    def rgba(self, color, sample):
+        """Цвет и покрытие: один отсчёт либо четыре подточки края."""
+        if self.quality in (None, "fast"):
+            px = self.shade(color, sample)
+            alpha = (self.coverage(sample) if self.quality is None else 255) if px else 0
+            return (px, alpha) if px else (None, 0)
+        sums, total = [0, 0, 0], 0
+        for du in (-0.025, 0.025):
+            for dv in (-0.25, 0.25):
+                point = (max(-1.0, min(1.0, float(sample[0]) + du)),
+                         float(sample[1]) + dv, *sample[2:])
+                px = self.shade(color, point)
+                if px is None:
+                    continue
+                alpha = self.coverage(point)
+                total += alpha
+                for k in range(3):
+                    sums[k] += px[k] * alpha
+        if not total:
+            return None, 0
+        return tuple((value + total // 2) // total for value in sums), (total + 2) // 4
 
 
 def _rgb(color):
