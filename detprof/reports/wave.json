@@ -1,9 +1,9 @@
 {
- "wave": "CODE:src/params.py,src/engine.py,MAP.md",
- "opened": "2026-12-16T13:57:40+00:00",
+ "wave": "CODE:src/app.py,src/gui_canvas.py,MAP.md",
+ "opened": "2026-12-16T13:58:19+00:00",
  "allow": [
-  "src/params.py",
-  "src/engine.py",
+  "src/app.py",
+  "src/gui_canvas.py",
   "MAP.md"
  ],
  "snapshot": {
@@ -11,7 +11,7 @@
   ".gitattributes": "1a1dbe176bc233b499d35a57db7513f2941c99ab9759f177830c9149be99005b",
   "AGENT.md": "97bfe61d067d5cda03ed9959c7eb7ebeae1c3b621a5902ceab3222085e5bed00",
   "CONSTITUTION.md": "cbadfe6762a4ce853093226a6d5c9821bdf8804a328a45966bdd67823d612b23",
-  "MAP.md": "316c35b4326bd6c02d0192a5731a378d1f3a630e57957b01fe3aa682e8df4e6a",
+  "MAP.md": "f1c179af563602c5147c90a6aac35ca039ad9dab55c60b78a9e0cf56bfaeb595",
   "README.md": "5c52594ffcc8a8bc3228205ba2e5159fec856ab9cfddf7d7b75ff1e0c8c96f1f",
   "contracts/REGISTRY.json": "55ac182b273897ebeba4771dbaa7b301d35ec6f50a674047cc2d7bc73d0bbddb",
   "demo/MAP.md": "fe291c088be149774ba9a98a2b976ba60de97011ef02628da143989bf8a9ee8b",
@@ -389,7 +389,7 @@
   "src/__main__.py": "7c30a005542e0891c4b57af0a2ae8293dd61ee83730104da2556f5a13f060ca8",
   "src/app.py": "e60b6fd649e94e9f77339f27808262e488ca2a908790f32296825217df7c0cf4",
   "src/cli.py": "50a721063e113c01431b5d87dd067a98d72440d1bf0a954a0e9327f40bce974b",
-  "src/engine.py": "415d77dec5f3df035b0749689b2af7c4cf30ce3d28381eae43c46c83e791b670",
+  "src/engine.py": "6057e32d3becd78baf4a9d8bea9c62629bd1a00b4cc8673839fe13fb1ae1f771",
   "src/errors.py": "4b523c98f227978b505da6c41011ae6bcb400c19f05cd80d52729d81549eac3d",
   "src/gui_canvas.py": "e71a74f7130eb7a5bf8c6e6f8dbc43b7538ab2d52036a3047240de2566a2636a",
   "src/gui_palette.py": "2d1169c63fdfad1a9e7e66920104a59c8b91cb5ae01d4b8c1aa009a7275bdccb",
@@ -421,7 +421,7 @@
   "src/nodes/svg_raster.py": "2a240111062a3c23eed17cc9a857d6f39678fed9c895e8c5937134b5f4895329",
   "src/nodes/svg_scene.py": "690f71939b210d4fe67108ccde2e62477529eb1310c1ca1ebd1a56d46fd88082",
   "src/nodes/svg_xform.py": "3226f2d0ba843d2e30846029cbfeef98f4e8af0737a01c376352cfd634079a53",
-  "src/params.py": "594ba72bf117fa9e5f6a251f06f76a1a03e16f549c2076aefdc318278514d8b1",
+  "src/params.py": "916554b5e032e3ab3ff9761fbfec6a365d567dd7a2871a27d1236875f8d41149",
   "src/raster.py": "59d702b7b9d529197c327deaf976ababa922cef2975185241202771d32485fa9",
   "src/resample.py": "d7ddcfabfa8332bb49ba09501174ce056b3b4067a05ee1d897df5ca69171f948",
   "src/studio_params.py": "e48e1ed03b40fd29e21395496a323b69c42ca7fa32043d001979c429e00be7bb",
@@ -432,7 +432,7 @@
  },
  "backed": [
   "MAP.md",
-  "src/engine.py",
-  "src/params.py"
+  "src/app.py",
+  "src/gui_canvas.py"
  ]
 }

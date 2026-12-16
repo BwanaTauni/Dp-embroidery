@@ -193,3 +193,44 @@ class PreviewCanvas(ttk.Frame if ttk else object):
             self.scaled[i] = image.zoom(num, num).subsample(den, den)
             canvas.create_image(*self.offset, anchor='nw', image=self.scaled[i], tags='preview')
         self._mini_draw()
+
+
+def create_sidebar(app, modes, materials):
+    """Закрепить прокручиваемую панель шириной 310 пикселей."""
+    from src.gui_swatch import Swatch
+    side = tk.Frame(app.root, width=310, background='#1e1e1e')
+    side.pack(side='left', fill='y')
+    side.pack_propagate(False)
+    canvas = tk.Canvas(side, width=290, background='#1e1e1e', highlightthickness=0)
+    scroll = ttk.Scrollbar(side, orient='vertical', command=canvas.yview)
+    canvas.configure(yscrollcommand=scroll.set)
+    scroll.pack(side='right', fill='y')
+    canvas.pack(side='left', fill='both', expand=True)
+    inner = ttk.Frame(canvas, padding=6)
+    window = canvas.create_window(0, 0, anchor='nw', window=inner)
+    inner.bind('<Configure>', lambda event: canvas.configure(scrollregion=canvas.bbox('all')))
+    canvas.bind('<Configure>', lambda event: canvas.itemconfigure(window, width=event.width))
+    top = ttk.LabelFrame(inner, text='Изображение', padding=6)
+    top.pack(fill='x', pady=3)
+    ttk.Button(top, text='Открыть файл', command=app._open).pack(fill='x')
+    for label, var in (('Ширина', app.width), ('Высота', app.height)):
+        row = ttk.Frame(top)
+        row.pack(fill='x')
+        ttk.Label(row, text=label).pack(side='left')
+        ttk.Entry(row, textvariable=var, width=7).pack(side='right')
+    ttk.Button(top, text='Сохранить PNG', command=app._save).pack(fill='x')
+    controls = ttk.LabelFrame(inner, text='Нить', padding=6)
+    controls.pack(fill='x', pady=3)
+    Swatch(controls, (app.thickness, app.angle, app.max_stitch, app.density,
+                      app.sheen, app.puncture, app.fill_mode, app.material,
+                      app.preview_quality), modes, materials).pack(anchor='center')
+    for label, var, low, high, integer in (
+            ('Количество ниток', app.colors, 1, 16, True),
+            ('Толщина нити, пкс', app.thickness, 1.5, 8.0, False),
+            ('Макс. длина стежка, пкс', app.max_stitch, 4, 40, False),
+            ('Угол застила, °', app.angle, 0, 180, False),
+            ('Плотность', app.density, 0.5, 2.0, False),
+            ('Блик', app.sheen, 0, 1, False),
+            ('Глубина прокола', app.puncture, 0, 1, False)):
+        app._slider(controls, label, var, low, high, integer)
+    app._materials(inner)

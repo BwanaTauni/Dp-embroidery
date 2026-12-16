@@ -15,9 +15,9 @@ except ModuleNotFoundError as exc:
     tk = filedialog = messagebox = ttk = None
 
 import src.engine as engine
-from src.gui_canvas import PreviewCanvas
+from src.gui_canvas import PreviewCanvas, create_sidebar
 from src.gui_palette import ThreadPalette
-from src.gui_swatch import Swatch, quality_controls
+from src.gui_swatch import quality_controls
 
 FILL_MODES = {'Авто: Гладь + Татами': 'auto', 'Гладь (Satin)': 'satin',
               'Застил Татами': 'tatami', 'Шеврон': 'chevron'}
@@ -53,6 +53,7 @@ class Application:
         self.preview_bg = tk.StringVar(value='white')
         self.render_quality = tk.StringVar(value='detailed')
         self.preview_quality = tk.StringVar(value='fast')
+        self.shader_style = tk.StringVar(value='macro')
         self.sheen = tk.DoubleVar(value=0.22)
         self.puncture = tk.DoubleVar(value=0.35)
         self.status = tk.StringVar(value='Откройте изображение')
@@ -75,56 +76,41 @@ class Application:
         style.configure('TRadiobutton', indicatorcolor='#2b2b2b')
         style.configure('TCheckbutton', indicatorcolor='#2b2b2b')
     def _layout(self):
-        top = ttk.Frame(self.root, padding=8)
-        top.pack(fill='x')
-        ttk.Button(top, text='Открыть файл', command=self._open).pack(side='left')
-        for label, var in (('Ширина', self.width), ('Высота', self.height)):
-            ttk.Label(top, text=label).pack(side='left', padx=4)
-            ttk.Entry(top, textvariable=var, width=6).pack(side='left')
-        ttk.Button(top, text='Сохранить результат (PNG)', command=self._save).pack(side='right')
-        controls = ttk.Frame(self.root, padding=8)
-        controls.pack(fill='x')
-        self._slider(controls, 'Количество ниток', self.colors, 1, 16, integer=True)
-        self._slider(controls, 'Толщина нити, пкс', self.thickness, 1.5, 8.0)
-        self._slider(controls, 'Макс. длина стежка, пкс', self.max_stitch, 4, 40)
-        self._slider(controls, 'Угол застила, °', self.angle, 0, 180)
-        self._slider(controls, 'Плотность', self.density, 0.5, 2.0)
-        self._slider(controls, 'Блик', self.sheen, 0, 1)
-        self._slider(controls, 'Глубина прокола', self.puncture, 0, 1)
-        Swatch(controls, (self.thickness, self.angle, self.max_stitch, self.density,
-                          self.sheen, self.puncture, self.fill_mode, self.material,
-                          self.preview_quality),
-               FILL_MODES, MATERIALS).pack(side='left', padx=4)
-        self._materials()
-        self.palette = ThreadPalette(self.root, on_change=lambda _: self._render())
-        self.palette.pack(fill='x', padx=8)
-        self.preview = PreviewCanvas(self.root)
-        self.preview.pack(fill='both', expand=True, padx=8, pady=8)
-        ttk.Label(self.root, textvariable=self.status, anchor='w').pack(fill='x', padx=8)
-    def _materials(self):
-        pane = ttk.Frame(self.root, padding=8)
-        pane.pack(fill='x')
+        create_sidebar(self, FILL_MODES, MATERIALS)
+        view = ttk.Frame(self.root, padding=8)
+        view.pack(side='left', fill='both', expand=True)
+        ttk.Label(view, textvariable=self.status, anchor='w').pack(side='bottom', fill='x')
+        self.palette = ThreadPalette(view, on_change=lambda _: self._render())
+        self.palette.pack(side='bottom', fill='x')
+        self.preview = PreviewCanvas(view)
+        self.preview.pack(fill='both', expand=True)
+    def _materials(self, parent):
+        pane = ttk.LabelFrame(parent, text='Застил и просмотр', padding=6)
+        pane.pack(fill='x', pady=3)
         for name, var, options in (('Тип', self.fill_mode, FILL_MODES),
                                    ('Материал', self.material, MATERIALS),
                                    ('Ткань', self.fabric, FABRICS)):
             self._toggle(pane, name, var, options)
         self._toggle(pane, 'Фон просмотра', self.preview_bg, {'Белый': 'white', 'Серый': 'grey'},
                      command=lambda: self.preview.set_background(self.preview_bg.get()))
+        self._toggle(pane, 'Стиль нити', self.shader_style,
+                     {'Макро': 'macro', 'Классический': 'classic'})
         quality_controls(pane, self.render_quality, self.preview_quality)
-        ttk.Checkbutton(pane, text='Не зашивать фон', variable=self.skip_bg).pack(side='left')
+        ttk.Checkbutton(pane, text='Не зашивать фон', variable=self.skip_bg).pack(anchor='w')
         self.render_button = ttk.Button(pane, text='Перерисовать', command=self._render)
-        self.render_button.pack(side='right')
+        self.render_button.pack(fill='x')
     def _toggle(self, parent, name, var, options, command=None):
         row = ttk.Frame(parent)
-        row.pack(fill='x')
-        ttk.Label(row, text=name).pack(side='left', padx=3)
-        for label, value in options.items():
-            selected = value if var is self.preview_bg else label
+        row.pack(fill='x', pady=2)
+        ttk.Label(row, text=name).grid(row=0, column=0, columnspan=2, sticky='w')
+        for index, (label, value) in enumerate(options.items()):
+            selected = value if var in (self.preview_bg, self.shader_style) else label
             ttk.Radiobutton(row, text=label, variable=var, value=selected,
-                            command=command).pack(side='left', padx=3)
+                            command=command).grid(row=1 + index // 2, column=index % 2,
+                                                  sticky='w')
     def _slider(self, parent, text, var, low, high, integer=False):
         pane = ttk.Frame(parent)
-        pane.pack(side='left', padx=4)
+        pane.pack(fill='x', pady=2)
         ttk.Label(pane, text=text).pack()
         value = ttk.Label(pane, font=('Segoe UI', 10, 'bold'))
         value.pack()
@@ -133,12 +119,6 @@ class Application:
         var.trace_add('write', update)
         update()
         ttk.Scale(pane, variable=var, from_=low, to=high, length=130).pack()
-        if integer:
-            ticks = tk.Canvas(pane, width=130, height=10, bg='#2b2b2b', highlightthickness=0)
-            ticks.pack()
-            for i in range(16):
-                x = 4 + i * 122 / 15
-                ticks.create_line(x, 0, x, 8, fill='#f0f0f0')
     def _open(self):
         path = filedialog.askopenfilename(filetypes=[('Вектор SVG', '*.svg')])
         if path and Path(path).suffix.lower() != '.svg':
@@ -161,6 +141,8 @@ class Application:
                 'fill_mode': FILL_MODES[self.fill_mode.get()],
                 'thread_material': MATERIALS[self.material.get()],
                 'fabric_base': FABRICS[self.fabric.get()], 'skip_bg': self.skip_bg.get(),
+                'shader_style': self.shader_style.get() if hasattr(self, 'shader_style')
+                else 'macro',
                 'render_quality': self.render_quality.get() if hasattr(self, 'render_quality')
                 else 'detailed', 'preview_quality': self.preview_quality.get()
                 if hasattr(self, 'preview_quality') else 'fast',
