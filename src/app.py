@@ -24,6 +24,8 @@ FILL_MODES = {'Авто: Гладь + Татами': 'auto', 'Короткий 4
               'Застил Татами': 'tatami', 'Шеврон': 'chevron'}
 MATERIALS = {'Полиэстер': 'polyester', 'Вискоза / Шёлк': 'rayon',
              'Хлопок (матовый)': 'cotton', 'Металлик': 'metallic'}
+TEXTURES = {'Шёлк': 'silky', 'Объём 3D': 'plush', 'Пряжа': 'heavy',
+            'Рельеф': 'macro_relief'}
 FABRICS = {'Фетр тёмный': 'felt_dark', 'Фетр светлый': 'felt_light',
            'Габардин': 'gabardine', 'Саржа / Твил': 'twill'}
 class Application:
@@ -56,6 +58,7 @@ class Application:
         self.render_quality = tk.StringVar(value='detailed')
         self.preview_quality = tk.StringVar(value='fast')
         self.shader_style = tk.StringVar(value='macro')
+        self.texture_preset = tk.StringVar(value='silky')
         self.sheen = tk.DoubleVar(value=0.22)
         self.puncture = tk.DoubleVar(value=0.35)
         self.status = tk.StringVar(value='Откройте изображение')
@@ -101,6 +104,7 @@ class Application:
                      command=lambda: self.preview.set_background(self.preview_bg.get()))
         self._toggle(pane, 'Стиль нити', self.shader_style,
                      {'Макро': 'macro', 'Классический': 'classic'})
+        self._toggle(pane, 'Фактура', self.texture_preset, TEXTURES)
         quality_controls(pane, self.render_quality, self.preview_quality)
         ttk.Checkbutton(pane, text='Не зашивать фон', variable=self.skip_bg).pack(anchor='w')
         self.render_button = ttk.Button(pane, text='Перерисовать', command=self._render)
@@ -108,11 +112,13 @@ class Application:
     def _toggle(self, parent, name, var, options, command=None):
         row = ttk.Frame(parent)
         row.pack(fill='x', pady=2)
-        ttk.Label(row, text=name).grid(row=0, column=0, columnspan=2, sticky='w')
+        columns = 4 if var is self.texture_preset else 2
+        ttk.Label(row, text=name).grid(row=0, column=0, columnspan=columns, sticky='w')
         for index, (label, value) in enumerate(options.items()):
-            selected = value if var in (self.preview_bg, self.shader_style) else label
+            selected = value if var in (self.preview_bg, self.shader_style,
+                                         self.texture_preset) else label
             ttk.Radiobutton(row, text=label, variable=var, value=selected,
-                            command=command).grid(row=1 + index // 2, column=index % 2,
+                            command=command).grid(row=1 + index // columns, column=index % columns,
                                                   sticky='w')
     def _slider(self, parent, text, var, low, high, integer=False):
         pane = ttk.Frame(parent)
@@ -145,6 +151,8 @@ class Application:
                 'thickness_px': self.thickness.get(), 'angle_deg': self.angle.get(),
                 'max_stitch_len_px': self.max_stitch.get(),
                 'fill_mode': FILL_MODES[self.fill_mode.get()],
+                'texture_preset': self.texture_preset.get()
+                if hasattr(self, 'texture_preset') else 'silky',
                 'thread_material': MATERIALS[self.material.get()],
                 'fabric_base': FABRICS[self.fabric.get()], 'skip_bg': self.skip_bg.get(),
                 'shader_style': self.shader_style.get() if hasattr(self, 'shader_style')

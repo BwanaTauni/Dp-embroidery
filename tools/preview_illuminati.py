@@ -12,6 +12,7 @@ from src.raster import Raster
 ROOT = Path(__file__).resolve().parent.parent
 REPORTS = ROOT / 'detprof' / 'reports'
 FONT = {
+    '2': ('110', '001', '010', '100', '111'), '5': ('111', '100', '110', '001', '110'),
     '0': ('111', '101', '101', '101', '111'), '1': ('010', '110', '010', '010', '111'),
     '4': ('101', '101', '111', '001', '001'), '%': ('101', '001', '010', '100', '101'),
     ' ': ('000',) * 5, 'A': ('010', '101', '111', '101', '101'),
@@ -19,6 +20,11 @@ FONT = {
     'H': ('101', '101', '111', '101', '101'), 'I': ('111', '010', '010', '010', '111'),
     'L': ('100', '100', '100', '100', '111'), 'N': ('101', '111', '111', '111', '101'),
     'C': ('111', '100', '100', '100', '111'), 'T': ('111', '010', '010', '010', '010'),
+    'S': ('111', '100', '111', '001', '111'), 'K': ('101', '110', '100', '110', '101'),
+    'Y': ('101', '101', '010', '010', '010'), 'P': ('110', '101', '110', '100', '100'),
+    'U': ('101', '101', '101', '101', '111'), 'V': ('101', '101', '101', '101', '010'),
+    'R': ('110', '101', '110', '101', '101'), 'O': ('111', '101', '101', '101', '111'),
+    'M': ('101', '111', '111', '101', '101'), 'F': ('111', '100', '110', '100', '100'),
 }
 
 
@@ -38,7 +44,7 @@ def normalized_svg(raw):
     return ET.tostring(root, encoding='unicode')
 
 
-def render_logo(path, quality="enhanced"):
+def render_logo(path, quality="enhanced", preset="silky"):
     """Полная цепочка: 512 пикселей, две нити и прозрачный фон."""
     with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
         source = Path(tmp) / 'logo.svg'
@@ -46,7 +52,7 @@ def render_logo(path, quality="enhanced"):
         req = {'version': 1, 'input': str(source), 'width': 512, 'height': 512,
                'colors': 2, 'fit': 'contain', 'fill_mode': 'short_45', 'thickness_px': 3.0,
                'render_quality': quality, 'shader_style': 'macro',
-               'thread_material': 'rayon', 'skip_bg': True}
+               'thread_material': 'rayon', 'skip_bg': True, 'texture_preset': preset}
         _, sewn, summary = pipeline(req)
         if sewn.alpha is None or len(summary['palette']) != 2:
             raise ValueError('Не получены прозрачность и две нити')
@@ -73,17 +79,16 @@ def paste(sheet, image, x, y):
         sheet.rgb[target:target + image.width * 3] = image.rgb[start:start + image.width * 3]
 
 
-def crop_four(image, x, y):
-    """Увеличить область 128 на 128 ровно в четыре раза, без интерполяции."""
-    out = Raster.solid(512, 512, (255, 255, 255))
-    for row in range(128):
-        line = bytearray()
-        for col in range(128):
-            i = ((y + row) * image.width + x + col) * 3
-            line.extend(image.rgb[i:i + 3] * 4)
-        for dy in range(4):
-            j = (row * 4 + dy) * 512 * 3
-            out.rgb[j:j + 512 * 3] = line
+def crop_250(image, x, y):
+    """Увеличить область 200 на 200 ровно до 500 на 500 пикселей."""
+    out = Raster.solid(500, 500, (255, 255, 255))
+    for row in range(500):
+        sy = y + row * 2 // 5
+        for col in range(500):
+            sx = x + col * 2 // 5
+            src = (sy * image.width + sx) * 3
+            dest = (row * 500 + col) * 3
+            out.rgb[dest:dest + 3] = image.rgb[src:src + 3]
     return out
 
 
@@ -100,19 +105,18 @@ def label(sheet, text, x, y):
                             sheet.rgb[i:i + 3] = b'\x20\x20\x20'
 
 
-def save_sheet(detailed, enhanced):
-    """Сравнить два качества на одинаковом белом фоне и фрагменте глаза."""
-    sheet = Raster.solid(1048, 1080, (235, 235, 235))
-    for sewn, x, title in ((detailed, 8, 'DETAILED'), (enhanced, 528, 'ENHANCED')):
+def save_sheet(pictures):
+    """Четыре фактуры с одинаковым фрагментом и увеличением 250 процентов."""
+    sheet = Raster.solid(1024, 1060, (235, 235, 235))
+    for index, (title, sewn) in enumerate(pictures):
+        x, y = 8 + (index % 2) * 508, 24 + (index // 2) * 528
         image = sewn.flatten((255, 255, 255))
-        paste(sheet, image, x, 24)
-        paste(sheet, crop_four(image, 205, 293), x, 560)
-        label(sheet, title + ' 100%', x + 4, 5)
-        label(sheet, title + ' 400%', x + 4, 541)
+        paste(sheet, crop_250(image, 155, 235), x, y)
+        label(sheet, title + ' 250%', x + 4, y - 19)
     png = encode_png(sheet)
     for old in REPORTS.glob('preview_*.png'):
         old.unlink()
-    target = REPORTS / 'preview_tactile_3d.png'
+    target = REPORTS / 'preview_presets_2x2.png'
     target.write_bytes(png)
     return target
 
@@ -121,7 +125,10 @@ def main():
     if len(sys.argv) != 2:
         raise SystemExit('Укажите путь к SVG')
     path = Path(sys.argv[1])
-    print('Лист:', save_sheet(render_logo(path, 'detailed'), render_logo(path, 'enhanced')))
+    presets = (('SILKY', 'silky'), ('PLUSH', 'plush'),
+               ('HEAVY', 'heavy'), ('MACRO RELIEF', 'macro_relief'))
+    pictures = [(title, render_logo(path, 'enhanced', name)) for title, name in presets]
+    print('Лист:', save_sheet(pictures))
 
 
 if __name__ == '__main__':

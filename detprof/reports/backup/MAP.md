@@ -53,7 +53,7 @@ U gui_palette src/gui_palette.py - 95 -> raid:off bud:- entry:no nb:catalog,entr
 U app src/app.py - 238 -> raid:off bud:- entry:no nb:engine,gui_canvas,gui_palette,gui_swatch
 U gui_main src/__main__.py - 27 -> raid:off bud:- entry:yes nb:cli_main,app
 U tests_controls tests/test_stitch_controls.py - 129 -> raid:off bud:- entry:no nb:app,engine,params,errors
-U studio_params src/studio_params.py - 29 -> raid:off bud:- entry:no nb:errors
+U studio_params src/studio_params.py - 33 -> raid:off bud:- entry:no nb:errors,thread_config
 U fabric src/nodes/fabric.py - 67 -> raid:off bud:- entry:no nb:errors,raster
 U materials src/nodes/materials.py - 23 -> raid:off bud:- entry:no nb:errors,thread_config
 U fill_satin src/nodes/fill_satin.py - 228 -> raid:off bud:- entry:no nb:errors,fills,stitch_macro
