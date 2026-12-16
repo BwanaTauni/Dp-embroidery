@@ -14,18 +14,17 @@ from src.thread_config import (SHADOW_OFFSETS, QUALITY_PRESETS, contour, choose_
                                contact_shadow, SHORT45_PUNCTURE)
 from src.nodes.stitch_macro import configure_short
 from src.nodes.fill_tatami import shade_layers as layers, flood_background
+from src.nodes.fill_interlock import interlock
 NODE = "render_fill"
 LABEL_BG = 255
 GAP_BG = 0.30
 def _check_rgb(color):
-    """Цвет (r, g, b): три целых 0..255 -> кортеж; иначе params.invalid."""
     ok = (isinstance(color, (tuple, list)) and len(color) == 3
           and all(type(c) is int and 0 <= c <= 255 for c in color))
     if not ok:
         raise ChevronError("params.invalid", f"цвет {color!r}")
     return (color[0], color[1], color[2])
 def _check_labels(labels, width, height):
-    """Метки: последовательность байтов длиной width * height."""
     if len(labels) != width * height:
         raise ChevronError("data.corrupt",
                            f"метки {len(labels)} != {width * height}")
@@ -43,7 +42,6 @@ def _split_style(style):
     rest = {k: v for k, v in style.items() if k not in ("gap_bg", "gap_thread")}
     return rest, float(gap)
 def _thread_at(label, threads, cache):
-    """Цвет потока для метки; кэш по метке, отказ на неизвестной метке."""
     if label not in cache:
         if not 0 <= label < len(threads):
             raise ChevronError("data.corrupt", f"метка {label} вне палитры")
@@ -75,6 +73,8 @@ def _transparent(labels, threads, layout, style, thickness, samples, material, q
     """Прозрачный кадр: нити и мягкая тень справа снизу."""
     w, h = layout['width'], layout['height']
     labels = flood_background(labels, w, h)
+    if samples is not None and layout.get("texture_preset"):
+        labels, samples = interlock(labels, threads, samples, layout)
     sh_style, _ = _split_style(style)
     sh = choose_shader(sh_style, thickness, material, quality, shader_style, Shader, True)
     configure_short(sh, layout, SHORT45_PUNCTURE)

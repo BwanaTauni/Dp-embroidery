@@ -14,7 +14,7 @@ from src.thread_config import (SHADOW_OFFSETS, QUALITY_PRESETS, contour, choose_
                                contact_shadow, SHORT45_PUNCTURE)
 from src.nodes.stitch_macro import configure_short
 from src.nodes.fill_tatami import shade_layers as layers, flood_background
-from src.nodes.fill_interlock import interlock
+from src.nodes.fill_interlock import interlock, backing
 NODE = "render_fill"
 LABEL_BG = 255
 GAP_BG = 0.30
@@ -48,7 +48,6 @@ def _thread_at(label, threads, cache):
         cache[label] = _check_rgb(threads[label])
     return cache[label]
 def _shadow(out, active, quality=None):
-    """Наложить нити на направленную тень, посещая только занятые пиксели."""
     w, h = out.width, out.height
     shadow = {}
     for i in active:
@@ -70,7 +69,6 @@ def _shadow(out, active, quality=None):
             out.alpha[i] = total
 def _transparent(labels, threads, layout, style, thickness, samples, material, quality,
                  shader_style):
-    """Прозрачный кадр: нити и мягкая тень справа снизу."""
     w, h = layout['width'], layout['height']
     labels = flood_background(labels, w, h)
     if samples is not None and layout.get("texture_preset"):
@@ -100,6 +98,8 @@ def _transparent(labels, threads, layout, style, thickness, samples, material, q
             out.alpha[i] = alpha
             if out.alpha[i]:
                 active.append(i)
+    if samples is not None and layout.get("texture_preset") and hasattr(sh, "kernel"):
+        active.extend(backing(out, labels, threads, samples, sh))
     _shadow(out, active, quality)
     if samples is not None and layout.get('fill_mode') != 'short_45':
         contour(out, labels, threads, sh, _thread_at)

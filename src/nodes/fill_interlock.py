@@ -58,3 +58,37 @@ def interlock(labels, threads, samples, layout):
 def run(value):
     """Пропустить данные при проверке цепочки узлов."""
     return bytes(value)
+
+
+def backing(out, labels, threads, samples, shader):
+    """Уложить плотную подкладку из нити внутри силуэта, под частичные стежки."""
+    width, height = out.width, out.height
+    cache, added = {}, []
+    for i, source in samples.items():
+        if not 0 <= i < len(labels) or labels[i] == 255 or out.alpha[i] == 255:
+            continue
+        y, x = divmod(i, width)
+        if not (0 < x < width - 1 and 0 < y < height - 1):
+            continue
+        if any(labels[j] == 255 for j in (i - 1, i + 1, i - width, i + width)):
+            continue
+        label, phase = labels[i], (x + y) % 4
+        if label >= len(threads) or not getattr(source, 'length_px', None):
+            continue
+        key = (label, phase, getattr(source, 'preset', None), getattr(source, 'lighting', None))
+        if key not in cache:
+            sample = copy(source)
+            sample.v_px = (phase - 1.5) * shader.thickness * .16
+            sample.s_px = sample.length_px / 2
+            sample.u = 0.0
+            shade, _ = shader.rgba(threads[label], sample)
+            cache[key] = shade or tuple(round(c * .65) for c in threads[label])
+        alpha = out.alpha[i]
+        base = cache[key]
+        for k in range(3):
+            j = i * 3 + k
+            out.rgb[j] = (out.rgb[j] * alpha + base[k] * (255 - alpha) + 127) // 255
+        out.alpha[i] = 255
+        if not alpha:
+            added.append(i)
+    return added
