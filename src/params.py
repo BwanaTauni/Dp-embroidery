@@ -15,7 +15,7 @@ LABEL_MAX = 15
 REQUIRED = ("version", "input", "width", "height", "colors")
 OPTIONAL = ("output", "fit", "background", "fill", "overrides", "stitch",
             "thickness_px", "angle_deg", "density", "preview_bg",
-            "render_quality", "preview_quality") + studio.KEYS
+            "render_quality", "preview_quality", "shader_style") + studio.KEYS
 DEFAULT_STYLE = {
     "taper_p": 2.2, "taper_q": 0.65, "puncture_k": 0.35, "ambient": 0.52,
     "diffuse": 0.48, "sheen": 0.22, "spec_exp": 6.0, "fiber_amp": 0.06,
@@ -136,6 +136,8 @@ def normalize_overrides(raw):
     return out
 def _quality(value, name, choices=QUALITY_ORDER):
     """Проверить уровень качества заявки."""
+    if name == "shader_style":
+        choices = ("macro", "classic")
     if not isinstance(value, str) or value not in choices:
         raise ChevronError("params.range", f"{name}={value!r}")
     return value
@@ -164,17 +166,17 @@ def validate_request(obj):
     if not isinstance(fill, str) or not fill.strip():
         raise ChevronError("params.invalid", f"fill={fill!r}")
     return {
+        "shader_style": _quality(obj.get("shader_style", "macro"), "shader_style"),
         "render_quality": _quality(obj.get("render_quality", "detailed"), "render_quality"),
         "preview_quality": _quality(obj.get("preview_quality", "fast"), "preview_quality"),
         "density": _number(obj.get("density", 1.0), "density", 0.5, 2.0),
         "preview_bg": _quality(obj.get("preview_bg", "white"), "preview_bg", ("white", "grey")),
-        "version": VERSION, "input": src, "output": out,
+        "version": VERSION, "input": src, "output": out, "fit": fit, "fill": fill,
         "width": _check_int(obj["width"], "width", SIDE_MIN, SIDE_MAX),
         "height": _check_int(obj["height"], "height", SIDE_MIN, SIDE_MAX),
         "colors": _check_int(obj["colors"], "colors", COLORS_MIN, COLORS_MAX),
         "thickness_px": _number(obj.get("thickness_px", 3.0), "thickness_px", 1.5, 8.0),
         "angle_deg": _number(obj.get("angle_deg", 0.0), "angle_deg", 0.0, 180.0),
-        "fit": fit, "fill": fill,
         "background": _color_field(obj.get("background", "#ffffff"), "background"),
         "overrides": normalize_overrides(obj.get("overrides")),
         "style": blend_style(obj.get("stitch")), **studio.validate(obj),

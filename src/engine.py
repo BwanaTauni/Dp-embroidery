@@ -100,7 +100,7 @@ def _studio_render(req, pal, threads, layout, scene, bg, modern=False, quality=N
     result = rf.render(labels, threads, layout, req["style"], bg=bg,
                        fabric_base=req["fabric_base"], samples=samples,
                        material=req["thread_material"], skip_bg=modern and req["skip_bg"],
-                       quality=quality)
+                       quality=quality, shader_style=req["shader_style"])
     return result, labels
 def _summary(req, request, fmt, pal, rows, labels, studio_active):
     """Сведения о картинке и реально использованных нитях."""
@@ -118,7 +118,7 @@ def _summary(req, request, fmt, pal, rows, labels, studio_active):
               "threads": mt.threads_summary(active)["threads"],
               "labels_digest": qz.labels_digest(labels), "style": req["style"]}
     for key in ("thickness_px", "angle_deg", "density", "preview_bg", "render_quality",
-                "preview_quality", *studio.KEYS):
+                "preview_quality", "shader_style", *studio.KEYS):
         if key in request:
             result[key] = req[key]
     return result
@@ -138,10 +138,11 @@ def pipeline(request, base=None):
     layout = fc.describe(req["width"], req["height"], req["thickness_px"],
                          fc.DEFAULT_PERIOD, None, req["style"]["gap_thread"], req["angle_deg"])
     modern = any(key in request for key in ("density", "preview_bg", "render_quality",
-                                             "preview_quality"))
+                                             "preview_quality", "shader_style"))
     studio_active = modern or any(key in request for key in studio.KEYS)
     if studio_active:
-        quality = req["render_quality"] if "render_quality" in request else None
+        quality = req["render_quality"] if any(k in request for k in
+                                               ("render_quality", "shader_style")) else None
         after, labels = _studio_render(req, pal, threads, layout, scene, bg, modern, quality)
     else:
         labels = pal["labels"]
