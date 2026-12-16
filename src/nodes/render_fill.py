@@ -59,21 +59,20 @@ def _thread_at(label, threads, cache):
     return cache[label]
 
 
-def _shadow(out):
-    """Собрать мягкую направленную тень и наложить на неё полупрозрачные нити."""
+def _shadow(out, active):
+    """Наложить нити на направленную тень, посещая только занятые пиксели."""
     w, h = out.width, out.height
-    covered = bytes(out.alpha)
-    shadow = bytearray(w * h)
-    for i, alpha in enumerate(covered):
-        if not alpha:
-            continue
+    shadow = {}
+    for i in active:
         y, x = divmod(i, w)
         for dx, dy, strength in SHADOW_OFFSETS:
             if x + dx < w and y + dy < h:
                 j = (y + dy) * w + x + dx
-                shadow[j] = max(shadow[j], (strength * alpha + 127) // 255)
-    for i, alpha in enumerate(covered):
-        behind = (shadow[i] * (255 - alpha) + 127) // 255
+                value = (strength * out.alpha[i] + 127) // 255
+                shadow[j] = max(shadow.get(j, 0), value)
+    for i, strength in shadow.items():
+        alpha = out.alpha[i]
+        behind = (strength * (255 - alpha) + 127) // 255
         total = alpha + behind
         if behind and total:
             j = i * 3
@@ -90,7 +89,12 @@ def _transparent(labels, threads, layout, style, thickness, samples, material):
     sh = Shader(sh_style, thickness, material)
     out = Raster.blank(w, h)
     cache = {}
-    for i, label in enumerate(labels):
+    active = []
+    indices = range(len(labels)) if samples is None else samples.keys()
+    for i in indices:
+        if not 0 <= i < len(labels):
+            continue
+        label = labels[i]
         if label == LABEL_BG:
             continue
         y, x = divmod(i, w)
@@ -99,7 +103,9 @@ def _transparent(labels, threads, layout, style, thickness, samples, material):
         if px is not None:
             out.rgb[i * 3:i * 3 + 3] = bytes(px)
             out.alpha[i] = sh.coverage(tuple(sample))
-    _shadow(out)
+            if out.alpha[i]:
+                active.append(i)
+    _shadow(out, active)
     return out
 
 

@@ -65,3 +65,49 @@ def prepare(labels, width, height, layout, max_length=16.0):
 def run(data):
     """Пропуск данных соседних узлов стенда."""
     return bytes(data)
+
+
+def _candidate_runs(labels, width, height, dx, dy, max_length, best):
+    """Выбрать короткие прямые пролёты по одному из четырёх направлений."""
+    step = math.hypot(dx, dy)
+    for y in range(height):
+        for x in range(width):
+            i = y * width + x
+            label = labels[i]
+            px, py = x - dx, y - dy
+            if label == 255 or (0 <= px < width and 0 <= py < height
+                                and labels[py * width + px] == label):
+                continue
+            run = []
+            xx, yy = x, y
+            while 0 <= xx < width and 0 <= yy < height and labels[yy * width + xx] == label:
+                run.append((xx, yy))
+                xx, yy = xx + dx, yy + dy
+            length = (len(run) - 1) * step + 1.0
+            if length > max_length:
+                continue
+            for pos, (xx, yy) in enumerate(run):
+                index = yy * width + xx
+                if index not in best or length < best[index][0]:
+                    best[index] = (length, pos, dx, dy, step, len(run))
+
+
+def cross_stroke(labels, width, height, layout, max_length):
+    """Образцы поперечной глади: ближайшие края по четырём локальным направлениям."""
+    if len(labels) != width * height or width < 1 or height < 1:
+        raise ChevronError('data.corrupt', 'неверный размер меток')
+    if not math.isfinite(max_length) or max_length <= 0:
+        raise ChevronError('params.range', 'недопустимая длина стежка')
+    best = {}
+    for dx, dy in ((1, 0), (0, 1), (1, 1), (1, -1)):
+        _candidate_runs(labels, width, height, dx, dy, max_length, best)
+    out = {}
+    for index, (_, pos, dx, dy, step, count) in best.items():
+        y, x = divmod(index, width)
+        across = (-dy * (x + 0.5) + dx * (y + 0.5)) / step
+        row = math.floor(across / layout['row_gap'])
+        v = across - (row + 0.5) * layout['row_gap']
+        u = 2.0 * (pos + 0.5) / count - 1.0
+        k1 = (row * 2017 + labels[index] * 8191) & 0x7fffff
+        out[index] = Sample(u, v, k1, row & 0x7fffff, 1.0)
+    return out

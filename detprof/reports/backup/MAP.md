@@ -40,10 +40,10 @@ U quantize src/nodes/quantize.py - 192 -> raid:off bud:- entry:no nb:median_cut,
 U median_cut src/nodes/median_cut.py - 149 -> raid:off bud:- entry:no nb:errors
 U params src/params.py - 247 -> raid:off bud:- entry:no nb:errors,catalog,studio_params
 U map_threads src/nodes/map_threads.py - 159 -> raid:off bud:- entry:no nb:errors,catalog,color_metric
-U stitch src/nodes/stitch.py - 205 -> raid:off bud:- entry:no nb:errors,materials,thread_config
+U stitch src/nodes/stitch.py - 218 -> raid:off bud:- entry:no nb:errors,materials,thread_config
 U fills src/nodes/fills.py - 165 -> raid:off bud:- entry:no nb:errors
 U fill_chevron src/nodes/fill_chevron.py - 213 -> raid:off bud:- entry:no nb:fills,errors
-U render_fill src/nodes/render_fill.py - 230 -> raid:off bud:- entry:no nb:stitch,fill_chevron,fills,raster,errors,fabric,thread_config
+U render_fill src/nodes/render_fill.py - 244 -> raid:off bud:- entry:no nb:stitch,fill_chevron,fills,raster,errors,fabric,thread_config
 U engine src/engine.py - 229 -> raid:off bud:- entry:no nb:errors,params,textio,raster,resample,catalog,load_image,svg_scene,svg_raster,quantize,map_threads,fill_chevron,render_fill,encode_png,color_metric,fill_tatami,studio_params
 U cli_main src/cli.py - 109 -> raid:off bud:- entry:no nb:engine,textio,errors
 U pkg_src src/__init__.py - 5 -> raid:off bud:- entry:no nb:-
