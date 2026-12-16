@@ -67,3 +67,4 @@ U tests_organic tests/test_organic_fill.py - 141 -> raid:off bud:- entry:no nb:e
 U preview_illuminati tools/preview_illuminati.py - 135 -> raid:off bud:- entry:no nb:engine,encode_png,fabric,raster
 U catalog_art tools/catalog_art.py - 118 -> raid:off bud:- entry:no nb:raster,fill_chevron,fill_tatami,render_fill
 U preview_cyrillic tools/preview_cyrillic_catalog.py - 118 -> raid:off bud:- entry:no nb:raster,encode_png,catalog_art
+U tests_cyrillic tests/test_cyrillic_catalog.py - 42 -> raid:off bud:- entry:no nb:catalog_art,preview_cyrillic
