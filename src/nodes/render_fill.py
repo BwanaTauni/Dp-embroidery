@@ -12,7 +12,7 @@ import src.nodes.fills as fills
 from src.nodes.fills import Sample
 from src.nodes.stitch import Shader
 from src.raster import Raster
-from src.thread_config import SHADOW_OFFSETS
+from src.thread_config import SHADOW_OFFSETS, contour
 
 NODE = "render_fill"
 LABEL_BG = 255
@@ -106,6 +106,8 @@ def _transparent(labels, threads, layout, style, thickness, samples, material):
             if out.alpha[i]:
                 active.append(i)
     _shadow(out, active)
+    if samples is not None:
+        contour(out, labels, threads, sh, _thread_at)
     return out
 
 
@@ -244,7 +246,5 @@ def selftest():
     ok = sum(1 for c in checks if c)
     print(f"самопроверка render_fill: {ok}/{len(checks)}")
     return EXIT_OK if ok == len(checks) else 20
-
-
 if __name__ == "__main__":
     raise SystemExit(selftest())
