@@ -43,7 +43,7 @@ U map_threads src/nodes/map_threads.py - 159 -> raid:off bud:- entry:no nb:error
 U stitch src/nodes/stitch.py - 242 -> raid:off bud:- entry:no nb:errors,materials,thread_config
 U fills src/nodes/fills.py - 165 -> raid:off bud:- entry:no nb:errors
 U fill_chevron src/nodes/fill_chevron.py - 213 -> raid:off bud:- entry:no nb:fills,errors
-U render_fill src/nodes/render_fill.py - 250 -> raid:off bud:- entry:no nb:stitch,fill_chevron,fills,raster,errors,fabric,thread_config,stitch_macro,fill_tatami
+U render_fill src/nodes/render_fill.py - 250 -> raid:off bud:- entry:no nb:stitch,fill_chevron,fills,raster,errors,fabric,thread_config,stitch_macro,fill_tatami,fill_interlock
 U engine src/engine.py - 250 -> raid:off bud:- entry:no nb:errors,params,textio,raster,resample,catalog,load_image,svg_scene,svg_raster,quantize,map_threads,fill_chevron,render_fill,encode_png,color_metric,fill_tatami,studio_params
 U cli_main src/cli.py - 109 -> raid:off bud:- entry:no nb:engine,textio,errors
 U pkg_src src/__init__.py - 5 -> raid:off bud:- entry:no nb:-
@@ -75,3 +75,4 @@ U emblem_shapes tools/emblem_shapes.py - 169 -> raid:off bud:- entry:no nb:catal
 U preview_emblems tools/preview_emblem_variants.py - 85 -> raid:off bud:- entry:no nb:raster,fill_chevron,fill_tatami,render_fill,encode_png,catalog_art,emblem_shapes
 U tests_emblems tests/test_emblem_variants.py - 44 -> raid:off bud:- entry:no nb:raster,emblem_shapes,preview_emblems
 U preview_final tools/preview_kernel_final.py - 69 -> raid:off bud:- entry:no nb:entry,raster,encode_png,fill_chevron,fill_tatami,render_fill,catalog_art,emblem_shapes,preview_emblems
+U fill_interlock src/nodes/fill_interlock.py - 60 -> raid:off bud:- entry:no nb:render_fill

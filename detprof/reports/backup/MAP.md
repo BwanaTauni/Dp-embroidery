@@ -74,3 +74,4 @@ U tests_physics tests/test_phase17_physics.py - 72 -> raid:off bud:- entry:no nb
 U emblem_shapes tools/emblem_shapes.py - 169 -> raid:off bud:- entry:no nb:catalog_art
 U preview_emblems tools/preview_emblem_variants.py - 85 -> raid:off bud:- entry:no nb:raster,fill_chevron,fill_tatami,render_fill,encode_png,catalog_art,emblem_shapes
 U tests_emblems tests/test_emblem_variants.py - 44 -> raid:off bud:- entry:no nb:raster,emblem_shapes,preview_emblems
+U preview_final tools/preview_kernel_final.py - 69 -> raid:off bud:- entry:no nb:entry,raster,encode_png,fill_chevron,fill_tatami,render_fill,catalog_art,emblem_shapes,preview_emblems
