@@ -144,6 +144,8 @@ class MacroShader:
         self.kernel = StitchKernel(settings, width=thickness, quality=quality)
         self.quality, self.thickness = quality, thickness
         self.material = material or 'polyester'
+        self.kernel.material = self.material
+        self.base_fuzz = self.kernel.fuzz
 
     def _sample(self, source, across=0.0, along=0.0):
         """Преобразовать вдоль/поперёк в координаты калиброванного ядра."""
@@ -155,6 +157,7 @@ class MacroShader:
         preset = getattr(source, 'preset', None) or getattr(source, 'lighting', None)
         width = self.thickness * merged_physics(preset, self.material)['w_mult'] if preset else (
             self.thickness)
+        width *= getattr(source, 'width_scale', 1.0)
         sample = Sample((v + across) * 2 / width, max(0.0, axial), k1, k2,
                         taper_bias=getattr(source, 'taper_bias', 0.0))
         sample.s_px, sample.length_px = position, length
@@ -168,6 +171,9 @@ class MacroShader:
         if angle is not None:
             self.kernel.angle = angle
         sample = self._sample(source)
+        preset = TEXTURE_ORDER[sample.layer - 1] if sample.layer else None
+        self.kernel.fuzz = (merged_physics(preset, self.material)['fuzz']
+                            if preset else self.base_fuzz)
         near_edge = abs(sample.u) >= 0.65 or sample.axial < 2.0
         offsets = ((-.25, -.25), (.25, -.25), (-.25, .25), (.25, .25))
         offsets = offsets if self.quality == 'enhanced' and (near_edge or sample.layer) else (

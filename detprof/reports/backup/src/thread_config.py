@@ -5,6 +5,7 @@
 """
 import math
 from collections import Counter
+from src.physical_config import TEXTURE_PRESETS, THREAD_MATERIALS, merged_physics, physical_shade
 
 QUALITY_ORDER = ('fast', 'detailed', 'enhanced')
 QUALITY_PRESETS = {
@@ -38,19 +39,9 @@ SHORT45_LENGTH = 2.0
 SHORT45_SPACING = 0.72
 SHORT45_JITTER = 0.65
 SHORT45_PUNCTURE = 0.72
-TEXTURE_PRESETS = {
-    'silky': {'length': 5.3, 'puncture': .35, 'valley': .22, 'twist': .65, 'seam': .92},
-    'plush': {'length': 4.8, 'puncture': .55, 'valley': .55, 'twist': 1.0, 'seam': .82},
-    'heavy': {'length': 4.2, 'puncture': .75, 'valley': .44, 'twist': 1.8, 'seam': .72},
-    'macro_relief': {'length': 5.0, 'puncture': .75, 'valley': .48, 'twist': 1.25, 'seam': .65},
-}
 TEXTURE_ORDER = tuple(TEXTURE_PRESETS)
-PHYSICAL_PRESETS = {
-    'silky': (1.0, 1.0, 56, .55, .05, .82),
-    'plush': (1.0, 1.35, 36, .40, .07, .70),
-    'heavy': (1.25, 1.0, 10, .14, .11, .78),
-    'macro_relief': (1.0, 1.12, 48, .65, .07, .72),
-}
+PHYSICAL_PRESETS = {name: (p['w_mult'], p['h_scale'], p['spec_pow'], p['spec_gain'],
+                           p['twist_amp'], p['ao_floor']) for name, p in TEXTURE_PRESETS.items()}
 ORGANIC_LENGTH_JITTER = 0.30
 ORGANIC_ANGLE = 1.8
 ORGANIC_LIGHT = 0.06
@@ -86,27 +77,6 @@ def stitch_relief(sample, color, quality):
         ridge += .022 * math.cos(math.tau * (sample.s_px / 1.3 - sample.u * 2.5))
     light = max(.3, min(1.15, (.81 + .22 * arch + .09 * slope + ridge) * valley * puncture))
     return tuple(max(0, min(255, int(c * light + .5))) for c in color)
-
-
-def physical_shade(sample, rgb, kernel):
-    """Освещение цилиндра мировым направленным светом и полувектором."""
-    name = TEXTURE_ORDER[sample.layer - 1]
-    width, height, power, gain, amp, floor = PHYSICAL_PRESETS[name]
-    d = max(-1.0, min(1.0, sample.u))
-    h = math.sqrt(max(0.0, 1.0 - d * d))
-    nx, ny, nz = -math.sin(kernel.angle) * d, math.cos(kernel.angle) * d, h
-    light_norm = math.sqrt(.4 ** 2 + .6 ** 2 + .7 ** 2)
-    lx, ly, lz = -.4 / light_norm, -.6 / light_norm, .7 / light_norm
-    half_len = math.sqrt(lx * lx + ly * ly + (lz + 1.0) ** 2)
-    dot = max(0.0, (nx * lx + ny * ly + nz * (lz + 1.0)) / half_len)
-    spec = dot ** power * gain * kernel.gloss
-    pos = sample.s_px if sample.s_px is not None else 0.0
-    twist = 1.0 + amp * math.sin(math.tau * (pos / max(1.0, 3 * kernel.width) + d * .25))
-    ao = floor + (1.0 - floor) * math.exp(-((abs(d) - .9) * 4.0) ** 2)
-    end = 1.0 - .32 * kernel.puncture_k / (1.0 + (sample.v_px / .9) ** 2) ** 2
-    diffuse = (.52 + .48 * h) * twist * ao * end
-    color = tuple(max(0, min(255, round(c * diffuse + 255 * spec))) for c in rgb)
-    return graphite_ridge(sample, rgb, color)
 
 
 def graphite_ridge(sample, base, color):
@@ -173,6 +143,7 @@ class MacroShader:
             settings['puncture_k'] *= style.get('puncture_k', .35) / .35
         self.kernel = StitchKernel(settings, width=thickness, quality=quality)
         self.quality, self.thickness = quality, thickness
+        self.material = material or 'polyester'
 
     def _sample(self, source, across=0.0, along=0.0):
         """Преобразовать вдоль/поперёк в координаты калиброванного ядра."""
@@ -182,7 +153,7 @@ class MacroShader:
         position = getattr(source, 's_px', (u + 1) * length / 2) + along
         axial = min(position, length - position)
         preset = getattr(source, 'preset', None) or getattr(source, 'lighting', None)
-        width = self.thickness * PHYSICAL_PRESETS[preset][0] if preset in PHYSICAL_PRESETS else (
+        width = self.thickness * merged_physics(preset, self.material)['w_mult'] if preset else (
             self.thickness)
         sample = Sample((v + across) * 2 / width, max(0.0, axial), k1, k2,
                         taper_bias=getattr(source, 'taper_bias', 0.0))

@@ -74,13 +74,13 @@ class StitchKernel:
     """True-width calibrated coverage and macro-photographic thread shading."""
     __slots__ = ("quality", "_q", "angle", "width", "twist", "gloss",
                  "occlusion", "fuzz", "puncture_k", "ply_k", "overlap_k",
-                 "_lu", "_lz", "_spec_u", "short_45")
+                 "_lu", "_lz", "_spec_u", "short_45", "material")
     def __init__(self, style=None, angle: float = 0.0, width: float = 1.0,
                  quality: str = "enhanced") -> None:
         if quality not in _Q:
             raise ValueError("quality must be fast, detailed, or enhanced")
         self.quality, self._q = quality, _Q[quality]
-        self.short_45 = False
+        self.short_45, self.material = False, 'polyester'
         self.angle, self.width = float(angle), max(.05, float(width))
         cfg = dict(_BASE)
         if isinstance(style, str):
