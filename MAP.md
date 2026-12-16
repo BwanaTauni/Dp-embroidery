@@ -1,4 +1,4 @@
-# MAP v3 | project=chevron-stitch | entry=src/__main__.py | loc=63/80
+# MAP v3 | project=chevron-stitch | entry=src/__main__.py | loc=64/80
 # legend: U=node E=edge A=asset | col2: *=под пломбой -=живой | col5: -> = без договорных стыков (техзона) | bud:- = бюджета нет
 # W0 план: 23 узла и entry отмечены loc=0 (status:planned); entry=src/cli.py станет в W15; nb заполняется по реальным импортам
 # W1: pkg_src=src/__init__.py (метка пакета); entry пока = src/nodes/__init__.py (метка узлов + пропуск цепочки стенда run); src/cli.py — W15
@@ -50,7 +50,7 @@ U pkg_src src/__init__.py - 5 -> raid:off bud:- entry:no nb:-
 U entry src/nodes/__init__.py - 14 -> raid:off bud:- entry:no nb:-
 U gui_canvas src/gui_canvas.py - 150 -> raid:off bud:- entry:no nb:-
 U gui_palette src/gui_palette.py - 95 -> raid:off bud:- entry:no nb:catalog,entry
-U app src/app.py - 250 -> raid:off bud:- entry:no nb:engine,gui_canvas,gui_palette
+U app src/app.py - 250 -> raid:off bud:- entry:no nb:engine,gui_canvas,gui_palette,gui_swatch
 U gui_main src/__main__.py - 27 -> raid:off bud:- entry:yes nb:cli_main,app
 U tests_controls tests/test_stitch_controls.py - 129 -> raid:off bud:- entry:no nb:app,engine,params,errors
 U studio_params src/studio_params.py - 29 -> raid:off bud:- entry:no nb:errors
@@ -61,3 +61,4 @@ U fill_tatami src/nodes/fill_tatami.py - 76 -> raid:off bud:- entry:no nb:errors
 U tests_phase4 tests/test_phase4.py - 82 -> raid:off bud:- entry:no nb:engine,fabric,fill_chevron,fill_satin,fill_tatami,materials,errors
 U thread_config src/thread_config.py - 34 -> raid:off bud:- entry:no nb:-
 U svg_paint src/nodes/svg_paint.py - 110 -> raid:off bud:- entry:no nb:errors
+U gui_swatch src/gui_swatch.py - 70 -> raid:off bud:- entry:no nb:stitch

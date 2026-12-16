@@ -1,6 +1,6 @@
 {
   "cmd": "run",
-  "ts": "2026-12-16T04:44:19+00:00",
+  "ts": "2026-12-16T04:45:11+00:00",
   "seal_id": "DFB2DD1E - Halenan - Utu",
   "gates": {
     "G1": "ok",
@@ -12,5 +12,5 @@
   "status": "OK",
   "next": "см. статусы рубежей в gates",
   "warnings": [],
-  "wall_ms": 721
+  "wall_ms": 653
 }

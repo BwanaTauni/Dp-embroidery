@@ -17,6 +17,7 @@ except ModuleNotFoundError as exc:
 import src.engine as engine
 from src.gui_canvas import PreviewCanvas
 from src.gui_palette import ThreadPalette
+from src.gui_swatch import Swatch
 
 FILL_MODES = {'Авто: Гладь + Татами': 'auto', 'Гладь (Satin)': 'satin',
               'Застил Татами': 'tatami', 'Шеврон': 'chevron'}
@@ -88,6 +89,9 @@ class Application:
         self._slider(controls, 'Плотность', self.density, 0.5, 2.0)
         self._slider(controls, 'Блик', self.sheen, 0, 1)
         self._slider(controls, 'Глубина прокола', self.puncture, 0, 1)
+        Swatch(controls, (self.thickness, self.angle, self.max_stitch, self.density,
+                          self.sheen, self.puncture, self.fill_mode, self.material),
+               FILL_MODES, MATERIALS).pack(side='left', padx=4)
         self._materials()
         self.palette = ThreadPalette(self.root, on_change=lambda _: self._render())
         self.palette.pack(fill='x', padx=8)
@@ -191,7 +195,6 @@ class Application:
             if work is not None:
                 work.cleanup()
             self.results.put((None, None, None, str(exc)))
-
     def _poll(self):
         try:
             work, result, elapsed, error = self.results.get_nowait()
@@ -209,7 +212,6 @@ class Application:
             self.pending = False
             self._render()
         self.root.after(100, self._poll)
-
     def _show_result(self, work, result, elapsed):
         try:
             folder = Path(work.name)
@@ -224,7 +226,6 @@ class Application:
             self.saved_output.cleanup()
         self.saved_output = work
         self.status.set(f"Готово за {elapsed:.2f} с; ниток: {len(result['threads'])}")
-
     def _save(self):
         if self.saved_output is None:
             messagebox.showinfo('Сохранение', 'Сначала выполните расчёт', parent=self.root)
@@ -236,7 +237,6 @@ class Application:
                 shutil.copyfile(Path(self.saved_output.name) / 'after.png', path)
             except OSError as exc:
                 messagebox.showerror('Ошибка записи', str(exc), parent=self.root)
-
     def _close(self):
         if self.saved_output is not None:
             self.saved_output.cleanup()
