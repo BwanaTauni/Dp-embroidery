@@ -1,0 +1,4 @@
+{
+ "contract": "decode_bmp",
+ "eq": "canonical_json"
+}

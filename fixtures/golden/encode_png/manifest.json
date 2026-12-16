@@ -1,0 +1,4 @@
+{
+ "contract": "encode_png",
+ "eq": "canonical_json"
+}

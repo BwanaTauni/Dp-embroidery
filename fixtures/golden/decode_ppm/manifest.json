@@ -1,0 +1,4 @@
+{
+ "contract": "decode_ppm",
+ "eq": "canonical_json"
+}

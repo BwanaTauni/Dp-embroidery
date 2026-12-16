@@ -1,0 +1,16 @@
+{
+ "algorithm": "sha256(path_utf8 + NUL + sha256_bytes + LF), sorted paths",
+ "approved_by": "заказчик",
+ "groups": {
+  "golden": {
+   "files": 216,
+   "sha256": "bc3258064e3cb5cebb8770e706696035dbb8ef50fc20248962090b9634b76a3c"
+  },
+  "poison": {
+   "files": 99,
+   "sha256": "0d24d381b222fc4c7e59868cae12cc8e7120bad4e6dc64b55668024647dc15aa"
+  }
+ },
+ "path_root": "fixtures",
+ "status": "approved"
+}

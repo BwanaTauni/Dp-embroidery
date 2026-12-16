@@ -1,0 +1,25 @@
+{
+ "contract": "render_fill",
+ "refusals": {
+  "01_label_out_of_palette": {
+   "type": "ChevronError",
+   "msg_prefix": "повреждённый файл изображения"
+  },
+  "02_labels_short": {
+   "type": "ChevronError",
+   "msg_prefix": "повреждённый файл изображения"
+  },
+  "03_bad_thread_color": {
+   "type": "ChevronError",
+   "msg_prefix": "неверная заявка"
+  },
+  "04_gap_bg_range": {
+   "type": "ChevronError",
+   "msg_prefix": "значение вне допустимых границ"
+  },
+  "05_bad_base64": {
+   "type": "ChevronError",
+   "msg_prefix": "повреждённый файл изображения"
+  }
+ }
+}

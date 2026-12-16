@@ -1,0 +1,25 @@
+{
+ "contract": "fill_chevron",
+ "refusals": {
+  "01_period_0": {
+   "type": "ChevronError",
+   "msg_prefix": "значение вне допустимых границ"
+  },
+  "02_thickness_0": {
+   "type": "ChevronError",
+   "msg_prefix": "значение вне допустимых границ"
+  },
+  "03_gap_neg": {
+   "type": "ChevronError",
+   "msg_prefix": "значение вне допустимых границ"
+  },
+  "04_bad_frame": {
+   "type": "ChevronError",
+   "msg_prefix": "значение вне допустимых границ"
+  },
+  "05_amp_neg": {
+   "type": "ChevronError",
+   "msg_prefix": "значение вне допустимых границ"
+  }
+ }
+}

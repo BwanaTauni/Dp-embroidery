@@ -1,0 +1,25 @@
+{
+ "contract": "svg_scene",
+ "refusals": {
+  "01_bad_xml": {
+   "type": "ChevronError",
+   "msg_prefix": "повреждённый файл изображения"
+  },
+  "02_not_svg_root": {
+   "type": "ChevronError",
+   "msg_prefix": "повреждённый файл изображения"
+  },
+  "03_empty": {
+   "type": "ChevronError",
+   "msg_prefix": "повреждённый файл изображения"
+  },
+  "04_bad_transform": {
+   "type": "ChevronError",
+   "msg_prefix": "повреждённый файл изображения"
+  },
+  "05_rect_no_size": {
+   "type": "ChevronError",
+   "msg_prefix": "повреждённый файл изображения"
+  }
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "contract": "color_metric",
+ "refusals": {
+  "01_comp_256": {
+   "type": "ChevronError",
+   "msg_prefix": "значение вне допустимых границ"
+  },
+  "02_comp_neg": {
+   "type": "ChevronError",
+   "msg_prefix": "значение вне допустимых границ"
+  },
+  "03_two_elems": {
+   "type": "ChevronError",
+   "msg_prefix": "значение вне допустимых границ"
+  },
+  "04_b_not_ints": {
+   "type": "ChevronError",
+   "msg_prefix": "значение вне допустимых границ"
+  },
+  "05_bool_comp": {
+   "type": "ChevronError",
+   "msg_prefix": "значение вне допустимых границ"
+  }
+ }
+}

@@ -1,0 +1,9 @@
+{
+  "colors": 1,
+  "fit": "stretch",
+  "height": 8,
+  "input": "fixtures/golden/_e2e/04_ppm_p6/input.ppm",
+  "output": "out",
+  "version": 1,
+  "width": 8
+}

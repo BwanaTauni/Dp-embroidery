@@ -1,0 +1,25 @@
+{
+ "contract": "svg_raster",
+ "refusals": {
+  "01_bad_transform": {
+   "type": "ChevronError",
+   "msg_prefix": "повреждённый файл изображения"
+  },
+  "02_zero_size_rect": {
+   "type": "ChevronError",
+   "msg_prefix": "повреждённый файл изображения"
+  },
+  "03_bad_xml": {
+   "type": "ChevronError",
+   "msg_prefix": "повреждённый файл изображения"
+  },
+  "04_not_svg": {
+   "type": "ChevronError",
+   "msg_prefix": "повреждённый файл изображения"
+  },
+  "05_zero_dim": {
+   "type": "ChevronError",
+   "msg_prefix": "повреждённый файл изображения"
+  }
+ }
+}

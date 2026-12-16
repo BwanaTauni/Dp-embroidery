@@ -1,0 +1,21 @@
+{
+ "contract": "encode_png",
+ "refusals": {
+  "01_bad_base64": {
+   "type": "ChevronError",
+   "msg_prefix": "повреждённый файл изображения"
+  },
+  "02_short_rgb": {
+   "type": "ChevronError",
+   "msg_prefix": "повреждённый файл изображения"
+  },
+  "03_zero_width": {
+   "type": "ChevronError",
+   "msg_prefix": "недопустимый размер изображения"
+  },
+  "04_missing_rgb": {
+   "type": "ChevronError",
+   "msg_prefix": "повреждённый файл изображения"
+  }
+ }
+}

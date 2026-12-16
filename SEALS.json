@@ -1,7 +1,7 @@
 {
   "v": 3,
-  "project": "Detprof-debug",
-  "created": "2026-12-15T08:37:33+00:00",
+  "project": "Dp-embroidery",
+  "created": "2026-12-15T15:26:43+00:00",
   "algo": "sha256-lf",
   "include": [
     "detprof",
@@ -40,12 +40,12 @@
     "detprof/g5_seams.py": "348e56272151a61016d5004bc39a162c42259efdcc5e01040505c1ca5c8f7c3c",
     "detprof/heatmap.py": "9f0fd2106b4834fce39dc22e4cbc492c6392e18c1fb42cbbf8705fd1b3042b02",
     "detprof/maplib.py": "0d6007c836cdd3d48ae24c97ec1ae3346835e07850925841a10a4c881790708b",
-    "detprof/probe.py": "e1235cb2602afb14402b558cd56f27aec8efa9c3a35512ace5c4be01754574d8",
+    "detprof/probe.py": "0c9d7fa3499e6fba6769b53c7c039f66751ed0017fd2a32eab7e15142fa7bbdf",
     "detprof/rules.py": "d70eb61e1c4a916fcbd923e351b1cbe15b0daebc384b6f48628792457a5277ff",
     "detprof/schema.py": "fcba087512fa45897269ce4019706ad0b6e2c14611d3b3a899e76a699646a1d7",
     "detprof/seals.py": "22301ef5b4c977ba8497c6c30cd6791e21cc70872854c9015498d6e2dbf9ea3a",
     "detprof/wavelock.py": "a153e91b1fafe3511ba709eaa94bf8a3150512fc3a22d4313f66f93e12f47149"
   },
-  "digest": "ffb0b683edf6787f5798291be1047e4619e6cb87004c4cda0f0ae9a2b6db89e4",
-  "seal_id": "FFB0B683 - Sirppala - Civilian Minmatar Shuttle"
+  "digest": "dfb2dd1e3d4b4e3358d49c046bdd8142095c7fc21d374bc3d4f84248677484c9",
+  "seal_id": "DFB2DD1E - Halenan - Utu"
 }

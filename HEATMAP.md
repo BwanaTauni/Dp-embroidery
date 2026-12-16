@@ -1,3 +1,19 @@
-# HEATMAP | Linux-6.1.190+-x86_64-with-glibc2.41 | x86_64 | Python 3.13.18 | 2026-12-14T13:51:39
-TAG | NODE | FUNC | MED | MAX | BASE | BUD | VERDICT
-замеров нет — хронометр ждёт боевых узлов
+# HEATMAP | Linux-6.1.158+-x86_64-with-glibc2.36 | x86_64 | Python 3.11.2 | 2026-12-15T15:26:53
+TAG|NODE|FUNC|MED|MAX|BASE|BUD|VERDICT
+BENCH|color_metric|run|422.31|429.48|-|-|ЗЕЛЁНЫЙ
+BENCH|map_threads|run|361.76|411.88|-|-|ЗЕЛЁНЫЙ
+BENCH|render_fill|run|3.01|3.32|-|-|ЗЕЛЁНЫЙ
+BENCH|catalog|run|2.92|3.42|-|-|ЗЕЛЁНЫЙ
+BENCH|stitch|run|1.14|1.16|-|-|ЗЕЛЁНЫЙ
+BENCH|quantize|run|0.84|0.92|-|-|ЗЕЛЁНЫЙ
+BENCH|svg_raster|run|0.73|0.77|-|-|ЗЕЛЁНЫЙ
+BENCH|svg_scene|run|0.67|0.70|-|-|ЗЕЛЁНЫЙ
+BENCH|svg_path|run|0.38|0.47|-|-|ЗЕЛЁНЫЙ
+BENCH|decode_png|run|0.28|0.38|-|-|ЗЕЛЁНЫЙ
+BENCH|load_image|run|0.25|0.36|-|-|ЗЕЛЁНЫЙ
+BENCH|decode_ppm|run|0.21|0.22|-|-|ЗЕЛЁНЫЙ
+BENCH|fill_chevron|run|0.20|0.21|-|-|ЗЕЛЁНЫЙ
+BENCH|svg_arc|run|0.18|0.19|-|-|ЗЕЛЁНЫЙ
+BENCH|encode_png|run|0.17|0.25|-|-|ЗЕЛЁНЫЙ
+BENCH|decode_bmp|run|0.16|0.16|-|-|ЗЕЛЁНЫЙ
+BENCH|fills|run|0.10|0.15|-|-|ЗЕЛЁНЫЙ

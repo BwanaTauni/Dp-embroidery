@@ -1,0 +1,25 @@
+{
+ "contract": "fills",
+ "refusals": {
+  "01_u_too_big": {
+   "type": "ChevronError",
+   "msg_prefix": "значение вне допустимых границ"
+  },
+  "02_u_too_small": {
+   "type": "ChevronError",
+   "msg_prefix": "значение вне допустимых границ"
+  },
+  "03_k1_float": {
+   "type": "ChevronError",
+   "msg_prefix": "значение вне допустимых границ"
+  },
+  "04_extra_string": {
+   "type": "ChevronError",
+   "msg_prefix": "значение вне допустимых границ"
+  },
+  "05_sample_short": {
+   "type": "ChevronError",
+   "msg_prefix": "неверная заявка"
+  }
+ }
+}

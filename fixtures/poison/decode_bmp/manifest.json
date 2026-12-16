@@ -1,0 +1,25 @@
+{
+ "contract": "decode_bmp",
+ "refusals": {
+  "01_rle_compressed": {
+   "type": "ChevronError",
+   "msg_prefix": "неподдерживаемый вариант изображения"
+  },
+  "02_no_signature": {
+   "type": "ChevronError",
+   "msg_prefix": "повреждённый файл изображения"
+  },
+  "03_truncated": {
+   "type": "ChevronError",
+   "msg_prefix": "повреждённый файл изображения"
+  },
+  "04_bpp16": {
+   "type": "ChevronError",
+   "msg_prefix": "неподдерживаемый вариант изображения"
+  },
+  "05_bad_base64": {
+   "type": "ChevronError",
+   "msg_prefix": "повреждённый файл изображения"
+  }
+ }
+}
