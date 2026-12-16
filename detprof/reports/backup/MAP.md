@@ -50,7 +50,7 @@ U pkg_src src/__init__.py - 5 -> raid:off bud:- entry:no nb:-
 U entry src/nodes/__init__.py - 14 -> raid:off bud:- entry:no nb:-
 U gui_canvas src/gui_canvas.py - 236 -> raid:off bud:- entry:no nb:gui_swatch
 U gui_palette src/gui_palette.py - 95 -> raid:off bud:- entry:no nb:catalog,entry
-U app src/app.py - 238 -> raid:off bud:- entry:no nb:engine,gui_canvas,gui_palette,gui_swatch
+U app src/app.py - 246 -> raid:off bud:- entry:no nb:engine,gui_canvas,gui_palette,gui_swatch
 U gui_main src/__main__.py - 27 -> raid:off bud:- entry:yes nb:cli_main,app
 U tests_controls tests/test_stitch_controls.py - 129 -> raid:off bud:- entry:no nb:app,engine,params,errors
 U studio_params src/studio_params.py - 33 -> raid:off bud:- entry:no nb:errors,thread_config
@@ -64,4 +64,4 @@ U svg_paint src/nodes/svg_paint.py - 110 -> raid:off bud:- entry:no nb:errors
 U gui_swatch src/gui_swatch.py - 106 -> raid:off bud:- entry:no nb:stitch,thread_config
 U stitch_macro src/nodes/stitch_macro.py - 247 -> raid:off bud:- entry:no nb:-
 U tests_organic tests/test_organic_fill.py - 115 -> raid:off bud:- entry:no nb:entry,fill_chevron,fill_tatami,stitch,thread_config
-U preview_illuminati tools/preview_illuminati.py - 128 -> raid:off bud:- entry:no nb:engine,encode_png,fabric,raster
+U preview_illuminati tools/preview_illuminati.py - 135 -> raid:off bud:- entry:no nb:engine,encode_png,fabric,raster

@@ -42,6 +42,26 @@ class StitchControlsTest(unittest.TestCase):
                 with self.subTest(key=key, value=value), self.assertRaises(ChevronError):
                     params.validate_request(dict(self.request, **{key: value}))
 
+    def test_texture_presets(self):
+        self.assertEqual(params.validate_request(self.request)['texture_preset'], 'silky')
+        digests = set()
+        with tempfile.TemporaryDirectory(dir=ROOT) as directory:
+            path = Path(directory) / 'shape.svg'
+            path.write_text('<svg width="64" height="64"><rect x="4" y="4" width="56" '
+                            'height="56" fill="green"/></svg>', encoding='utf-8', newline='\n')
+            for name in ('silky', 'plush', 'heavy', 'macro_relief'):
+                request = dict(self.request, input=str(path), width=64, height=64,
+                               fill_mode='short_45', texture_preset=name,
+                               render_quality='enhanced')
+                _, image, result = engine.pipeline(request)
+                self.assertEqual(result['texture_preset'], name)
+                digests.add(image.digest())
+        self.assertEqual(len(digests), 4)
+        with self.assertRaises(ChevronError):
+            params.validate_request(dict(self.request, texture_preset='unknown'))
+        self.assertEqual(tuple(app.TEXTURES.values()),
+                         ('silky', 'plush', 'heavy', 'macro_relief'))
+
     def test_controls_change_stitches(self):
         baseline = engine.pipeline(self.request)[1].digest()
         same = dict(self.request, thickness_px=3, angle_deg=0)

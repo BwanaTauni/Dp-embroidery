@@ -3,7 +3,8 @@ import math
 import unittest
 
 from src.nodes import fill_chevron, fill_tatami, stitch
-from src.thread_config import MacroShader, ORGANIC_ANGLE
+from src.thread_config import (MacroShader, ORGANIC_ANGLE, TEXTURE_PRESETS,
+                               graphite_ridge)
 
 
 class OrganicFillTest(unittest.TestCase):
@@ -109,6 +110,31 @@ class OrganicFillTest(unittest.TestCase):
         valley = pixel((left + right) / 2, 11.6)
         self.assertGreater(sum(center), sum(end))
         self.assertGreater(sum(center), sum(valley))
+
+
+    def test_preset_geometry_and_dark_highlight(self):
+        layout = fill_chevron.describe(120, 50, thickness=3, angle_deg=0)
+        labels = bytearray([0] * (120 * 50))
+        lengths = []
+        for name, config in TEXTURE_PRESETS.items():
+            samples = fill_tatami.prepare(labels, 120, 50,
+                dict(layout, texture_preset=name), 16, 'short_45', 3)
+            full = [s.length_px for s in samples.values()
+                    if s.length_px > config['length'] * 3 * .8]
+            self.assertTrue(full)
+            self.assertLessEqual(max(full), config['length'] * 3 * 1.3 + .550001)
+            self.assertTrue(all(s.preset == name for s in samples.values()))
+            lengths.append(sum(full) / len(full))
+        self.assertGreater(lengths[0], lengths[1])
+        self.assertGreater(lengths[1], lengths[2])
+        self.assertGreater(lengths[3], lengths[1])
+        sample = MacroShader(None, 3, 'rayon', 'enhanced')._sample(next(iter(samples.values())))
+        sample.u, sample.s_px = -.2, 6
+        bright = graphite_ridge(sample, (0, 0, 0), (0, 0, 0))
+        sample.u = .9
+        edge = graphite_ridge(sample, (0, 0, 0), (0, 0, 0))
+        self.assertGreater(sum(bright), sum(edge) + 50)
+        self.assertEqual(graphite_ridge(sample, (70, 70, 70), (8, 8, 8)), (8, 8, 8))
 
 
 if __name__ == '__main__':
