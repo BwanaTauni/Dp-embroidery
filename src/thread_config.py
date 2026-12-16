@@ -61,6 +61,17 @@ def row_spacing(thickness, density):
     return float(thickness) * max(SPACING_MIN, min(SPACING_MAX, float(density) * DENSE_FACTOR))
 
 
+def black_lift(sample, rgb, color):
+    """Добавить серебристый блик на вершине тёмной цилиндрической нити."""
+    luma = .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2]
+    if luma >= 65:
+        return color
+    d = max(-1.0, min(1.0, sample.u))
+    raw = math.sqrt(max(0.0, 1.0 - d * d))
+    lift = min(36.0, (65.0 - luma) * .55) * max(0.0, raw - .78) / .22
+    return tuple(min(255, round(c + lift)) for c in color)
+
+
 def stitch_relief(sample, color, quality):
     """Приподнятая дуга, направленный свет и бороздки между нитями."""
     if not sample.length_px or sample.s_px is None:
