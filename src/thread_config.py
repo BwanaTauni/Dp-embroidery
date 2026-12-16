@@ -92,7 +92,7 @@ def physical_shade(sample, rgb, kernel):
     """Освещение цилиндра мировым направленным светом и полувектором."""
     name = TEXTURE_ORDER[sample.layer - 1]
     width, height, power, gain, amp, floor = PHYSICAL_PRESETS[name]
-    d = max(-1.0, min(1.0, sample.u / width))
+    d = max(-1.0, min(1.0, sample.u))
     h = math.sqrt(max(0.0, 1.0 - d * d))
     nx, ny, nz = -math.sin(kernel.angle) * d, math.cos(kernel.angle) * d, h
     light_norm = math.sqrt(.4 ** 2 + .6 ** 2 + .7 ** 2)
@@ -181,15 +181,21 @@ class MacroShader:
         length = getattr(source, 'length_px', 16.0)
         position = getattr(source, 's_px', (u + 1) * length / 2) + along
         axial = min(position, length - position)
-        sample = Sample((v + across) * 2 / self.thickness, max(0.0, axial), k1, k2,
+        preset = getattr(source, 'preset', None) or getattr(source, 'lighting', None)
+        width = self.thickness * PHYSICAL_PRESETS[preset][0] if preset in PHYSICAL_PRESETS else (
+            self.thickness)
+        sample = Sample((v + across) * 2 / width, max(0.0, axial), k1, k2,
                         taper_bias=getattr(source, 'taper_bias', 0.0))
-        sample.s_px, sample.length_px, sample.axial = position, length, axial
-        preset = getattr(source, 'preset', None)
+        sample.s_px, sample.length_px = position, length
+        sample.axial, sample.width_px = axial, width
         sample.layer = TEXTURE_ORDER.index(preset) + 1 if preset in TEXTURE_PRESETS else 0
         return sample
 
     def rgba(self, color, source):
         """Адаптивно сгладить край и прокол четырьмя подточками."""
+        angle = getattr(source, 'angle', None)
+        if angle is not None:
+            self.kernel.angle = angle
         sample = self._sample(source)
         near_edge = abs(sample.u) >= 0.65 or sample.axial < 2.0
         offsets = ((-.25, -.25), (.25, -.25), (-.25, .25), (.25, .25))
