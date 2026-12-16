@@ -121,7 +121,7 @@ def _summary(req, request, fmt, pal, rows, labels, studio_active):
                 "preview_quality", "shader_style", *studio.KEYS):
         if key in request:
             result[key] = req[key]
-    if req["fill_mode"] == "short_45" and "angle_deg" not in request:
+    if req["fill_mode"] in ("short_45", "tatami") and "angle_deg" not in request:
         result["angle_deg"] = req["angle_deg"]
     return result
 def pipeline(request, base=None):
@@ -137,21 +137,22 @@ def pipeline(request, base=None):
     pal = qz.quantize(fitted, req["colors"])
     rows = mt.map_clusters(pal["palette"], req["overrides"])
     threads = [catalog.rgb_of(row["thread"]) for row in rows]
-    if req["fill_mode"] == "short_45" and "angle_deg" not in request:
+    if req["fill_mode"] in ("short_45", "tatami") and "angle_deg" not in request:
         req["angle_deg"] = 45.0
     layout = fc.describe(req["width"], req["height"], req["thickness_px"],
                          fc.DEFAULT_PERIOD, None, req["style"]["gap_thread"], req["angle_deg"])
     if req["fill_mode"] == "short_45":
         layout["fill_mode"] = "short_45"
-    modern = req["fill_mode"] == "short_45" or any(key in request for key in
+    modern = ("fill_mode" in request and "max_stitch_len_px" not in request) or any(
+        key in request for key in
         ("density", "preview_bg", "render_quality", "preview_quality", "shader_style",
          "texture_preset"))
     if modern:
         layout["texture_preset"] = req.get("texture_preset", "silky")
+        layout["fill_mode"] = req["fill_mode"]
     studio_active = modern or any(key in request for key in studio.KEYS)
     if studio_active:
-        quality = req["render_quality"] if (req["fill_mode"] == "short_45" or any(
-            k in request for k in ("render_quality", "shader_style", "texture_preset"))) else None
+        quality = req["render_quality"] if modern else None
         after, labels = _studio_render(req, pal, threads, layout, scene, bg, modern, quality)
     else:
         labels = pal["labels"]
