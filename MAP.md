@@ -64,4 +64,4 @@ U svg_paint src/nodes/svg_paint.py - 110 -> raid:off bud:- entry:no nb:errors
 U gui_swatch src/gui_swatch.py - 106 -> raid:off bud:- entry:no nb:stitch,thread_config
 U stitch_macro src/nodes/stitch_macro.py - 248 -> raid:off bud:- entry:no nb:-
 U tests_organic tests/test_organic_fill.py - 115 -> raid:off bud:- entry:no nb:entry,fill_chevron,fill_tatami,stitch,thread_config
-U preview_illuminati tools/preview_illuminati.py - 123 -> raid:off bud:- entry:no nb:engine,encode_png,fabric,raster
+U preview_illuminati tools/preview_illuminati.py - 128 -> raid:off bud:- entry:no nb:engine,encode_png,fabric,raster

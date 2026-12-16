@@ -14,7 +14,11 @@ REPORTS = ROOT / 'detprof' / 'reports'
 FONT = {
     '0': ('111', '101', '101', '101', '111'), '1': ('010', '110', '010', '010', '111'),
     '4': ('101', '101', '111', '001', '001'), '%': ('101', '001', '010', '100', '101'),
-    ' ': ('000',) * 5,
+    ' ': ('000',) * 5, 'A': ('010', '101', '111', '101', '101'),
+    'D': ('110', '101', '101', '101', '110'), 'E': ('111', '100', '110', '100', '111'),
+    'H': ('101', '101', '111', '101', '101'), 'I': ('111', '010', '010', '010', '111'),
+    'L': ('100', '100', '100', '100', '111'), 'N': ('101', '111', '111', '111', '101'),
+    'C': ('111', '100', '100', '100', '111'), 'T': ('111', '010', '010', '010', '010'),
 }
 
 
@@ -34,14 +38,14 @@ def normalized_svg(raw):
     return ET.tostring(root, encoding='unicode')
 
 
-def render_logo(path):
+def render_logo(path, quality="enhanced"):
     """Полная цепочка: 512 пикселей, две нити и прозрачный фон."""
     with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
         source = Path(tmp) / 'logo.svg'
         source.write_text(normalized_svg(path.read_bytes()), encoding='utf-8', newline='\n')
         req = {'version': 1, 'input': str(source), 'width': 512, 'height': 512,
                'colors': 2, 'fit': 'contain', 'fill_mode': 'short_45', 'thickness_px': 3.0,
-               'render_quality': 'enhanced', 'shader_style': 'macro',
+               'render_quality': quality, 'shader_style': 'macro',
                'thread_material': 'rayon', 'skip_bg': True}
         _, sewn, summary = pipeline(req)
         if sewn.alpha is None or len(summary['palette']) != 2:
@@ -96,19 +100,19 @@ def label(sheet, text, x, y):
                             sheet.rgb[i:i + 3] = b'\x20\x20\x20'
 
 
-def save_sheet(sewn):
-    """Два полноразмерных вида и два фрагмента глаза на белой и тёмной ткани."""
-    white, dark = sewn.flatten((255, 255, 255)), on_dark(sewn)
+def save_sheet(detailed, enhanced):
+    """Сравнить два качества на одинаковом белом фоне и фрагменте глаза."""
     sheet = Raster.solid(1048, 1080, (235, 235, 235))
-    for image, x in ((white, 8), (dark, 528)):
+    for sewn, x, title in ((detailed, 8, 'DETAILED'), (enhanced, 528, 'ENHANCED')):
+        image = sewn.flatten((255, 255, 255))
         paste(sheet, image, x, 24)
         paste(sheet, crop_four(image, 205, 293), x, 560)
-        label(sheet, '100%', x + 4, 5)
-        label(sheet, '400%', x + 4, 541)
+        label(sheet, title + ' 100%', x + 4, 5)
+        label(sheet, title + ' 400%', x + 4, 541)
     png = encode_png(sheet)
     for old in REPORTS.glob('preview_*.png'):
         old.unlink()
-    target = REPORTS / 'preview_illuminati_organic.png'
+    target = REPORTS / 'preview_tactile_3d.png'
     target.write_bytes(png)
     return target
 
@@ -116,7 +120,8 @@ def save_sheet(sewn):
 def main():
     if len(sys.argv) != 2:
         raise SystemExit('Укажите путь к SVG')
-    print('Лист:', save_sheet(render_logo(Path(sys.argv[1]))))
+    path = Path(sys.argv[1])
+    print('Лист:', save_sheet(render_logo(path, 'detailed'), render_logo(path, 'enhanced')))
 
 
 if __name__ == '__main__':
