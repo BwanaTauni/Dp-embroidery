@@ -1,18 +1,11 @@
-"""Заявка RenderRequest v1 движка Chevron Stitch Renderer и слияние стиля.
-Поля: version (1), input (путь), width и height (1..4096), colors (1..16);
-необязательные: output, fit (contain/cover/stretch), background, fill,
-overrides, stitch, thickness_px, angle_deg. Лишнее поле — params.unknown.
-Стиль: DEFAULT_STYLE -> stitch.style -> stitch.calibration.overrides.
-Переопределения: ключ — цвет "#rrggbb" или метка 0..15, значение — нитка
-(номер 0..63, hex или название). run(data) — конверт {"node": "params",
-"request": ...} -> сводка; чужие данные насквозь.
-"""
+"""Проверка и нормализация заявки рендеринга."""
 from __future__ import annotations
 import json
 import math
 from src.errors import EXIT_OK, ChevronError
 import src.nodes.catalog as catalog
 import src.studio_params as studio
+from src.thread_config import QUALITY_ORDER
 NODE = "params"
 VERSION = 1
 SIDE_MIN, SIDE_MAX = 1, 4096
@@ -21,7 +14,8 @@ FITS = ("contain", "cover", "stretch")
 LABEL_MAX = 15
 REQUIRED = ("version", "input", "width", "height", "colors")
 OPTIONAL = ("output", "fit", "background", "fill", "overrides", "stitch",
-            "thickness_px", "angle_deg", "density", "preview_bg") + studio.KEYS
+            "thickness_px", "angle_deg", "density", "preview_bg",
+            "render_quality", "preview_quality") + studio.KEYS
 DEFAULT_STYLE = {
     "taper_p": 2.2, "taper_q": 0.65, "puncture_k": 0.35, "ambient": 0.52,
     "diffuse": 0.48, "sheen": 0.22, "spec_exp": 6.0, "fiber_amp": 0.06,
@@ -140,6 +134,11 @@ def normalize_overrides(raw):
     out.sort(key=lambda e: (e["label"] is None, e["label"] or 0,
                             e["rgb"] or [0, 0, 0]))
     return out
+def _quality(value, name, choices=QUALITY_ORDER):
+    """Проверить уровень качества заявки."""
+    if not isinstance(value, str) or value not in choices:
+        raise ChevronError("params.range", f"{name}={value!r}")
+    return value
 def validate_request(obj):
     """Заявка RenderRequest v1 -> нормализованный словарь или отказ."""
     if not isinstance(obj, dict):
@@ -164,12 +163,12 @@ def validate_request(obj):
     fill = obj.get("fill", "chevron_satin")
     if not isinstance(fill, str) or not fill.strip():
         raise ChevronError("params.invalid", f"fill={fill!r}")
-    preview = obj.get("preview_bg", "white")
-    if preview not in ("white", "grey"):
-        raise ChevronError("params.range", f"preview_bg={preview!r}")
     return {
+        "render_quality": _quality(obj.get("render_quality", "detailed"), "render_quality"),
+        "preview_quality": _quality(obj.get("preview_quality", "fast"), "preview_quality"),
         "density": _number(obj.get("density", 1.0), "density", 0.5, 2.0),
-        "preview_bg": preview, "version": VERSION, "input": src, "output": out,
+        "preview_bg": _quality(obj.get("preview_bg", "white"), "preview_bg", ("white", "grey")),
+        "version": VERSION, "input": src, "output": out,
         "width": _check_int(obj["width"], "width", SIDE_MIN, SIDE_MAX),
         "height": _check_int(obj["height"], "height", SIDE_MIN, SIDE_MAX),
         "colors": _check_int(obj["colors"], "colors", COLORS_MIN, COLORS_MAX),

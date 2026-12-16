@@ -12,7 +12,7 @@ import src.nodes.fills as fills
 from src.nodes.fills import Sample
 from src.nodes.stitch import Shader
 from src.raster import Raster
-from src.thread_config import SHADOW_OFFSETS, contour
+from src.thread_config import SHADOW_OFFSETS, QUALITY_PRESETS, contour
 
 NODE = "render_fill"
 LABEL_BG = 255
@@ -58,8 +58,7 @@ def _thread_at(label, threads, cache):
         cache[label] = _check_rgb(threads[label])
     return cache[label]
 
-
-def _shadow(out, active):
+def _shadow(out, active, quality=None):
     """Наложить нити на направленную тень, посещая только занятые пиксели."""
     w, h = out.width, out.height
     shadow = {}
@@ -68,7 +67,8 @@ def _shadow(out, active):
         for dx, dy, strength in SHADOW_OFFSETS:
             if x + dx < w and y + dy < h:
                 j = (y + dy) * w + x + dx
-                value = (strength * out.alpha[i] + 127) // 255
+                boost = 1 + 3 * QUALITY_PRESETS.get(quality, {}).get('occlusion', 0)
+                value = min(255, int((strength * out.alpha[i] + 127) / 255 * boost))
                 shadow[j] = max(shadow.get(j, 0), value)
     for i, strength in shadow.items():
         alpha = out.alpha[i]
@@ -79,14 +79,12 @@ def _shadow(out, active):
             for k in range(3):
                 out.rgb[j + k] = (out.rgb[j + k] * alpha + total // 2) // total
             out.alpha[i] = total
-
-
-def _transparent(labels, threads, layout, style, thickness, samples, material):
+def _transparent(labels, threads, layout, style, thickness, samples, material, quality):
     """Прозрачный кадр: нити и мягкая тень справа снизу."""
     w, h = layout['width'], layout['height']
     labels = fabric.background_labels(labels, w, h)
     sh_style, _ = _split_style(style)
-    sh = Shader(sh_style, thickness, material, silky=True)
+    sh = Shader(sh_style, thickness, material, silky=quality != "fast", quality=quality)
     out = Raster.blank(w, h)
     cache = {}
     active = []
@@ -99,29 +97,39 @@ def _transparent(labels, threads, layout, style, thickness, samples, material):
             continue
         y, x = divmod(i, w)
         sample = fc.sample_at(x + 0.5, y + 0.5, layout) if samples is None else samples.get(i)
-        px = sh.shade(_thread_at(label, threads, cache), tuple(sample)) if sample else None
+        px, alpha = (sh.rgba(_thread_at(label, threads, cache), tuple(sample))
+                     if sample else (None, 0))
         if px is not None:
             out.rgb[i * 3:i * 3 + 3] = bytes(px)
-            out.alpha[i] = sh.coverage(tuple(sample))
+            out.alpha[i] = alpha
             if out.alpha[i]:
                 active.append(i)
-    _shadow(out, active)
+    _shadow(out, active, quality)
     if samples is not None:
         contour(out, labels, threads, sh, _thread_at)
     return out
-
-
+def _opaque(sh, thread, sample, back, quality):
+    """Смешать край стежка с подложкой; старый режим не меняется."""
+    if sample is None:
+        return back
+    if quality is None:
+        return sh.shade(thread, tuple(sample)) or back
+    px, alpha = sh.rgba(thread, tuple(sample))
+    if px is None:
+        return back
+    return tuple((px[k] * alpha + back[k] * (255 - alpha) + 127) // 255 for k in range(3))
 def render(labels, threads, layout, style=None, thickness=None,
-           bg=(255, 255, 255), fabric_base=None, skip_bg=False, samples=None, material=None):
+           bg=(255, 255, 255), fabric_base=None, skip_bg=False, samples=None, material=None,
+           quality=None):
     """Метки + цвета ниток + раскладка -> Raster RGB (без альфы)."""
     bg = _check_rgb(bg)
     w, h = layout["width"], layout["height"]
     _check_labels(labels, w, h)
     thick = layout["thickness"] if thickness is None else thickness
     if skip_bg:
-        return _transparent(labels, threads, layout, style, thick, samples, material)
+        return _transparent(labels, threads, layout, style, thick, samples, material, quality)
     sh_style, gap_bg = _split_style(style)
-    sh = Shader(sh_style, thick, material)
+    sh = Shader(sh_style, thick, material, quality=quality)
     gap_scale = 1.0 - gap_bg
     gap = tuple(int(bg[i] * gap_scale + 0.5) for i in range(3))
     out = fabric.make(w, h, fabric_base) if fabric_base is not None else Raster.solid(w, h, bg)
@@ -139,14 +147,12 @@ def render(labels, threads, layout, style=None, thickness=None,
             thread = _thread_at(lab, threads, cache)
             s = (fc.sample_at(float(x) + 0.5, float(y) + 0.5, layout)
                  if samples is None else samples.get(row + x))
-            px = sh.shade(thread, tuple(s)) if s is not None else None
             j = (row + x) * 3
-            if px is None and fabric_base is not None:
-                px = tuple(int(v * gap_scale + 0.5) for v in buf[j:j + 3])
-            buf[j], buf[j + 1], buf[j + 2] = gap if px is None else px
+            back = gap if fabric_base is None else tuple(int(v * gap_scale + 0.5)
+                                                         for v in buf[j:j + 3])
+            px = _opaque(sh, thread, s, back, quality)
+            buf[j], buf[j + 1], buf[j + 2] = px
     return out
-
-
 def render_stats(labels, threads, layout, style=None, thickness=None):
     """Счётчики кадра: пиксели, нитки, просветы, фон (без сборки растра)."""
     w, h = layout["width"], layout["height"]
@@ -168,8 +174,6 @@ def render_stats(labels, threads, layout, style=None, thickness=None):
             else:
                 covered += 1
     return {"pixels": w * h, "covered": covered, "gaps": gaps, "bg": bg_n}
-
-
 def run(data):
     """Приём стенда: конверт {"node": "render_fill", ...} -> сводка JSON."""
     try:
@@ -195,8 +199,6 @@ def run(data):
     summary.update(stats)
     return (json.dumps(summary, ensure_ascii=False, sort_keys=True)
             + "\n").encode("utf-8")
-
-
 def _raises(kind, fn):
     """Вызов обязан дать ChevronError ровно этого вида."""
     try:
@@ -204,8 +206,6 @@ def _raises(kind, fn):
     except ChevronError as exc:
         return exc.kind == kind
     return False
-
-
 def selftest():
     """Самопроверка: фон, нитка, просвет, отказы, детерминизм."""
     lay = fc.describe(8, 8, thickness=4.0, amplitude=0.0)
