@@ -1,11 +1,4 @@
-"""Pure-stdlib procedural machine-embroidery stitch engine.
-
-``u`` is cross-stitch coordinate; ``v_px`` is distance in output pixels from
-the nearest needle puncture.  ``StitchKernel.width`` is exact full body width
-in pixels; ``Sample.width_px`` can override it.  ``extra`` is kept for API
-compatibility.  AA lives only in the outer 0.5 px.  Overlap shadows belong to
-the caller's layer compositor and are never baked into the thread body.
-"""
+"""Procedural machine-embroidery stitch engine."""
 from __future__ import annotations
 
 from functools import lru_cache
@@ -231,17 +224,22 @@ class StitchKernel:
         lum *= bright
         tr, tg, tb = tint
         white, sheen = 255.0 * spec, .34 if self._q == 1 else .46
-        return (_byte(r * lum * tr + white * sheen),
-                _byte(g * lum * tg + white * (sheen - .03)),
-                _byte(b * lum * tb + white * (sheen - .08)))
+        color = (_byte(r * lum * tr + white * sheen),
+                 _byte(g * lum * tg + white * (sheen - .03)),
+                 _byte(b * lum * tb + white * (sheen - .08)))
+        if self.short_45 or sample.layer:
+            from src.thread_config import stitch_relief
+            color = stitch_relief(sample, color, self._q)
+        return color
 def configure_short(shader, layout, puncture):
-    """Убрать глубокие проколы только для короткого режима."""
+    """Настроить глубину проколов короткой нити по качеству."""
     if layout.get('fill_mode') != 'short_45':
         return
     if hasattr(shader, 'kernel'):
         shader.kernel.short_45 = True
         shader.kernel.puncture_k = puncture
     else:
+        puncture = puncture if shader.quality in ('detailed', 'enhanced') else .25
         shader.style['puncture_k'] = puncture
         n = len(shader.dip) - 1
         shader.dip = [1.0 - puncture * (-1.0 + 2.0 * i / n) ** 4 for i in range(n + 1)]

@@ -37,7 +37,7 @@ DENSE_FACTOR = 0.92
 SHORT45_LENGTH = 2.0
 SHORT45_SPACING = 0.78
 SHORT45_JITTER = 0.65
-SHORT45_PUNCTURE = 0.25
+SHORT45_PUNCTURE = 0.72
 ORGANIC_LENGTH_JITTER = 0.30
 ORGANIC_ANGLE = 1.8
 ORGANIC_LIGHT = 0.06
@@ -55,6 +55,22 @@ GLINT_STRENGTH = 12.0
 def row_spacing(thickness, density):
     """Шаг рядов в пикселях после ограничения физического множителя."""
     return float(thickness) * max(SPACING_MIN, min(SPACING_MAX, float(density) * DENSE_FACTOR))
+
+
+def stitch_relief(sample, color, quality):
+    """Приподнятая дуга, направленный свет и бороздки между нитями."""
+    if not sample.length_px or sample.s_px is None:
+        return color
+    position = max(0.0, min(1.0, sample.s_px / sample.length_px))
+    arch, slope = math.sin(math.pi * position), math.cos(math.pi * position)
+    cross = min(1.0, abs(sample.u))
+    valley = 1.0 - .32 * cross ** 3
+    puncture = 1.0 - .24 / (1.0 + (sample.v_px / .65) ** 2) ** 2
+    ridge = .035 * math.cos(math.tau * (sample.s_px / 2.4 + sample.u * 1.5))
+    if quality == 2:
+        ridge += .022 * math.cos(math.tau * (sample.s_px / 1.3 - sample.u * 2.5))
+    light = max(.3, min(1.15, (.81 + .22 * arch + .09 * slope + ridge) * valley * puncture))
+    return tuple(max(0, min(255, int(c * light + .5))) for c in color)
 
 
 def _over(out, index, color, alpha):
