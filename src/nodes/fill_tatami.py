@@ -1,6 +1,5 @@
 """Прямые смещённые стежки татами с однопроходной кромкой из глади."""
 import math
-
 from src.errors import ChevronError
 from src.physical_config import capsule_height, merged_physics
 from src.nodes.fills import Sample
@@ -8,8 +7,6 @@ import src.nodes.fill_satin as satin
 from src.thread_config import (row_spacing, SHORT45_LENGTH, SHORT45_SPACING, SHORT45_JITTER,
                                ORGANIC_LENGTH_JITTER, ORGANIC_ANGLE, ORGANIC_LIGHT,
                                TEXTURE_PRESETS, PHYSICAL_PRESETS)
-
-
 def _edge(labels, width, height, index):
     """Четырёхсвязная граница области и локальная нормаль."""
     y, x = divmod(index, width)
@@ -19,8 +16,6 @@ def _edge(labels, width, height, index):
     left, right = outside(x - 1, y), outside(x + 1, y)
     top, bottom = outside(x, y - 1), outside(x, y + 1)
     return (left or right or top or bottom), int(right) - int(left), int(bottom) - int(top)
-
-
 def _border_sample(labels, width, height, index, row, label, max_length):
     """Однопиксельный проход вдоль касательной к внешнему контуру."""
     edge, nx, ny = _edge(labels, width, height, index)
@@ -34,22 +29,16 @@ def _border_sample(labels, width, height, index, row, label, max_length):
     u = 2 * ((position / max_length) % 1.0) - 1
     return Sample(u, 0.0, (row * 2017 + label * 8191) & 0x7fffff,
                   index & 0x7fffff, 1.0)
-
-
 def _noise(row, col, salt=0):
     """Устойчивое число от минус единицы до единицы для стежка."""
     value = (row * 73856093 ^ col * 19349663 ^ salt * 83492791) & 0xffffffff
     value = ((value ^ (value >> 16)) * 0x7feb352d) & 0xffffffff
     value = ((value ^ (value >> 15)) * 0x846ca68b) & 0xffffffff
     return 2.0 * (value ^ (value >> 16)) / 0xffffffff - 1.0
-
-
 def _boundary(row, col, length):
     """Соседние отрезки используют одну общую смещённую границу."""
     phase = 0.5 * _noise(row, 0, 1)
     return length * (col + phase + ORGANIC_LENGTH_JITTER * 0.5 * _noise(row, col, 2))
-
-
 def _interval(row, along, length):
     """Найти непрерывный отрезок без пропусков и наложений."""
     col = math.floor(along / length - 0.5 * _noise(row, 0, 1))
@@ -58,12 +47,9 @@ def _interval(row, along, length):
     elif along >= _boundary(row, col + 1, length):
         col += 1
     return col, _boundary(row, col, length), _boundary(row, col + 1, length)
-
-
 class OrganicSample(satin.FanSample):
     """Образец верхней нити и необязательная нить под ней."""
     __slots__ = ('under', 'preset', 'adjacent', 'underlay', 'width_scale', 'height_scale')
-
 def _organic_sample(label, row, along, across, layout, length, left, right, column=None):
     """Положение, наклон, яркость и подложенный конец соседнего стежка."""
     exact = layout.get('physical_exact', False)
@@ -147,7 +133,6 @@ def _physical_layers(shader, color, sample, height_buf, index):
         pixel = tuple(round(c * shadow) for c in pixel)
     return pixel, alpha
 def shade_layers(shader, color, sample, height_buf=None, index=None):
-    """Верхний конец поверх затемнённого нижнего, только в улучшенной нити."""
     if not hasattr(shader, 'kernel'):
         return shader.rgba(color, sample)
     if getattr(sample, 'preset', None) or getattr(sample, 'lighting', None):
@@ -183,7 +168,6 @@ def shade_layers(shader, color, sample, height_buf=None, index=None):
     finally:
         kernel.short_45, kernel.puncture_k, kernel.ply_k = old_mode, old_puncture, old_ply
 def add_span(out, label, row, points, layout, max_length, labels, width, height):
-    """Неровные ряды татами с прежним проходом по кромке."""
     if max_length <= 0 or not math.isfinite(max_length):
         raise ChevronError('params.range', 'недопустимая длина стежка')
     left, right = points[0][0] - 0.5, points[-1][0] + 0.5
@@ -192,12 +176,10 @@ def add_span(out, label, row, points, layout, max_length, labels, width, height)
         out[index] = edge or _packed_sample(label, row, along, across, layout,
                                              max_length, left, right)
 def _boundary_jitter(row, label, far):
-    """Устойчивое смещение конца на границе двух областей."""
     value = (row * 73856093 ^ label * 19349663 ^ (83492791 if far else 2971215073))
     value = (value ^ (value >> 13)) & 65535
     return SHORT45_JITTER * (2.0 * value / 65535.0 - 1.0)
 def _short_span(out, label, row, points, layout):
-    """Короткие смещённые стежки, завершающиеся на границах цвета."""
     p = TEXTURE_PRESETS.get(layout.get('texture_preset'))
     factor = 1.6 if layout.get('physical_exact') else (p['length'] if p else SHORT45_LENGTH)
     length = layout['thickness'] * factor
@@ -208,7 +190,6 @@ def _short_span(out, label, row, points, layout):
     for along, index, across in points:
         out[index] = _packed_sample(label, row, along, across, layout, length, left, right)
 def _selected_span(out, label, row, points, layout, maxlen, labels, width, height, mode):
-    """Узкие области — гладь, средние — короткие, широкие — татами."""
     physical = layout.get('physical_exact', False)
     span, thread = satin.span_width(points), layout['thickness']
     if mode == 'auto' and physical:
@@ -223,7 +204,6 @@ def _selected_span(out, label, row, points, layout, maxlen, labels, width, heigh
         local = dict(layout, fill_mode='tatami') if physical else layout
         add_span(out, label, row, points, local, length, labels, width, height)
 def prepare(labels, width, height, layout, max_length=16.0, mode='tatami', density_px=None):
-    """Собрать образцы всех режимов с отдельной физической раскладкой."""
     if mode not in ('auto', 'satin', 'tatami', 'short_45'):
         raise ChevronError('params.range', f'неизвестный тип застила {mode!r}')
     if density_px is not None:
@@ -245,6 +225,26 @@ def prepare(labels, width, height, layout, max_length=16.0, mode='tatami', densi
         limit = (3 * layout['thickness'] if mode == 'auto' else max(width, height) * 2)
         out.update(satin.cross_stroke(labels,width,height,fan,limit if physical else max_length))
     return out
+def flood_background(labels, width, height):
+    from src.nodes.fabric import background_labels
+    marked = background_labels(labels, width, height)
+    result = bytearray(labels)
+    changed = next((i for i, v in enumerate(labels) if v != 255 and marked[i] == 255), None)
+    if changed is None:
+        return result
+    label = labels[changed]
+    border = list(range(width)) + list(range((height - 1) * width, height * width))
+    border.extend(i for y in range(1, height - 1) for i in (y * width, (y + 1) * width - 1))
+    todo = [i for i in border if result[i] == label]
+    while todo:
+        i = todo.pop()
+        if result[i] != label:
+            continue
+        result[i] = 255
+        y, x = divmod(i, width)
+        todo.extend(yy * width + xx for xx, yy in ((x-1,y), (x+1,y), (x,y-1), (x,y+1))
+                    if 0 <= xx < width and 0 <= yy < height and result[yy * width + xx] == label)
+    return result
 def run(data):
     """Пропуск данных соседних узлов стенда."""
     return bytes(data)

@@ -13,7 +13,7 @@ from src.raster import Raster
 from src.thread_config import (SHADOW_OFFSETS, QUALITY_PRESETS, contour, choose_shader,
                                contact_shadow, SHORT45_PUNCTURE)
 from src.nodes.stitch_macro import configure_short
-from src.nodes.fill_tatami import shade_layers as layers
+from src.nodes.fill_tatami import shade_layers as layers, flood_background
 NODE = "render_fill"
 LABEL_BG = 255
 GAP_BG = 0.30
@@ -74,7 +74,7 @@ def _transparent(labels, threads, layout, style, thickness, samples, material, q
                  shader_style):
     """Прозрачный кадр: нити и мягкая тень справа снизу."""
     w, h = layout['width'], layout['height']
-    labels = fabric.background_labels(labels, w, h)
+    labels = flood_background(labels, w, h)
     sh_style, _ = _split_style(style)
     sh = choose_shader(sh_style, thickness, material, quality, shader_style, Shader, True)
     configure_short(sh, layout, SHORT45_PUNCTURE)
