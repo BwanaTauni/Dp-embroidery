@@ -1,13 +1,4 @@
-"""Растеризация SVG-сцены: построчная заливка, сглаживание 2x2, обводки.
-
-Сцена — из svg_scene.parse_svg. Заливка построчная (scanline): рёбра дают
-пересечения со строкой, правило nonzero/evenodd решает, внутри ли отрезок.
-Сглаживание 2x2: пиксель проверяется в точках 0.25 и 0.75 по обеим осям,
-попаданий 0..4 -> альфа 0..255. Обводка — объединение параллелограммов
-отрезков и ромбов вершин (по максимуму). Прозрачности перемножаются,
-наложение целочисленное src-over. Итог: Raster с альфа-каналом. run(data) —
-конверт {"node": "svg_raster", "svg": "..."} -> сводка; чужие насквозь.
-"""
+"""Растеризация SVG-сцены с покрытием и обводками."""
 from __future__ import annotations
 
 import json
@@ -15,6 +6,7 @@ import math
 
 from src.errors import EXIT_OK, ChevronError
 from src.nodes.svg_scene import parse_svg
+from src.nodes.svg_xform import viewport_subpaths
 from src.raster import Raster
 
 NODE = "svg_raster"
@@ -150,11 +142,18 @@ def rasterize_scene(scene, size=None):
         h = max(1, int(math.ceil(float(scene["height"]))))
     except (KeyError, TypeError, ValueError) as exc:
         raise ChevronError("data.corrupt", "у сцены нет размеров") from exc
+    sx = sy = 1.0
     if size is not None:
         w, h = int(size[0]), int(size[1])
+        sx, sy = w / float(scene["width"]), h / float(scene["height"])
+    items = scene.get("items", [])
+    if len(items) > 20000:
+        raise ChevronError("data.size", "более 20000 фигур SVG")
     rast = Raster.blank(w, h)
-    for item in scene.get("items", []):
+    for item in items:
         subs = item.get("subpaths") or []
+        if size is not None:
+            subs = viewport_subpaths(subs, sx, sy)
         op = float(item.get("opacity", 1.0))
         fill = item.get("fill")
         if fill:
@@ -164,7 +163,7 @@ def rasterize_scene(scene, size=None):
                 cov = _count(edges, item.get("fill_rule", "nonzero"), w, box)
                 _blend(rast, cov, fill, op * float(item.get("fill_opacity", 1.0)))
         stroke = item.get("stroke")
-        sw = float(item.get("stroke_width", 1.0))
+        sw = float(item.get("stroke_width", 1.0)) * math.sqrt(abs(sx * sy))
         if stroke and sw > 0:
             cov = _stroke_cov(subs, sw, w, h)
             _blend(rast, cov, stroke, op * float(item.get("stroke_opacity", 1.0)))

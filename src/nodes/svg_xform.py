@@ -40,6 +40,12 @@ def apply_points(m, points):
     return [apply(m, x, y) for x, y in points]
 
 
+def viewport_subpaths(subs, sx, sy):
+    """Масштабировать координаты подпутей без изменения исходной сцены."""
+    matrix = (sx, 0.0, 0.0, sy, 0.0, 0.0)
+    return [dict(sub, points=apply_points(matrix, sub["points"])) for sub in subs]
+
+
 def _nums(text):
     """Все числа из текста аргументов -> список float."""
     toks = text.replace(",", " ").split()
