@@ -10,12 +10,14 @@ except ModuleNotFoundError as exc:
     tk = ttk = None
 
 from src.nodes.stitch import Shader
-from src.thread_config import row_spacing
+from src.thread_config import row_spacing, QUALITY_ORDER
 
 
-def render_swatch(thickness, angle, length, density, sheen, puncture, mode, material):
+def render_swatch(thickness, angle, length, density, sheen, puncture, mode, material,
+                  quality='fast'):
     """Сформировать 64×64 PPM с действующими настройками нити."""
-    sh = Shader({'sheen': sheen, 'puncture_k': puncture}, thickness, material, silky=True)
+    sh = Shader({'sheen': sheen, 'puncture_k': puncture}, thickness, material,
+                silky=quality != 'fast', quality=quality)
     angle = math.radians(angle)
     c, s = math.cos(angle), math.sin(angle)
     gap = row_spacing(thickness, density)
@@ -35,8 +37,7 @@ def render_swatch(thickness, angle, length, density, sheen, puncture, mode, mate
             key = (round(u * 12), round(v * 3), row & 3)
             if key not in cache:
                 sample = (key[0] / 12, key[1] / 3, key[2], key[2], 1.0)
-                color = sh.shade((75, 112, 188), sample)
-                alpha = sh.coverage(sample) if color else 0
+                color, alpha = sh.rgba((75, 112, 188), sample)
                 cache[key] = (bytes(255 - alpha + (channel * alpha + 127) // 255
                                     for channel in color) if color else b'\xff\xff\xff')
             rgb.extend(cache[key])
@@ -65,7 +66,37 @@ class Swatch(ttk.Frame if ttk else object):
     def _draw(self):
         self.pending = None
         vals = [var.get() for var in self.variables]
-        vals[-2], vals[-1] = self.modes[vals[-2]], self.materials[vals[-1]]
+        vals[-3], vals[-2] = self.modes[vals[-3]], self.materials[vals[-2]]
         ppm = render_swatch(*vals)
         self.image = tk.PhotoImage(master=self, data=ppm, format='PPM').zoom(2, 2)
         self.picture.configure(image=self.image)
+
+
+def allowed_preview(render, preview):
+    """Разрешённые уровни и автоматическое понижение предпросмотра."""
+    max_level = QUALITY_ORDER.index(render)
+    allowed = QUALITY_ORDER[:max_level + 1]
+    return allowed, preview if preview in allowed else allowed[-1]
+
+
+def quality_controls(parent, render, preview):
+    """Две связанные строки переключателей качества."""
+    controls = []
+    for caption, variable in (('Качество рендера', render), ('Качество превью', preview)):
+        row = ttk.Frame(parent)
+        row.pack(fill='x')
+        ttk.Label(row, text=caption).pack(side='left', padx=3)
+        buttons = []
+        for value in QUALITY_ORDER:
+            button = ttk.Radiobutton(row, text=value.title(), variable=variable, value=value)
+            button.pack(side='left', padx=3)
+            buttons.append(button)
+        controls.append(buttons)
+    def update(*_):
+        allowed, chosen = allowed_preview(render.get(), preview.get())
+        if preview.get() != chosen:
+            preview.set(chosen)
+        for value, button in zip(QUALITY_ORDER, controls[1]):
+            button.state(['!disabled'] if value in allowed else ['disabled'])
+    render.trace_add('write', update)
+    update()

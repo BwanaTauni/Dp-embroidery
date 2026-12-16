@@ -17,7 +17,7 @@ except ModuleNotFoundError as exc:
 import src.engine as engine
 from src.gui_canvas import PreviewCanvas
 from src.gui_palette import ThreadPalette
-from src.gui_swatch import Swatch
+from src.gui_swatch import Swatch, quality_controls
 
 FILL_MODES = {'Авто: Гладь + Татами': 'auto', 'Гладь (Satin)': 'satin',
               'Застил Татами': 'tatami', 'Шеврон': 'chevron'}
@@ -25,10 +25,8 @@ MATERIALS = {'Полиэстер': 'polyester', 'Вискоза / Шёлк': 'ra
              'Хлопок (матовый)': 'cotton', 'Металлик': 'metallic'}
 FABRICS = {'Фетр тёмный': 'felt_dark', 'Фетр светлый': 'felt_light',
            'Габардин': 'gabardine', 'Саржа / Твил': 'twill'}
-
 class Application:
     """Настройки заявки, фоновый расчёт, просмотр и сохранение результата."""
-
     def __init__(self, root):
         if tk is None:
             raise RuntimeError('Для окна нужен tkinter в составе Python')
@@ -53,13 +51,14 @@ class Application:
         self.skip_bg = tk.BooleanVar(value=True)
         self.density = tk.DoubleVar(value=1.0)
         self.preview_bg = tk.StringVar(value='white')
+        self.render_quality = tk.StringVar(value='detailed')
+        self.preview_quality = tk.StringVar(value='fast')
         self.sheen = tk.DoubleVar(value=0.22)
         self.puncture = tk.DoubleVar(value=0.35)
         self.status = tk.StringVar(value='Откройте изображение')
         self._layout()
         self.root.protocol('WM_DELETE_WINDOW', self._close)
         self.root.after(100, self._poll)
-
     def _theme(self):
         self.root.configure(bg='#1e1e1e')
         style = ttk.Style(self.root)
@@ -75,7 +74,6 @@ class Application:
                       foreground=[('active', '#ffffff')])
         style.configure('TRadiobutton', indicatorcolor='#2b2b2b')
         style.configure('TCheckbutton', indicatorcolor='#2b2b2b')
-
     def _layout(self):
         top = ttk.Frame(self.root, padding=8)
         top.pack(fill='x')
@@ -94,7 +92,8 @@ class Application:
         self._slider(controls, 'Блик', self.sheen, 0, 1)
         self._slider(controls, 'Глубина прокола', self.puncture, 0, 1)
         Swatch(controls, (self.thickness, self.angle, self.max_stitch, self.density,
-                          self.sheen, self.puncture, self.fill_mode, self.material),
+                          self.sheen, self.puncture, self.fill_mode, self.material,
+                          self.preview_quality),
                FILL_MODES, MATERIALS).pack(side='left', padx=4)
         self._materials()
         self.palette = ThreadPalette(self.root, on_change=lambda _: self._render())
@@ -102,7 +101,6 @@ class Application:
         self.preview = PreviewCanvas(self.root)
         self.preview.pack(fill='both', expand=True, padx=8, pady=8)
         ttk.Label(self.root, textvariable=self.status, anchor='w').pack(fill='x', padx=8)
-
     def _materials(self):
         pane = ttk.Frame(self.root, padding=8)
         pane.pack(fill='x')
@@ -112,10 +110,10 @@ class Application:
             self._toggle(pane, name, var, options)
         self._toggle(pane, 'Фон просмотра', self.preview_bg, {'Белый': 'white', 'Серый': 'grey'},
                      command=lambda: self.preview.set_background(self.preview_bg.get()))
+        quality_controls(pane, self.render_quality, self.preview_quality)
         ttk.Checkbutton(pane, text='Не зашивать фон', variable=self.skip_bg).pack(side='left')
         self.render_button = ttk.Button(pane, text='Перерисовать', command=self._render)
         self.render_button.pack(side='right')
-
     def _toggle(self, parent, name, var, options, command=None):
         row = ttk.Frame(parent)
         row.pack(fill='x')
@@ -124,7 +122,6 @@ class Application:
             selected = value if var is self.preview_bg else label
             ttk.Radiobutton(row, text=label, variable=var, value=selected,
                             command=command).pack(side='left', padx=3)
-
     def _slider(self, parent, text, var, low, high, integer=False):
         pane = ttk.Frame(parent)
         pane.pack(side='left', padx=4)
@@ -164,6 +161,9 @@ class Application:
                 'fill_mode': FILL_MODES[self.fill_mode.get()],
                 'thread_material': MATERIALS[self.material.get()],
                 'fabric_base': FABRICS[self.fabric.get()], 'skip_bg': self.skip_bg.get(),
+                'render_quality': self.render_quality.get() if hasattr(self, 'render_quality')
+                else 'detailed', 'preview_quality': self.preview_quality.get()
+                if hasattr(self, 'preview_quality') else 'fast',
                 'density': self.density.get() if hasattr(self, 'density') else 1.0,
                 'preview_bg': self.preview_bg.get() if hasattr(self, 'preview_bg') else 'white',
                 'overrides': {str(k): v for k, v in self.palette.get_overrides().items()},
