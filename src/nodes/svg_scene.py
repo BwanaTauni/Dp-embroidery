@@ -1,13 +1,4 @@
-"""Разбор SVG-сцены движка Chevron Stitch Renderer (xml.etree.ElementTree).
-
-Читает <svg> (width, height, viewBox), обходит <g> и фигуры rect, circle,
-ellipse, line, polyline, polygon, path; transform копится вниз по дереву
-(svg_xform), координаты сразу в системе холста. Стили наследуются (fill
-по умолчанию чёрный, stroke нет), defs/title/desc/metadata пропускаются;
-битый XML, фигура или transform — data.corrupt. Итог: {"width", "height",
-"viewbox", "items"}. run(data) — конверт {"node": "svg_scene", "svg": ...};
-чужие данные насквозь.
-"""
+"""Разбор фигур и стилей SVG-сцены."""
 from __future__ import annotations
 import hashlib
 import json
@@ -15,6 +6,7 @@ import math
 import xml.etree.ElementTree as ET
 from src.errors import EXIT_OK, ChevronError
 import src.nodes.svg_xform as xf
+import src.nodes.svg_paint as paint
 from src.nodes.svg_path import parse_path
 NODE = "svg_scene"
 SHAPES = ("rect", "circle", "ellipse", "line", "polyline", "polygon", "path")
@@ -59,7 +51,7 @@ def parse_color(text):
             return tuple(int(p) for p in parts)
     raise ChevronError("data.corrupt", f"цвет не читается: {text!r}")
 
-def _style_of(el, inherited):
+def _style_of(el, inherited, css=None):
     """Стиль элемента: наследование + style="..." + атрибуты."""
     st = dict(inherited)
     for part in (el.get("style") or "").split(";"):
@@ -69,6 +61,10 @@ def _style_of(el, inherited):
     for key in INHERIT:
         if el.get(key) is not None:
             st[key] = el.get(key)
+    if css:
+        for name in (el.get("class") or "").split():
+            st.update(css.get(name, {}))
+        st.update(paint.declarations(el.get("style") or ""))
     return st
 
 def _shape_subs(el, name):
@@ -127,7 +123,7 @@ def _item(el, name, st, m):
             "stroke_width": nums[0], "fill_opacity": nums[1],
             "stroke_opacity": nums[2], "opacity": nums[3]}
 
-def _walk(el, st, m, items, depth=0):
+def _walk(el, st, m, items, depth=0, paints=None):
     """Обход дерева: группы наследуют стиль и умножают матрицу."""
     if depth > 64:
         raise ChevronError("data.corrupt", "слишком глубокая вложенность")
@@ -136,10 +132,13 @@ def _walk(el, st, m, items, depth=0):
         if name in SKIP:
             continue
         mat = xf.multiply(m, xf.parse_transform(child.get("transform")))
-        cst = _style_of(child, st)
+        css, colors = paints if paints else ({}, {})
+        cst = _style_of(child, st, css)
         if name in ("svg", "g"):
-            _walk(child, cst, mat, items, depth + 1)
+            _walk(child, cst, mat, items, depth + 1, paints)
         elif name in SHAPES:
+            cst = dict(cst, fill=paint.paint(cst["fill"], colors),
+                       stroke=paint.paint(cst["stroke"], colors))
             item = _item(child, name, cst, mat)
             items.append(item) if item is not None else None
 
@@ -176,7 +175,8 @@ def parse_svg(text):
         sx, sy = width / box[2], height / box[3]
         base = (sx, 0.0, 0.0, sy, -box[0] * sx, -box[1] * sy)
     items = []
-    _walk(root, _style_of(root, DEFAULTS), base, items)
+    paints = (paint.classes(root), paint.gradients(root, parse_color))
+    _walk(root, _style_of(root, DEFAULTS, paints[0]), base, items, paints=paints)
     return {"width": width, "height": height, "viewbox": box, "items": items}
 
 def scene_digest(scene):
