@@ -29,6 +29,25 @@ THREAD_MATERIALS = {
 }
 
 
+SINE_TABLE = tuple(math.sin(math.tau * i / 1024) for i in range(1024))
+HALF_VECTOR = math.sqrt(.4 ** 2 + .6 ** 2 + 1.7 ** 2)
+
+
+def sine_lut(angle):
+    """Синус с линейной интерполяцией таблицы из 1024 значений."""
+    position = angle * (1024 / math.tau)
+    whole = math.floor(position)
+    fraction = position - whole
+    a, b = SINE_TABLE[whole & 1023], SINE_TABLE[(whole + 1) & 1023]
+    return a + (b - a) * fraction
+
+
+@lru_cache(maxsize=128)
+def light_angle(angle):
+    """Направления света при неизменном угле вышивки."""
+    return sine_lut(angle), math.cos(angle)
+
+
 @lru_cache(maxsize=16)
 def merged_physics(preset, material):
     """Сочетать фактуру и материал с заданными ограничениями."""
@@ -57,9 +76,10 @@ def physical_shade(sample, rgb, kernel):
     p = merged_physics(TEXTURE_ORDER[sample.layer - 1], getattr(kernel, 'material', 'polyester'))
     d = max(-1.0, min(1.0, sample.u))
     raw = math.sqrt(max(0.0, 1.0 - d * d))
-    nx, ny, nz = -math.sin(kernel.angle) * d, math.cos(kernel.angle) * d, raw * p['h_scale']
+    sa, ca = light_angle(kernel.angle)
+    nx, ny, nz = -sa * d, ca * d, raw * p['h_scale']
     norm = math.sqrt(nx * nx + ny * ny + nz * nz)
-    half = math.sqrt(.4 ** 2 + .6 ** 2 + 1.7 ** 2)
+    half = HALF_VECTOR
     dot = max(0.0, (nx * -.4 + ny * -.6 + nz * 1.7) / (norm * half)) if norm else 0.0
     spec = dot ** p['spec_pow'] * p['spec_gain']
     pos = sample.s_px if sample.s_px is not None else 0.0

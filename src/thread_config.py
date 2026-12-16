@@ -126,7 +126,7 @@ def contour(out, labels, threads, shader, thread_at):
         nx = ny = 0
         for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
             xx, yy = x + dx, y + dy
-            if not (0 <= xx < width and 0 <= yy < height) or labels[yy * width + xx] != label:
+            if not (0 <= xx < width and 0 <= yy < height) or labels[yy * width + xx] == 255:
                 nx, ny = nx + dx, ny + dy
         norm = math.hypot(nx, ny)
         if not norm:
