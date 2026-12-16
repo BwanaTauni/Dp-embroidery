@@ -1,9 +1,9 @@
 {
- "wave": "CODE:src/app.py,src/gui_canvas.py,MAP.md",
- "opened": "2026-12-16T13:58:19+00:00",
+ "wave": "CODE:src/nodes/fill_tatami.py,src/thread_config.py,MAP.md",
+ "opened": "2026-12-16T14:30:18+00:00",
  "allow": [
-  "src/app.py",
-  "src/gui_canvas.py",
+  "src/nodes/fill_tatami.py",
+  "src/thread_config.py",
   "MAP.md"
  ],
  "snapshot": {
@@ -11,7 +11,7 @@
   ".gitattributes": "1a1dbe176bc233b499d35a57db7513f2941c99ab9759f177830c9149be99005b",
   "AGENT.md": "97bfe61d067d5cda03ed9959c7eb7ebeae1c3b621a5902ceab3222085e5bed00",
   "CONSTITUTION.md": "cbadfe6762a4ce853093226a6d5c9821bdf8804a328a45966bdd67823d612b23",
-  "MAP.md": "f1c179af563602c5147c90a6aac35ca039ad9dab55c60b78a9e0cf56bfaeb595",
+  "MAP.md": "ec09576be438f2ce6054f8f0680703c52d3f10d1f5e07b81c46ee4c6dff6bc57",
   "README.md": "5c52594ffcc8a8bc3228205ba2e5159fec856ab9cfddf7d7b75ff1e0c8c96f1f",
   "contracts/REGISTRY.json": "55ac182b273897ebeba4771dbaa7b301d35ec6f50a674047cc2d7bc73d0bbddb",
   "demo/MAP.md": "fe291c088be149774ba9a98a2b976ba60de97011ef02628da143989bf8a9ee8b",
@@ -387,11 +387,11 @@
   "src/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "src/__init__.py": "ea91ed380a7a6115d8830258853bcd2b37862fc065642c29785131920c3513cb",
   "src/__main__.py": "7c30a005542e0891c4b57af0a2ae8293dd61ee83730104da2556f5a13f060ca8",
-  "src/app.py": "e60b6fd649e94e9f77339f27808262e488ca2a908790f32296825217df7c0cf4",
+  "src/app.py": "7729270f15145fd8dfcf6180df12008933254045f67e3a4e076bd5d6ada41435",
   "src/cli.py": "50a721063e113c01431b5d87dd067a98d72440d1bf0a954a0e9327f40bce974b",
   "src/engine.py": "6057e32d3becd78baf4a9d8bea9c62629bd1a00b4cc8673839fe13fb1ae1f771",
   "src/errors.py": "4b523c98f227978b505da6c41011ae6bcb400c19f05cd80d52729d81549eac3d",
-  "src/gui_canvas.py": "e71a74f7130eb7a5bf8c6e6f8dbc43b7538ab2d52036a3047240de2566a2636a",
+  "src/gui_canvas.py": "967ca6e4a409807ceeda42b99162f902046143741bc8ca4fc606aa87d374b548",
   "src/gui_palette.py": "2d1169c63fdfad1a9e7e66920104a59c8b91cb5ae01d4b8c1aa009a7275bdccb",
   "src/gui_swatch.py": "2c40df969bd30e1f76eaa3e8109c33b7421b7fdc1117c95adfd72765e0873d97",
   "src/nodes/__init__.py": "41086c8dcb8b570b2cf0fa58b09bf8b5ada9bf2af2492e09a42ba3ce79495fed",
@@ -432,7 +432,7 @@
  },
  "backed": [
   "MAP.md",
-  "src/app.py",
-  "src/gui_canvas.py"
+  "src/nodes/fill_tatami.py",
+  "src/thread_config.py"
  ]
 }
