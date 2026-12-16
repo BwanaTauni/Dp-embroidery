@@ -44,7 +44,7 @@ U stitch src/nodes/stitch.py - 242 -> raid:off bud:- entry:no nb:errors,material
 U fills src/nodes/fills.py - 165 -> raid:off bud:- entry:no nb:errors
 U fill_chevron src/nodes/fill_chevron.py - 213 -> raid:off bud:- entry:no nb:fills,errors
 U render_fill src/nodes/render_fill.py - 250 -> raid:off bud:- entry:no nb:stitch,fill_chevron,fills,raster,errors,fabric,thread_config,stitch_macro
-U engine src/engine.py - 234 -> raid:off bud:- entry:no nb:errors,params,textio,raster,resample,catalog,load_image,svg_scene,svg_raster,quantize,map_threads,fill_chevron,render_fill,encode_png,color_metric,fill_tatami,studio_params
+U engine src/engine.py - 240 -> raid:off bud:- entry:no nb:errors,params,textio,raster,resample,catalog,load_image,svg_scene,svg_raster,quantize,map_threads,fill_chevron,render_fill,encode_png,color_metric,fill_tatami,studio_params
 U cli_main src/cli.py - 109 -> raid:off bud:- entry:no nb:engine,textio,errors
 U pkg_src src/__init__.py - 5 -> raid:off bud:- entry:no nb:-
 U entry src/nodes/__init__.py - 14 -> raid:off bud:- entry:no nb:-

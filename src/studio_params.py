@@ -5,7 +5,7 @@ from src.errors import ChevronError
 
 KEYS = ('max_stitch_len_px', 'fill_mode', 'thread_material', 'fabric_base', 'skip_bg')
 CHOICES = {
-    'fill_mode': ('auto', 'satin', 'tatami', 'chevron'),
+    'fill_mode': ('auto', 'short_45', 'satin', 'tatami', 'chevron'),
     'thread_material': ('polyester', 'rayon', 'cotton', 'metallic'),
     'fabric_base': ('felt_dark', 'felt_light', 'gabardine', 'twill'),
 }
