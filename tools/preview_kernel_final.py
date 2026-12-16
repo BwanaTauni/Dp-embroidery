@@ -1,4 +1,5 @@
 """Нативный лист Phase 19: python -m tools.preview_kernel_final."""
+import hashlib
 import time
 from pathlib import Path
 
@@ -61,6 +62,7 @@ def main():
     target = REPORTS / 'preview_kernel_final.png'
     target.write_bytes(png)
     print('Лист:', target, '960 x 720; фрагменты 180 x 180, масштаб 1:1')
+    print('SHA-256:', hashlib.sha256(png).hexdigest())
     for name, elapsed in zip(('ТРЕУГОЛЬНИК', 'ОВАЛ', 'НАШИВКА'), timings):
         print(f'{name}: {elapsed:.3f} мс')
 

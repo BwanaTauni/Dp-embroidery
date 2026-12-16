@@ -1,9 +1,8 @@
 {
- "wave": "CODE:src/thread_config.py,src/physical_config.py,MAP.md",
- "opened": "2026-12-16T16:57:15+00:00",
+ "wave": "CODE:tools/preview_kernel_final.py,MAP.md",
+ "opened": "2026-12-16T17:02:19+00:00",
  "allow": [
-  "src/thread_config.py",
-  "src/physical_config.py",
+  "tools/preview_kernel_final.py",
   "MAP.md"
  ],
  "snapshot": {
@@ -11,7 +10,7 @@
   ".gitattributes": "1a1dbe176bc233b499d35a57db7513f2941c99ab9759f177830c9149be99005b",
   "AGENT.md": "97bfe61d067d5cda03ed9959c7eb7ebeae1c3b621a5902ceab3222085e5bed00",
   "CONSTITUTION.md": "cbadfe6762a4ce853093226a6d5c9821bdf8804a328a45966bdd67823d612b23",
-  "MAP.md": "d1ce6ff781e1d7efec97e0090cf32837f56b460726aa2e56529e7cacb78231bd",
+  "MAP.md": "511dfd27f4a7c67d40470ae3739216fba62ee76c03e92239f04edf92c8d8275b",
   "README.md": "5c52594ffcc8a8bc3228205ba2e5159fec856ab9cfddf7d7b75ff1e0c8c96f1f",
   "contracts/REGISTRY.json": "55ac182b273897ebeba4771dbaa7b301d35ec6f50a674047cc2d7bc73d0bbddb",
   "demo/MAP.md": "fe291c088be149774ba9a98a2b976ba60de97011ef02628da143989bf8a9ee8b",
@@ -423,12 +422,12 @@
   "src/nodes/svg_scene.py": "690f71939b210d4fe67108ccde2e62477529eb1310c1ca1ebd1a56d46fd88082",
   "src/nodes/svg_xform.py": "3226f2d0ba843d2e30846029cbfeef98f4e8af0737a01c376352cfd634079a53",
   "src/params.py": "46ea9eacac41bd6a2ad6aec3bd267b403812fa1a54d4f29e12f307edde497578",
-  "src/physical_config.py": "6d4265710c64b4dd9d9d0508c66c65225ea363f6af6cc19a70694b907872857b",
+  "src/physical_config.py": "fa7297d27399f2ae276a72b35c9818094b46ef39fa3058102b4d2625b202c3f5",
   "src/raster.py": "59d702b7b9d529197c327deaf976ababa922cef2975185241202771d32485fa9",
   "src/resample.py": "d7ddcfabfa8332bb49ba09501174ce056b3b4067a05ee1d897df5ca69171f948",
   "src/studio_params.py": "c366a35fdca308fd7112029e0f502200b49ae52f06f21400755f50958e98ea01",
   "src/textio.py": "8b7624534fdff7881b7404ef1e8abf24e1467e9ca5605668488f03ea4a3abed1",
-  "src/thread_config.py": "c7e41f3eb1e1032f71c2b3ccf5493a4c2425d418278c863ca34339724bb7e50c",
+  "src/thread_config.py": "4c05d1daee8c0271baced17e99a12bd7246b14b61ebf53c95ab21d3456f9544d",
   "tests/test_cyrillic_catalog.py": "c64052b4e77ec2b958f3cb773d21659849f8359f240578e3afbf0612fdde5bc7",
   "tests/test_emblem_variants.py": "8f357a658a8fb7731f8a38b576799b91ce372a80101fbf4119bd02d182daf698",
   "tests/test_organic_fill.py": "44a142f736e88dd78ea68d4fa57b2a9407b9668e778fcf614100729c3a8706e5",
@@ -445,7 +444,6 @@
  },
  "backed": [
   "MAP.md",
-  "src/physical_config.py",
-  "src/thread_config.py"
+  "tools/preview_kernel_final.py"
  ]
 }
