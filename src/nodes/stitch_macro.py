@@ -191,6 +191,9 @@ class StitchKernel:
             return self._fast(sample, rgb_tuple)
         if self.coverage(sample) <= .002:
             return None
+        if sample.layer:
+            from src.thread_config import physical_shade
+            return physical_shade(sample, rgb_tuple, self)
         return self._shade_fine(sample, rgb_tuple)
     def _shade_fine(self, sample, rgb_tuple):
         r, g, b = rgb_tuple
