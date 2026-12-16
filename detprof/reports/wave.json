@@ -1,9 +1,9 @@
 {
- "wave": "CODE:src/nodes/encode_png.py,src/engine.py,MAP.md",
- "opened": "2026-12-15T17:08:26+00:00",
+ "wave": "CODE:src/nodes/stitch.py,src/nodes/render_fill.py,MAP.md",
+ "opened": "2026-12-15T18:27:45+00:00",
  "allow": [
-  "src/nodes/encode_png.py",
-  "src/engine.py",
+  "src/nodes/stitch.py",
+  "src/nodes/render_fill.py",
   "MAP.md"
  ],
  "snapshot": {
@@ -11,7 +11,7 @@
   ".gitattributes": "1a1dbe176bc233b499d35a57db7513f2941c99ab9759f177830c9149be99005b",
   "AGENT.md": "97bfe61d067d5cda03ed9959c7eb7ebeae1c3b621a5902ceab3222085e5bed00",
   "CONSTITUTION.md": "cbadfe6762a4ce853093226a6d5c9821bdf8804a328a45966bdd67823d612b23",
-  "MAP.md": "2e3fa404640973f34ccb2a0cf1ab7317abcecb8f1e8c0024c50f6a9bd79f90b2",
+  "MAP.md": "abbba6150eeb72c0244eab1926ed53fbf8f77075ff646b647e0ab4137f35d753",
   "README.md": "5c52594ffcc8a8bc3228205ba2e5159fec856ab9cfddf7d7b75ff1e0c8c96f1f",
   "contracts/REGISTRY.json": "55ac182b273897ebeba4771dbaa7b301d35ec6f50a674047cc2d7bc73d0bbddb",
   "demo/MAP.md": "fe291c088be149774ba9a98a2b976ba60de97011ef02628da143989bf8a9ee8b",
@@ -389,7 +389,7 @@
   "src/__main__.py": "7c30a005542e0891c4b57af0a2ae8293dd61ee83730104da2556f5a13f060ca8",
   "src/app.py": "727be14e60f12a24bd6d9b65a9bb84736a5fbf67780a33ed46c841aa605f5c7d",
   "src/cli.py": "50a721063e113c01431b5d87dd067a98d72440d1bf0a954a0e9327f40bce974b",
-  "src/engine.py": "f5d1008db85ff34a098cae705b7b2683c40f3fe21560a94b2762f876b86a76d4",
+  "src/engine.py": "bfd40b06349b4f428c5bb781de1e9ccdedd5c0b13d2ccdd0d90fe4a3b0f62e1c",
   "src/errors.py": "4b523c98f227978b505da6c41011ae6bcb400c19f05cd80d52729d81549eac3d",
   "src/gui_canvas.py": "a6ed2ea2a98f5c654a9bf4f0ec7178d3eda0dce2f332d85e1c3047ea7955241b",
   "src/gui_palette.py": "2d1169c63fdfad1a9e7e66920104a59c8b91cb5ae01d4b8c1aa009a7275bdccb",
@@ -399,7 +399,7 @@
   "src/nodes/decode_bmp.py": "82c1a064c2e7a271d4a1f40979e294053138e625de4b10f0d584b120150e2e26",
   "src/nodes/decode_png.py": "ed58d57390c916919cfe5cae3d29618861acc7ce6712d6c9ed3a4282d1855c20",
   "src/nodes/decode_ppm.py": "16b4b3fc992a05fed1fcbbc8e8a3cbbd233cd99e2044898de78c7401a981de32",
-  "src/nodes/encode_png.py": "056a19e8b1b6489c5a239c0cd0db64d789fc7d827063e5e0a8840c9669b245ef",
+  "src/nodes/encode_png.py": "8a1e68ab07e970617625c17fc566d6fe77f8fadcd61f752f4b21a7b886d90354",
   "src/nodes/fabric.py": "3055bf48178bc30cf6c1b1ceeac2359996d0ef576906337c935c764c15c2451a",
   "src/nodes/fill_chevron.py": "304cf6d199288b1cd01f8ff91fb3ce07e8518aef0638497e4531bda509039123",
   "src/nodes/fill_satin.py": "e797d91c6f7299284e6e97b58133fb4c3ce87cee2a89fad4acf87bec1d2d453a",
@@ -414,10 +414,11 @@
   "src/nodes/render_fill.py": "1b10cd362a15fc960d8a3b1d686787e8f57837c294c55a74c5a98020a492d9af",
   "src/nodes/stitch.py": "28e10801bd4ef6d363c9d652e17762b9e75868a64a2b8470984edcba087e60b4",
   "src/nodes/svg_arc.py": "d28fdb36976bec9b2b4b2ed81e32ba8e16c32192a8f380d43ee48385cb0ac417",
+  "src/nodes/svg_paint.py": "1bce4592be381971dedd6c44fdb3afaa0341a61b5df3d097b2ae3b2fdf211a4d",
   "src/nodes/svg_path.py": "782ed7bd882469d1fa3d8a74d6f8e7de868caebad20508558d0950aa08e39d30",
-  "src/nodes/svg_raster.py": "d9e767957af3eb64d353df521d726c177e00048a0464988541019c10eb12b588",
-  "src/nodes/svg_scene.py": "e24b62186095d352f013561785ce8f0560a679fb1fcccbd65e8a174a5ba58ae2",
-  "src/nodes/svg_xform.py": "999df9e933241cd038b77336539cce393db76282af1cb21ad742ad2609ae1cbc",
+  "src/nodes/svg_raster.py": "2a240111062a3c23eed17cc9a857d6f39678fed9c895e8c5937134b5f4895329",
+  "src/nodes/svg_scene.py": "690f71939b210d4fe67108ccde2e62477529eb1310c1ca1ebd1a56d46fd88082",
+  "src/nodes/svg_xform.py": "3226f2d0ba843d2e30846029cbfeef98f4e8af0737a01c376352cfd634079a53",
   "src/params.py": "a31b11f075c81f520993265f38b6c8fda270e90463bb3f873ed53dc5b3fcda82",
   "src/raster.py": "59d702b7b9d529197c327deaf976ababa922cef2975185241202771d32485fa9",
   "src/resample.py": "d7ddcfabfa8332bb49ba09501174ce056b3b4067a05ee1d897df5ca69171f948",
@@ -429,7 +430,7 @@
  },
  "backed": [
   "MAP.md",
-  "src/engine.py",
-  "src/nodes/encode_png.py"
+  "src/nodes/render_fill.py",
+  "src/nodes/stitch.py"
  ]
 }
