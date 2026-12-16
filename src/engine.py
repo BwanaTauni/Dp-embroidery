@@ -144,11 +144,14 @@ def pipeline(request, base=None):
     if req["fill_mode"] == "short_45":
         layout["fill_mode"] = "short_45"
     modern = req["fill_mode"] == "short_45" or any(key in request for key in
-        ("density", "preview_bg", "render_quality", "preview_quality", "shader_style"))
+        ("density", "preview_bg", "render_quality", "preview_quality", "shader_style",
+         "texture_preset"))
+    if modern:
+        layout["texture_preset"] = req.get("texture_preset", "silky")
     studio_active = modern or any(key in request for key in studio.KEYS)
     if studio_active:
         quality = req["render_quality"] if (req["fill_mode"] == "short_45" or any(
-            k in request for k in ("render_quality", "shader_style"))) else None
+            k in request for k in ("render_quality", "shader_style", "texture_preset"))) else None
         after, labels = _studio_render(req, pal, threads, layout, scene, bg, modern, quality)
     else:
         labels = pal["labels"]

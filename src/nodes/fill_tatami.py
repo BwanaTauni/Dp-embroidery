@@ -5,7 +5,8 @@ from src.errors import ChevronError
 from src.nodes.fills import Sample
 import src.nodes.fill_satin as satin
 from src.thread_config import (row_spacing, SHORT45_LENGTH, SHORT45_SPACING, SHORT45_JITTER,
-                               ORGANIC_LENGTH_JITTER, ORGANIC_ANGLE, ORGANIC_LIGHT)
+                               ORGANIC_LENGTH_JITTER, ORGANIC_ANGLE, ORGANIC_LIGHT,
+                               TEXTURE_PRESETS)
 
 
 def _edge(labels, width, height, index):
@@ -60,7 +61,7 @@ def _interval(row, along, length):
 
 class OrganicSample(satin.FanSample):
     """Образец верхней нити и необязательная нить под ней."""
-    __slots__ = ('under',)
+    __slots__ = ('under', 'preset')
 
 
 def _organic_sample(label, row, along, across, layout, length, left, right, column=None):
@@ -83,6 +84,7 @@ def _organic_sample(label, row, along, across, layout, length, left, right, colu
     sample = OrganicSample(u, v, k1, k2, end - start, pos, 0.0)
     sample.extra = 1.0 + ORGANIC_LIGHT * _noise(row, col, 4)
     sample.under = None
+    sample.preset = layout.get('texture_preset')
     if column is None and left < joint and joint <= along < joint + .55:
         sample.under = _organic_sample(label, row, along, across, layout, length,
                                         left, right, col - 1)
@@ -94,8 +96,11 @@ def shade_layers(shader, color, sample):
     if not isinstance(sample, OrganicSample) or not hasattr(shader, 'kernel'):
         return shader.rgba(color, sample)
     kernel = shader.kernel
-    old_mode, old_puncture = kernel.short_45, kernel.puncture_k
-    kernel.short_45, kernel.puncture_k = True, .72
+    old_mode, old_puncture, old_ply = kernel.short_45, kernel.puncture_k, kernel.ply_k
+    style = TEXTURE_PRESETS.get(sample.preset)
+    kernel.short_45 = True
+    kernel.puncture_k = style['puncture'] if style else .72
+    kernel.ply_k *= style['twist'] if style else 1.0
     try:
         top, alpha = shader.rgba(color, sample)
         if sample.under is None:
@@ -105,17 +110,19 @@ def shade_layers(shader, color, sample):
             return top, alpha
         if top is None:
             return bottom, lower
-        shadow = .80 + .20 * min(1.0, sample.s_px / .55)
+        seam = style['seam'] if style else .80
+        shadow = seam + (1.0 - seam) * min(1.0, sample.s_px / .55)
         top = tuple(round(c * shadow) for c in top)
         behind = (lower * (255 - alpha) + 127) // 255
         total = alpha + behind
         if not total:
             return None, 0
-        rgb = tuple((top[k] * alpha + int(bottom[k] * .78) * behind + total // 2) // total
+        shade = seam if style else .78
+        rgb = tuple((top[k] * alpha + int(bottom[k] * shade) * behind + total // 2) // total
                     for k in range(3))
         return rgb, total
     finally:
-        kernel.short_45, kernel.puncture_k = old_mode, old_puncture
+        kernel.short_45, kernel.puncture_k, kernel.ply_k = old_mode, old_puncture, old_ply
 
 
 def add_span(out, label, row, points, layout, max_length, labels, width, height):
@@ -138,7 +145,8 @@ def _boundary_jitter(row, label, far):
 
 def _short_span(out, label, row, points, layout):
     """Короткие смещённые стежки, завершающиеся на границах цвета."""
-    length = layout['thickness'] * SHORT45_LENGTH
+    preset = TEXTURE_PRESETS.get(layout.get('texture_preset'))
+    length = layout['thickness'] * (preset['length'] if preset else SHORT45_LENGTH)
     left = points[0][0] - 0.5 + _boundary_jitter(row, label, False)
     right = points[-1][0] + 0.5 + _boundary_jitter(row, label, True)
     if right - left < 0.25:
@@ -165,7 +173,9 @@ def prepare(labels, width, height, layout, max_length=16.0, mode='tatami', densi
         elif mode == 'satin' or (mode == 'auto' and satin.span_width(points) <= max_length):
             satin.add_span(out, label, row, points, layout, max_length)
         else:
-            add_span(out, label, row, points, layout, max_length, labels, width, height)
+            preset = TEXTURE_PRESETS.get(layout.get('texture_preset'))
+            length = layout['thickness'] * preset['length'] if preset else max_length
+            add_span(out, label, row, points, layout, length, labels, width, height)
     if density_px is not None and mode in ('auto', 'satin'):
         out.update(satin.cross_stroke(labels, width, height, layout, max_length))
     return out
