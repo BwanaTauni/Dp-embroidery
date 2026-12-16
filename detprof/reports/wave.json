@@ -1,8 +1,9 @@
 {
- "wave": "CODE:src/nodes/render_fill.py,MAP.md",
- "opened": "2026-12-16T16:18:22+00:00",
+ "wave": "CODE:tools/emblem_shapes.py,tools/preview_emblem_variants.py,MAP.md",
+ "opened": "2026-12-16T16:22:56+00:00",
  "allow": [
-  "src/nodes/render_fill.py",
+  "tools/emblem_shapes.py",
+  "tools/preview_emblem_variants.py",
   "MAP.md"
  ],
  "snapshot": {
@@ -411,7 +412,7 @@
   "src/nodes/median_cut.py": "2f55e7aa144d302a57f701fce08bf0896ce20719189b01300fcd98d9715dc1ca",
   "src/nodes/png_filters.py": "1640f973a3b97d2798802fbd834b19cd72e0781fea7ab61054b397a5a9de6a9a",
   "src/nodes/quantize.py": "da7fc2332212c81bce920bf726ae8d463b41748323dc042740a81f3d3e849f95",
-  "src/nodes/render_fill.py": "bb2ddc8a17e25398e122b399e4b0ba9b790c417cd2e88b1e31911183aea969b4",
+  "src/nodes/render_fill.py": "5e06b9d578b05f11d2e8bc092a8e81494440d1664492c6c9fd996e82b94ddd29",
   "src/nodes/stitch.py": "390220a2f9a1ed3054d2394f9caf6f49036a92437f3af4139bf600fcf5be2613",
   "src/nodes/stitch_macro.py": "9d72205ecf8298c047708546a92646a8763b2524432fac1f23dab799d1aabdb7",
   "src/nodes/svg_arc.py": "d28fdb36976bec9b2b4b2ed81e32ba8e16c32192a8f380d43ee48385cb0ac417",
@@ -438,7 +439,6 @@
   "tools/preview_macro_matrix.py": "1dbb1052b2de9dfe7ead56013464e4ff5895ebcefeae61e0c98cb572d03944ae"
  },
  "backed": [
-  "MAP.md",
-  "src/nodes/render_fill.py"
+  "MAP.md"
  ]
 }
