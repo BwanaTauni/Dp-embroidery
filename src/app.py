@@ -70,7 +70,11 @@ class Application:
                         insertcolor='#ffffff', bordercolor='#383838', lightcolor='#383838')
         style.map('TEntry', bordercolor=[('focus', '#3b82f6')],
                   lightcolor=[('focus', '#3b82f6')])
-        style.map('TButton', background=[('active', '#3b82f6')])
+        for name in ('TButton', 'TRadiobutton', 'TCheckbutton'):
+            style.map(name, background=[('active', '#3a3a3a')],
+                      foreground=[('active', '#ffffff')])
+        style.configure('TRadiobutton', indicatorcolor='#2b2b2b')
+        style.configure('TCheckbutton', indicatorcolor='#2b2b2b')
 
     def _layout(self):
         top = ttk.Frame(self.root, padding=8)
@@ -138,7 +142,6 @@ class Application:
             for i in range(16):
                 x = 4 + i * 122 / 15
                 ticks.create_line(x, 0, x, 8, fill='#f0f0f0')
-
     def _open(self):
         path = filedialog.askopenfilename(filetypes=[('Вектор SVG', '*.svg')])
         if path and Path(path).suffix.lower() != '.svg':
@@ -148,7 +151,6 @@ class Application:
             self.input_path = str(Path(path).resolve())
             self.palette.overrides.clear()
             self._render()
-
     def _request(self):
         if not self.input_path:
             raise ValueError('Сначала откройте изображение')
@@ -167,7 +169,6 @@ class Application:
                 'overrides': {str(k): v for k, v in self.palette.get_overrides().items()},
                 'stitch': {'style': {'sheen': self.sheen.get(),
                                      'puncture_k': self.puncture.get()}}}
-
     def _render(self):
         if self.busy:
             self.pending = True
@@ -182,7 +183,6 @@ class Application:
         self.render_button.configure(state='disabled')
         self.status.set('Расчёт изображения…')
         threading.Thread(target=self._work, args=(request,), daemon=True).start()
-
     def _work(self, request):
         work = None
         try:

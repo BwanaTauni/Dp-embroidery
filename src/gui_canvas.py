@@ -1,4 +1,5 @@
 """Два синхронных окна просмотра PNG/PPM без дополнительных библиотек."""
+import math
 try:
     import tkinter as tk
     from tkinter import ttk
@@ -49,6 +50,12 @@ class PreviewCanvas(ttk.Frame if ttk else object):
             canvas.bind('<B1-Motion>', self._drag)
             canvas.bind('<ButtonRelease-1>', self._end_drag)
             self.canvases.append(canvas)
+        self.mini = tk.Canvas(self.canvases[-1], width=110, height=110,
+                              background='#2b2b2b', highlightthickness=1)
+        self.mini.place(relx=1, rely=1, x=-6, y=-6, anchor='se')
+        self.mini.bind('<Button-1>', self._mini_jump)
+        self.mini.bind('<B1-Motion>', self._mini_jump)
+        self.mini_image = None
 
     def set_background(self, color):
         """Сменить подложку прозрачных PNG, не пересчитывая изображение."""
@@ -63,7 +70,7 @@ class PreviewCanvas(ttk.Frame if ttk else object):
         self.originals = images
         self.level = self.LEVELS.index((1, 1))
         self.offset = [0, 0]
-        self._redraw()
+        self.after_idle(self.fit)
 
     def zoom(self, step):
         """Изменить общий масштаб, не создавая слишком большой растр."""
@@ -95,7 +102,7 @@ class PreviewCanvas(ttk.Frame if ttk else object):
         self._redraw()
 
     def _clamp(self):
-        """Оставлять в каждом окне видимой минимум 30% стороны изображения."""
+        """Центрировать маленькие изображения, большие удерживать внутри окна."""
         num, den = self.LEVELS[self.level]
         for axis in (0, 1):
             limits = []
@@ -104,17 +111,53 @@ class PreviewCanvas(ttk.Frame if ttk else object):
                     continue
                 view = max(1, (canvas.winfo_width(), canvas.winfo_height())[axis])
                 size = max(1, (image.width(), image.height())[axis] * num // den)
-                visible = min(view, size * 0.3)
-                limits.append((visible - size, view - visible))
+                center = (view - size) // 2
+                limits.append((view - size, 0) if size > view else (center, center))
             if limits:
-                low = max(a for a, _ in limits)
-                high = min(b for _, b in limits)
+                low, high = max(a for a, _ in limits), min(b for _, b in limits)
                 self.offset[axis] = max(low, min(high, self.offset[axis])) if low <= high else low
+
+    def _mini_draw(self):
+        """Показать изображение и рамку текущего видимого участка."""
+        image = self.originals[-1]
+        self.mini.delete('all')
+        if image is None:
+            return
+        factor = max(1, math.ceil(max(image.width(), image.height()) / 104))
+        self.mini_image = image.subsample(factor, factor)
+        self.mini.create_image(3, 3, anchor='nw', image=self.mini_image)
+        num, den = self.LEVELS[self.level]
+        sx = self.mini_image.width() / image.width() * den / num
+        sy = self.mini_image.height() / image.height() * den / num
+        canvas = self.canvases[-1]
+        x0, y0 = 3 - self.offset[0] * sx, 3 - self.offset[1] * sy
+        x1, y1 = x0 + canvas.winfo_width() * sx, y0 + canvas.winfo_height() * sy
+        self.mini.create_rectangle(max(3, x0), max(3, y0),
+                                   min(3 + self.mini_image.width(), x1),
+                                   min(3 + self.mini_image.height(), y1), outline='#ff4747')
+
+    def _mini_jump(self, event):
+        """Перенести центр просмотра в выбранную точку миникарты."""
+        image = self.originals[-1]
+        if image is None or self.mini_image is None:
+            return
+        num, den = self.LEVELS[self.level]
+        canvas = self.canvases[-1]
+        self.offset = [canvas.winfo_width() // 2 - (event.x - 3) * image.width() * num
+                       / (self.mini_image.width() * den),
+                       canvas.winfo_height() // 2 - (event.y - 3) * image.height() * num
+                       / (self.mini_image.height() * den)]
+        self._clamp()
+        for canvas in self.canvases:
+            canvas.coords('preview', *self.offset)
+        self._mini_draw()
 
     def _resize(self, event):
         self._clamp()
         for canvas in self.canvases:
             canvas.coords('preview', *self.offset)
+        if hasattr(self, 'mini'):
+            self._mini_draw()
 
     def _wheel(self, event):
         if event.delta:
@@ -133,6 +176,7 @@ class PreviewCanvas(ttk.Frame if ttk else object):
         self._clamp()
         for canvas in self.canvases:
             canvas.coords('preview', *self.offset)
+        self._mini_draw()
 
     def _end_drag(self, event):
         self.drag_start = None
@@ -148,3 +192,4 @@ class PreviewCanvas(ttk.Frame if ttk else object):
                 continue
             self.scaled[i] = image.zoom(num, num).subsample(den, den)
             canvas.create_image(*self.offset, anchor='nw', image=self.scaled[i], tags='preview')
+        self._mini_draw()
