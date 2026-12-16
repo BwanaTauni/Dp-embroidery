@@ -1,9 +1,8 @@
 {
- "wave": "CODE:src/nodes/render_fill.py,src/thread_config.py,MAP.md",
- "opened": "2026-12-16T04:51:25+00:00",
+ "wave": "CODE:src/nodes/fill_satin.py,MAP.md",
+ "opened": "2026-12-16T06:01:53+00:00",
  "allow": [
-  "src/nodes/render_fill.py",
-  "src/thread_config.py",
+  "src/nodes/fill_satin.py",
   "MAP.md"
  ],
  "snapshot": {
@@ -11,7 +10,7 @@
   ".gitattributes": "1a1dbe176bc233b499d35a57db7513f2941c99ab9759f177830c9149be99005b",
   "AGENT.md": "97bfe61d067d5cda03ed9959c7eb7ebeae1c3b621a5902ceab3222085e5bed00",
   "CONSTITUTION.md": "cbadfe6762a4ce853093226a6d5c9821bdf8804a328a45966bdd67823d612b23",
-  "MAP.md": "042297b7282a74deeaa9b205a9290602bf083ba53a1a9b2386778b590c9a52ec",
+  "MAP.md": "fefb4f81eeacae229992bc3e2f94c92cfee893029e9f7a4b16537db668094cf3",
   "README.md": "5c52594ffcc8a8bc3228205ba2e5159fec856ab9cfddf7d7b75ff1e0c8c96f1f",
   "contracts/REGISTRY.json": "55ac182b273897ebeba4771dbaa7b301d35ec6f50a674047cc2d7bc73d0bbddb",
   "demo/MAP.md": "fe291c088be149774ba9a98a2b976ba60de97011ef02628da143989bf8a9ee8b",
@@ -412,7 +411,7 @@
   "src/nodes/median_cut.py": "2f55e7aa144d302a57f701fce08bf0896ce20719189b01300fcd98d9715dc1ca",
   "src/nodes/png_filters.py": "1640f973a3b97d2798802fbd834b19cd72e0781fea7ab61054b397a5a9de6a9a",
   "src/nodes/quantize.py": "da7fc2332212c81bce920bf726ae8d463b41748323dc042740a81f3d3e849f95",
-  "src/nodes/render_fill.py": "19ec98c227cee58712c996580c4da8a1ac0d199d398c0b0901f8166375042797",
+  "src/nodes/render_fill.py": "a8c611551dfcb054a1f629a65a39251432c9393503f5ff528cce26e05c540ee1",
   "src/nodes/stitch.py": "e080155011cf52d526b3e517cc6d6325b07a528b9f591067ce6bc3871344821c",
   "src/nodes/svg_arc.py": "d28fdb36976bec9b2b4b2ed81e32ba8e16c32192a8f380d43ee48385cb0ac417",
   "src/nodes/svg_paint.py": "1bce4592be381971dedd6c44fdb3afaa0341a61b5df3d097b2ae3b2fdf211a4d",
@@ -425,13 +424,12 @@
   "src/resample.py": "d7ddcfabfa8332bb49ba09501174ce056b3b4067a05ee1d897df5ca69171f948",
   "src/studio_params.py": "e48e1ed03b40fd29e21395496a323b69c42ca7fa32043d001979c429e00be7bb",
   "src/textio.py": "8b7624534fdff7881b7404ef1e8abf24e1467e9ca5605668488f03ea4a3abed1",
-  "src/thread_config.py": "3d5f9a8ef4240f96660cb2c38de0159bd1175b1363f9596082cadd2017137c76",
+  "src/thread_config.py": "6c7f1686dc41a6dccccf19347b27cef91513f536eba8fa2b9e022096ceec0505",
   "tests/test_phase4.py": "6d1af1c9a2ade47d06e64a5108351fdc92496ce9ece46c554cc172134a0f6ee4",
   "tests/test_stitch_controls.py": "cd2955e87a7cae1d16897a4a416642b37fc2ecceaab998d71fbd0d593ec11a21"
  },
  "backed": [
   "MAP.md",
-  "src/nodes/render_fill.py",
-  "src/thread_config.py"
+  "src/nodes/fill_satin.py"
  ]
 }

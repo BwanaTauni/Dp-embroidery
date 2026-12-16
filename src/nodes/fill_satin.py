@@ -133,6 +133,34 @@ def _normals(labels, width, height, gradients):
     return result
 
 
+def _smooth_normals(labels, width, height, normals):
+    """Сгладить линии нормалей и переходы на углах и в развилках."""
+    result = {}
+    for i, (nx, ny) in normals.items():
+        y, x = divmod(i, width)
+        ax = ay = total = 0.0
+        for dy in range(-3, 4):
+            for dx in range(-3, 4):
+                xx, yy = x + dx, y + dy
+                if not (0 <= xx < width and 0 <= yy < height):
+                    continue
+                j = yy * width + xx
+                if labels[j] != labels[i] or j not in normals:
+                    continue
+                a, b = normals[j]
+                weight = 1.0 / (1.0 + dx * dx + dy * dy)
+                ax += weight * (a * a - b * b)
+                ay += weight * 2 * a * b
+                total += weight
+        coherence = math.hypot(ax, ay) / total if total else 0.0
+        if coherence < 0.12:
+            ax += 0.2 * total * (nx * nx - ny * ny)
+            ay += 0.2 * total * 2 * nx * ny
+        theta = 0.5 * math.atan2(ay, ax)
+        result[i] = (math.cos(theta), math.sin(theta))
+    return result
+
+
 def _ray(labels, width, height, x, y, nx, ny, limit):
     """Расстояние от центра пикселя до противоположного края области."""
     label = labels[y * width + x]
@@ -169,6 +197,7 @@ def cross_stroke(labels, width, height, layout, max_length):
         raise ChevronError('params.range', 'недопустимая длина стежка')
     dist = _distance(labels, width, height)
     normals = _normals(labels, width, height, _gradients(labels, width, height, dist))
+    normals = _smooth_normals(labels, width, height, normals)
     out = {}
     for index, (nx, ny) in normals.items():
         y, x = divmod(index, width)
