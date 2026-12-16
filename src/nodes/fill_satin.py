@@ -52,7 +52,13 @@ def add_span(out, label, row, points, layout, max_length):
         v = across - (row + 0.5) * layout['row_gap']
         k1 = (row * 2017 + tile * 131 + label * 8191) & 0x7fffff
         k2 = ((row & 255) << 16) ^ (tile & 65535)
-        out[index] = Sample(u, v, k1, k2, 1.0)
+        if layout.get('texture_preset'):
+            sample = FanSample(u, v, k1, k2, length, (u + 1) * length / 2, 0)
+            sample.lighting = layout['texture_preset']
+            sample.angle = math.radians(layout.get('angle_deg', 0.0))
+            out[index] = sample
+        else:
+            out[index] = Sample(u, v, k1, k2, 1.0)
 
 
 def prepare(labels, width, height, layout, max_length=16.0):
@@ -192,12 +198,14 @@ def _fan_skew(normals, i, width, height, nx, ny):
 
 class FanSample(Sample):
     """Образец с геометрией концов и веерным сужением для макронити."""
-    __slots__ = ('taper_bias', 'length_px', 's_px', 'near_jitter', 'far_jitter')
+    __slots__ = ('taper_bias', 'length_px', 's_px', 'near_jitter', 'far_jitter',
+                 'lighting', 'angle')
 
     def __init__(self, u, v, k1, k2, length, position, skew):
         super().__init__(u, v, k1, k2, 1.0)
         self.taper_bias = max(-0.35, min(0.35, skew * 1.4))
         self.length_px, self.s_px = length, position
+        self.lighting = self.angle = None
         self.near_jitter = max(-0.8, min(0.8, _end_jitter(k1, k2, False)))
         self.far_jitter = max(-0.8, min(0.8, _end_jitter(k1, k2, True)))
 
@@ -224,5 +232,8 @@ def cross_stroke(labels, width, height, layout, max_length):
         skew = _fan_skew(normals, index, width, height, nx, ny)
         v = (across - (row + 0.5) * layout['row_gap']) / (1.0 + skew * u)
         k1 = (row * 2017 + labels[index] * 8191) & 0x7fffff
-        out[index] = FanSample(u, v, k1, row & 0x7fffff, left + right, left, skew)
+        sample = FanSample(u, v, k1, row & 0x7fffff, left + right, left, skew)
+        sample.lighting = layout.get('texture_preset')
+        sample.angle = math.atan2(ny, nx)
+        out[index] = sample
     return out

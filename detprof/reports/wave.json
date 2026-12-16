@@ -1,9 +1,9 @@
 {
- "wave": "CODE:src/nodes/fill_tatami.py,src/nodes/render_fill.py,MAP.md",
- "opened": "2026-12-16T16:01:02+00:00",
+ "wave": "CODE:src/nodes/fill_satin.py,src/nodes/fill_tatami.py,MAP.md",
+ "opened": "2026-12-16T16:02:22+00:00",
  "allow": [
+  "src/nodes/fill_satin.py",
   "src/nodes/fill_tatami.py",
-  "src/nodes/render_fill.py",
   "MAP.md"
  ],
  "snapshot": {
@@ -11,7 +11,7 @@
   ".gitattributes": "1a1dbe176bc233b499d35a57db7513f2941c99ab9759f177830c9149be99005b",
   "AGENT.md": "97bfe61d067d5cda03ed9959c7eb7ebeae1c3b621a5902ceab3222085e5bed00",
   "CONSTITUTION.md": "cbadfe6762a4ce853093226a6d5c9821bdf8804a328a45966bdd67823d612b23",
-  "MAP.md": "d849fd895470ae4e61520a9d30311ea7c5b3150b16d3b0d32e5892a6b31191b1",
+  "MAP.md": "6f36f263f90f4110fd62929b04204b29b59b337445850b480ed6c2e16cb9c303",
   "README.md": "5c52594ffcc8a8bc3228205ba2e5159fec856ab9cfddf7d7b75ff1e0c8c96f1f",
   "contracts/REGISTRY.json": "55ac182b273897ebeba4771dbaa7b301d35ec6f50a674047cc2d7bc73d0bbddb",
   "demo/MAP.md": "fe291c088be149774ba9a98a2b976ba60de97011ef02628da143989bf8a9ee8b",
@@ -404,7 +404,7 @@
   "src/nodes/fabric.py": "3055bf48178bc30cf6c1b1ceeac2359996d0ef576906337c935c764c15c2451a",
   "src/nodes/fill_chevron.py": "304cf6d199288b1cd01f8ff91fb3ce07e8518aef0638497e4531bda509039123",
   "src/nodes/fill_satin.py": "dcc958c277af5478c58f7345377668cb197b344b9fa30664c759974ae39c1897",
-  "src/nodes/fill_tatami.py": "4ebd104d2ced1f30b9abdc0faf7fb0843372f6fd546b557c6b99df0a5c64cd3a",
+  "src/nodes/fill_tatami.py": "6988734b884cbfbf1e4b3ae3ceff861d90276ebbfc2fbfa6e746e33d28b16eb4",
   "src/nodes/fills.py": "a966c0b440e87bf671104003b1b4277ddab0bbb05eb5d3834c2c16b2c1d64eaf",
   "src/nodes/load_image.py": "01e702e38f2b61f2499c6ab45c1543c71a0386222dadb5501a01aa5f3423b742",
   "src/nodes/map_threads.py": "80cb758672986843ec2767aced8072b6314948665872780b3022cb44eccfb878",
@@ -412,7 +412,7 @@
   "src/nodes/median_cut.py": "2f55e7aa144d302a57f701fce08bf0896ce20719189b01300fcd98d9715dc1ca",
   "src/nodes/png_filters.py": "1640f973a3b97d2798802fbd834b19cd72e0781fea7ab61054b397a5a9de6a9a",
   "src/nodes/quantize.py": "da7fc2332212c81bce920bf726ae8d463b41748323dc042740a81f3d3e849f95",
-  "src/nodes/render_fill.py": "6c532b4e43abd11df3a37b94cc69ae7b473f54a04798583baeb0a025a74a564e",
+  "src/nodes/render_fill.py": "bb2ddc8a17e25398e122b399e4b0ba9b790c417cd2e88b1e31911183aea969b4",
   "src/nodes/stitch.py": "390220a2f9a1ed3054d2394f9caf6f49036a92437f3af4139bf600fcf5be2613",
   "src/nodes/stitch_macro.py": "b8cf6c081179ad72c42d6775400528e5d24f19ced58ac5ddd354edeb30410884",
   "src/nodes/svg_arc.py": "d28fdb36976bec9b2b4b2ed81e32ba8e16c32192a8f380d43ee48385cb0ac417",
@@ -437,7 +437,7 @@
  },
  "backed": [
   "MAP.md",
-  "src/nodes/fill_tatami.py",
-  "src/nodes/render_fill.py"
+  "src/nodes/fill_satin.py",
+  "src/nodes/fill_tatami.py"
  ]
 }

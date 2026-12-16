@@ -87,6 +87,7 @@ def _organic_sample(label, row, along, across, layout, length, left, right, colu
     sample.extra = 1.0 + ORGANIC_LIGHT * _noise(row, col, 4)
     sample.under = sample.adjacent = None
     sample.preset = layout.get('texture_preset')
+    sample.angle = math.radians(layout.get('angle_deg', 0.0))
     if column is None and left < joint and joint <= along < joint + .55:
         sample.under = _organic_sample(label, row, along, across, layout, length,
                                         left, right, col - 1)
@@ -111,7 +112,8 @@ def _packed_sample(label, row, along, across, layout, length, left, right):
 
 def _height(sample, width):
     """Высота приподнятой цилиндрической нити и закруглённых концов."""
-    width_mul, height_mul = PHYSICAL_PRESETS[sample.preset][:2]
+    preset = getattr(sample, 'preset', None) or sample.lighting
+    width_mul, height_mul = PHYSICAL_PRESETS[preset][:2]
     d = sample.v_px / (width * width_mul / 2)
     if abs(d) >= 1:
         return 0.0
@@ -122,9 +124,10 @@ def _height(sample, width):
 
 def _physical_layers(shader, color, sample, height_buf, index):
     """Сопоставить высоты соседних нитей до записи в пиксель."""
-    candidates = [sample, sample.under, sample.adjacent]
-    if sample.adjacent is not None:
-        candidates.append(sample.adjacent.under)
+    adjacent = getattr(sample, 'adjacent', None)
+    candidates = [sample, getattr(sample, 'under', None), adjacent]
+    if adjacent is not None:
+        candidates.append(adjacent.under)
     heights = sorted(((_height(item, shader.thickness), item) for item in candidates
                       if item is not None), key=lambda pair: pair[0], reverse=True)
     if not heights or heights[0][0] <= 0:
@@ -143,10 +146,12 @@ def _physical_layers(shader, color, sample, height_buf, index):
 
 def shade_layers(shader, color, sample, height_buf=None, index=None):
     """Верхний конец поверх затемнённого нижнего, только в улучшенной нити."""
-    if not isinstance(sample, OrganicSample) or not hasattr(shader, 'kernel'):
+    if not hasattr(shader, 'kernel'):
         return shader.rgba(color, sample)
-    if sample.preset is not None:
+    if getattr(sample, 'preset', None) or getattr(sample, 'lighting', None):
         return _physical_layers(shader, color, sample, height_buf, index)
+    if not isinstance(sample, OrganicSample):
+        return shader.rgba(color, sample)
     kernel = shader.kernel
     old_mode, old_puncture, old_ply = kernel.short_45, kernel.puncture_k, kernel.ply_k
     style = TEXTURE_PRESETS.get(sample.preset)
