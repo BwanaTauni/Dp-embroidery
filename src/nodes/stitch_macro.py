@@ -203,8 +203,7 @@ class StitchKernel:
             var = sample.var or _variation(sample.k1, sample.k2)
             phase, bright, twist, gloss, tint, spec_off, grain = var
         z = sqrt(max(0.0, 1.0 - min(1.0, au) ** 2))
-        pk = self.puncture_k
-        puncture = 1.0 - .70 * pk * _bell(v / 1.8) if v < 4.0 else 1.0
+        puncture = 1.0 - .70 * self.puncture_k * _bell(v / 1.8) if v < 4.0 else 1.0
         ao = puncture  # cross-layer shadows are composited onto the underlay
         diffuse = .46 + .54 * max(0.0, u * self._lu + z * self._lz)
         if self._q == 1:
@@ -228,8 +227,8 @@ class StitchKernel:
                  _byte(g * lum * tg + white * (sheen - .03)),
                  _byte(b * lum * tb + white * (sheen - .08)))
         if self.short_45 or sample.layer:
-            from src.thread_config import stitch_relief
-            color = stitch_relief(sample, color, self._q)
+            from src.thread_config import stitch_relief, graphite_ridge
+            color = graphite_ridge(sample, rgb_tuple, stitch_relief(sample, color, self._q))
         return color
 def configure_short(shader, layout, puncture):
     """Настроить глубину проколов короткой нити по качеству."""

@@ -38,6 +38,13 @@ SHORT45_LENGTH = 2.0
 SHORT45_SPACING = 0.78
 SHORT45_JITTER = 0.65
 SHORT45_PUNCTURE = 0.72
+TEXTURE_PRESETS = {
+    'silky': {'length': 4.5, 'puncture': .35, 'valley': .22, 'twist': .65, 'seam': .92},
+    'plush': {'length': 3.2, 'puncture': .55, 'valley': .55, 'twist': 1.0, 'seam': .82},
+    'heavy': {'length': 2.2, 'puncture': .75, 'valley': .44, 'twist': 1.8, 'seam': .72},
+    'macro_relief': {'length': 4.0, 'puncture': .65, 'valley': .48, 'twist': 1.25, 'seam': .65},
+}
+TEXTURE_ORDER = tuple(TEXTURE_PRESETS)
 ORGANIC_LENGTH_JITTER = 0.30
 ORGANIC_ANGLE = 1.8
 ORGANIC_LIGHT = 0.06
@@ -64,13 +71,29 @@ def stitch_relief(sample, color, quality):
     position = max(0.0, min(1.0, sample.s_px / sample.length_px))
     arch, slope = math.sin(math.pi * position), math.cos(math.pi * position)
     cross = min(1.0, abs(sample.u))
-    valley = 1.0 - .32 * cross ** 3
+    style = TEXTURE_PRESETS[TEXTURE_ORDER[sample.layer - 1]] if sample.layer else None
+    valley = 1.0 - (style['valley'] if style else .32) * cross ** 3
     puncture = 1.0 - .24 / (1.0 + (sample.v_px / .65) ** 2) ** 2
     ridge = .035 * math.cos(math.tau * (sample.s_px / 2.4 + sample.u * 1.5))
+    ridge *= style['twist'] if style else 1.0
     if quality == 2:
         ridge += .022 * math.cos(math.tau * (sample.s_px / 1.3 - sample.u * 2.5))
     light = max(.3, min(1.15, (.81 + .22 * arch + .09 * slope + ridge) * valley * puncture))
     return tuple(max(0, min(255, int(c * light + .5))) for c in color)
+
+
+def graphite_ridge(sample, base, color):
+    """Серебристый блик на тёмной нити, не заменяющий её цвет."""
+    luma = .2126 * base[0] + .7152 * base[1] + .0722 * base[2]
+    if luma >= 60:
+        return color
+    strength = (60 - luma) / 60
+    axis = (sample.u + .20) / .32
+    ridge = strength * 42.0 / (1.0 + axis * axis) ** 2
+    if sample.s_px is not None:
+        ridge *= .90 + .10 * math.cos(math.tau * (sample.s_px / 2.8 + sample.u))
+    return tuple(min(255, round(c + ridge * tint))
+                 for c, tint in zip(color, (.84, .92, 1.0)))
 
 
 def _over(out, index, color, alpha):
@@ -134,6 +157,8 @@ class MacroShader:
         sample = Sample((v + across) * 2 / self.thickness, max(0.0, axial), k1, k2,
                         taper_bias=getattr(source, 'taper_bias', 0.0))
         sample.s_px, sample.length_px, sample.axial = position, length, axial
+        preset = getattr(source, 'preset', None)
+        sample.layer = TEXTURE_ORDER.index(preset) + 1 if preset in TEXTURE_PRESETS else 0
         return sample
 
     def rgba(self, color, source):
