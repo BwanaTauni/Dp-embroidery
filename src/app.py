@@ -19,7 +19,8 @@ from src.gui_canvas import PreviewCanvas, create_sidebar
 from src.gui_palette import ThreadPalette
 from src.gui_swatch import quality_controls
 
-FILL_MODES = {'Авто: Гладь + Татами': 'auto', 'Гладь (Satin)': 'satin',
+FILL_MODES = {'Авто: Гладь + Татами': 'auto', 'Короткий 45°': 'short_45',
+              'Гладь (Satin)': 'satin',
               'Застил Татами': 'tatami', 'Шеврон': 'chevron'}
 MATERIALS = {'Полиэстер': 'polyester', 'Вискоза / Шёлк': 'rayon',
              'Хлопок (матовый)': 'cotton', 'Металлик': 'metallic'}
@@ -46,6 +47,7 @@ class Application:
         self.angle = tk.DoubleVar(value=0.0)
         self.max_stitch = tk.DoubleVar(value=16.0)
         self.fill_mode = tk.StringVar(value='Авто: Гладь + Татами')
+        self.fill_mode.trace_add('write', self._short_angle)
         self.material = tk.StringVar(value='Полиэстер')
         self.fabric = tk.StringVar(value='Фетр тёмный')
         self.skip_bg = tk.BooleanVar(value=True)
@@ -60,6 +62,10 @@ class Application:
         self._layout()
         self.root.protocol('WM_DELETE_WINDOW', self._close)
         self.root.after(100, self._poll)
+    def _short_angle(self, *_):
+        """При выборе короткого режима предложить диагональ 45 градусов."""
+        if self.fill_mode.get() == 'Короткий 45°':
+            self.angle.set(45.0)
     def _theme(self):
         self.root.configure(bg='#1e1e1e')
         style = ttk.Style(self.root)

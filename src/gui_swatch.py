@@ -10,17 +10,21 @@ except ModuleNotFoundError as exc:
     tk = ttk = None
 
 from src.nodes.stitch import Shader
-from src.thread_config import row_spacing, QUALITY_ORDER
+from src.thread_config import (row_spacing, QUALITY_ORDER, SHORT45_LENGTH,
+                               SHORT45_SPACING, SHORT45_PUNCTURE)
 
 
 def render_swatch(thickness, angle, length, density, sheen, puncture, mode, material,
                   quality='fast'):
     """Сформировать 64×64 PPM с действующими настройками нити."""
+    puncture = SHORT45_PUNCTURE if mode == 'short_45' else puncture
     sh = Shader({'sheen': sheen, 'puncture_k': puncture}, thickness, material,
                 silky=quality != 'fast', quality=quality)
     angle = math.radians(angle)
     c, s = math.cos(angle), math.sin(angle)
     gap = row_spacing(thickness, density)
+    if mode == 'short_45':
+        gap, length = thickness * SHORT45_SPACING, thickness * SHORT45_LENGTH
     rgb = bytearray(b'P6\n64 64\n255\n')
     cache = {}
     for y in range(64):
@@ -32,7 +36,7 @@ def render_swatch(thickness, angle, length, density, sheen, puncture, mode, mate
             if abs(v) > max(thickness / 2, sh.style['min_half_px']):
                 rgb.extend((255, 255, 255))
                 continue
-            shift = (row & 1) * 0.5 if mode in ('tatami', 'auto') else 0.0
+            shift = (row & 1) * 0.5 if mode in ('tatami', 'auto', 'short_45') else 0.0
             u = 2 * ((along / length + shift) % 1.0) - 1
             key = (round(u * 12), round(v * 3), row & 3)
             if key not in cache:
