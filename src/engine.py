@@ -81,15 +81,21 @@ def _visible_labels(req, pal, scene):
     idx = min(range(len(pal["palette"])),
               key=lambda i: metric.dist2(color, pal["palette"][i]["rgb"]))
     w, h = req["width"], req["height"]
-    border = list(labels[:w]) + (list(labels[(h - 1) * w:]) if h > 1 else [])
-    for y in range(1, h - 1):
-        border.append(labels[y * w])
-        if w > 1:
-            border.append(labels[y * w + w - 1])
-    visible = [value for value in border if value != 255]
+    border = list(range(w)) + list(range((h - 1) * w, h * w))
+    border.extend(i for y in range(1, h - 1) for i in (y * w, y * w + w - 1))
+    visible = [labels[i] for i in border if labels[i] != 255]
     if visible and visible.count(idx) * 2 <= len(visible):
         return labels
-    return bytearray(255 if value == idx else value for value in labels)
+    todo = [i for i in border if labels[i] == idx]
+    while todo:
+        i = todo.pop()
+        if labels[i] != idx:
+            continue
+        labels[i] = 255
+        y, x = divmod(i, w)
+        todo.extend(yy * w + xx for xx, yy in ((x-1,y), (x+1,y), (x,y-1), (x,y+1))
+                    if 0 <= xx < w and 0 <= yy < h and labels[yy * w + xx] == idx)
+    return labels
 def _studio_render(req, pal, threads, layout, scene, bg, modern=False, quality=None):
     """Ткань, образцы заливки и материал; старый путь вызывается отдельно."""
     labels = _visible_labels(req, pal, scene)
