@@ -78,6 +78,8 @@ def _transparent(labels, threads, layout, style, thickness, samples, material, q
     sh_style, _ = _split_style(style)
     sh = choose_shader(sh_style, thickness, material, quality, shader_style, Shader, True)
     configure_short(sh, layout, SHORT45_PUNCTURE)
+    if hasattr(sh, 'kernel'): sh.kernel.angle = layout.get('angle_deg', 0) * .017453292519943295
+    height_buf = [-1.0] * len(labels) if layout.get('texture_preset') else None
     out = Raster.blank(w, h)
     cache = {}
     active = []
@@ -91,7 +93,8 @@ def _transparent(labels, threads, layout, style, thickness, samples, material, q
         y, x = divmod(i, w)
         sample = fc.sample_at(x + 0.5, y + 0.5, layout) if samples is None else samples.get(i)
         arg = tuple(sample) if sample and isinstance(sh, Shader) else sample
-        px, alpha = layers(sh, _thread_at(label, threads, cache), arg) if sample else (None, 0)
+        thread = _thread_at(label, threads, cache)
+        px, alpha = layers(sh, thread, arg, height_buf, i) if sample else (None, 0)
         if px is not None:
             out.rgb[i * 3:i * 3 + 3] = bytes(px)
             out.alpha[i] = alpha
@@ -103,21 +106,20 @@ def _transparent(labels, threads, layout, style, thickness, samples, material, q
     if quality in ('detailed', 'enhanced') and shader_style == 'macro':
         contact_shadow(out, labels)
     return out
-def _opaque(sh, thread, sample, back, quality):
+def _opaque(sh, thread, sample, back, quality, height_buf=None, index=None):
     """Смешать край стежка с подложкой; старый режим не меняется."""
     if sample is None:
         return back
     if quality is None:
         return sh.shade(thread, tuple(sample)) or back
     arg = tuple(sample) if isinstance(sh, Shader) else sample
-    px, alpha = layers(sh, thread, arg)
+    px, alpha = layers(sh, thread, arg, height_buf, index)
     if px is None:
         return back
     return tuple((px[k] * alpha + back[k] * (255 - alpha) + 127) // 255 for k in range(3))
 def render(labels, threads, layout, style=None, thickness=None,
            bg=(255, 255, 255), fabric_base=None, skip_bg=False, samples=None, material=None,
            quality=None, shader_style='macro'):
-    """Метки + цвета ниток + раскладка -> Raster RGB (без альфы)."""
     bg = _check_rgb(bg)
     w, h = layout["width"], layout["height"]
     _check_labels(labels, w, h)
@@ -128,6 +130,8 @@ def render(labels, threads, layout, style=None, thickness=None,
     sh_style, gap_bg = _split_style(style)
     sh = choose_shader(sh_style, thick, material, quality, shader_style, Shader, False)
     configure_short(sh, layout, SHORT45_PUNCTURE)
+    if hasattr(sh, 'kernel'): sh.kernel.angle = layout.get('angle_deg', 0) * .017453292519943295
+    height_buf = [-1.0] * len(labels) if layout.get('texture_preset') else None
     gap_scale = 1.0 - gap_bg
     gap = tuple(int(bg[i] * gap_scale + 0.5) for i in range(3))
     out = fabric.make(w, h, fabric_base) if fabric_base is not None else Raster.solid(w, h, bg)
@@ -148,13 +152,12 @@ def render(labels, threads, layout, style=None, thickness=None,
             j = (row + x) * 3
             back = gap if fabric_base is None else tuple(int(v * gap_scale + 0.5)
                                                          for v in buf[j:j + 3])
-            px = _opaque(sh, thread, s, back, quality)
+            px = _opaque(sh, thread, s, back, quality, height_buf, row + x)
             buf[j], buf[j + 1], buf[j + 2] = px
     if quality in ('detailed', 'enhanced') and shader_style == 'macro':
         contact_shadow(out, labels)
     return out
 def render_stats(labels, threads, layout, style=None, thickness=None):
-    """Счётчики кадра: пиксели, нитки, просветы, фон (без сборки растра)."""
     w, h = layout["width"], layout["height"]
     _check_labels(labels, w, h)
     sh_style, _gap = _split_style(style)
@@ -175,7 +178,6 @@ def render_stats(labels, threads, layout, style=None, thickness=None):
                 covered += 1
     return {"pixels": w * h, "covered": covered, "gaps": gaps, "bg": bg_n}
 def run(data):
-    """Приём стенда: конверт {"node": "render_fill", ...} -> сводка JSON."""
     try:
         obj = json.loads(bytes(data).decode("utf-8"))
     except (UnicodeDecodeError, TypeError, ValueError):
@@ -200,14 +202,12 @@ def run(data):
     return (json.dumps(summary, ensure_ascii=False, sort_keys=True)
             + "\n").encode("utf-8")
 def _raises(kind, fn):
-    """Вызов обязан дать ChevronError ровно этого вида."""
     try:
         fn()
     except ChevronError as exc:
         return exc.kind == kind
     return False
 def selftest():
-    """Самопроверка: фон, нитка, просвет, отказы, детерминизм."""
     lay = fc.describe(8, 8, thickness=4.0, amplitude=0.0)
     labels, bg_only = bytes([0] * 64), bytes([LABEL_BG] * 64)
     threads, back = [(200, 30, 30), (10, 200, 10)], (10, 20, 30)

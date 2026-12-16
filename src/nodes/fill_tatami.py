@@ -6,7 +6,7 @@ from src.nodes.fills import Sample
 import src.nodes.fill_satin as satin
 from src.thread_config import (row_spacing, SHORT45_LENGTH, SHORT45_SPACING, SHORT45_JITTER,
                                ORGANIC_LENGTH_JITTER, ORGANIC_ANGLE, ORGANIC_LIGHT,
-                               TEXTURE_PRESETS)
+                               TEXTURE_PRESETS, PHYSICAL_PRESETS)
 
 
 def _edge(labels, width, height, index):
@@ -61,15 +61,17 @@ def _interval(row, along, length):
 
 class OrganicSample(satin.FanSample):
     """Образец верхней нити и необязательная нить под ней."""
-    __slots__ = ('under', 'preset')
+    __slots__ = ('under', 'preset', 'adjacent')
 
 
 def _organic_sample(label, row, along, across, layout, length, left, right, column=None):
     """Положение, наклон, яркость и подложенный конец соседнего стежка."""
+    shift = (row & 1) * length * .5 if layout.get('texture_preset') else 0.0
     if column is None:
-        col, start, end = _interval(row, along, length)
+        col, start, end = _interval(row, along + shift, length)
     else:
         col, start, end = column, _boundary(row, column, length), _boundary(row, column + 1, length)
+    start, end = start - shift, end - shift
     joint = start
     start, end = max(left, start), min(right, end + 0.55)
     if end <= start:
@@ -83,7 +85,7 @@ def _organic_sample(label, row, along, across, layout, length, left, right, colu
     k2 = ((row & 255) << 16) ^ (col & 65535)
     sample = OrganicSample(u, v, k1, k2, end - start, pos, 0.0)
     sample.extra = 1.0 + ORGANIC_LIGHT * _noise(row, col, 4)
-    sample.under = None
+    sample.under = sample.adjacent = None
     sample.preset = layout.get('texture_preset')
     if column is None and left < joint and joint <= along < joint + .55:
         sample.under = _organic_sample(label, row, along, across, layout, length,
@@ -91,10 +93,60 @@ def _organic_sample(label, row, along, across, layout, length, left, right, colu
     return sample
 
 
-def shade_layers(shader, color, sample):
+def _packed_sample(label, row, along, across, layout, length, left, right):
+    """Добавить соседний ряд только там, где цилиндры пересекаются."""
+    sample = _organic_sample(label, row, along, across, layout, length, left, right)
+    preset = sample.preset
+    if preset is None:
+        return sample
+    gap = layout['row_gap']
+    offset = across - (row + .5) * gap
+    radius = layout['thickness'] * PHYSICAL_PRESETS[preset][0] / 2
+    if abs(offset) >= gap - radius - .5:
+        neighbor = row + (1 if offset >= 0 else -1)
+        sample.adjacent = _organic_sample(label, neighbor, along, across, layout,
+                                          length, left, right)
+    return sample
+
+
+def _height(sample, width):
+    """Высота приподнятой цилиндрической нити и закруглённых концов."""
+    width_mul, height_mul = PHYSICAL_PRESETS[sample.preset][:2]
+    d = sample.v_px / (width * width_mul / 2)
+    if abs(d) >= 1:
+        return 0.0
+    axial = min(sample.s_px, sample.length_px - sample.s_px)
+    cap = max(.35, min(1.0, (axial + .55) / max(.5, width * .4)))
+    return height_mul * math.sqrt(max(0.0, 1.0 - d * d)) * cap
+
+
+def _physical_layers(shader, color, sample, height_buf, index):
+    """Сопоставить высоты соседних нитей до записи в пиксель."""
+    candidates = [sample, sample.under, sample.adjacent]
+    if sample.adjacent is not None:
+        candidates.append(sample.adjacent.under)
+    heights = sorted(((_height(item, shader.thickness), item) for item in candidates
+                      if item is not None), key=lambda pair: pair[0], reverse=True)
+    if not heights or heights[0][0] <= 0:
+        return None, 0
+    height, top = heights[0]
+    if height_buf is not None:
+        if height < height_buf[index]:
+            return None, 0
+        height_buf[index] = height
+    pixel, alpha = shader.rgba(color, top)
+    if pixel is not None and len(heights) > 1 and heights[1][0] > 0:
+        shadow = 1.0 - .12 * min(1.0, heights[1][0] / height)
+        pixel = tuple(round(c * shadow) for c in pixel)
+    return pixel, alpha
+
+
+def shade_layers(shader, color, sample, height_buf=None, index=None):
     """Верхний конец поверх затемнённого нижнего, только в улучшенной нити."""
     if not isinstance(sample, OrganicSample) or not hasattr(shader, 'kernel'):
         return shader.rgba(color, sample)
+    if sample.preset is not None:
+        return _physical_layers(shader, color, sample, height_buf, index)
     kernel = shader.kernel
     old_mode, old_puncture, old_ply = kernel.short_45, kernel.puncture_k, kernel.ply_k
     style = TEXTURE_PRESETS.get(sample.preset)
@@ -132,8 +184,8 @@ def add_span(out, label, row, points, layout, max_length, labels, width, height)
     left, right = points[0][0] - 0.5, points[-1][0] + 0.5
     for along, index, across in points:
         edge = _border_sample(labels, width, height, index, row, label, max_length)
-        out[index] = edge or _organic_sample(label, row, along, across, layout,
-                                              max_length, left, right)
+        out[index] = edge or _packed_sample(label, row, along, across, layout,
+                                             max_length, left, right)
 
 
 def _boundary_jitter(row, label, far):
@@ -152,7 +204,7 @@ def _short_span(out, label, row, points, layout):
     if right - left < 0.25:
         left, right = points[0][0] - 0.5, points[-1][0] + 0.5
     for along, index, across in points:
-        out[index] = _organic_sample(label, row, along, across, layout, length, left, right)
+        out[index] = _packed_sample(label, row, along, across, layout, length, left, right)
 
 
 def prepare(labels, width, height, layout, max_length=16.0, mode='tatami', density_px=None):
@@ -164,7 +216,7 @@ def prepare(labels, width, height, layout, max_length=16.0, mode='tatami', densi
             raise ChevronError('params.range', 'недопустимая плотность')
         layout = dict(layout, row_gap=row_spacing(layout['thickness'],
                                                   density_px / layout['thickness']))
-    if mode == 'short_45':
+    if mode == 'short_45' or (layout.get('texture_preset') and mode in ('tatami', 'auto')):
         layout = dict(layout, row_gap=layout['thickness'] * SHORT45_SPACING)
     out = {}
     for label, row, points in satin.spans(labels, width, height, layout):
