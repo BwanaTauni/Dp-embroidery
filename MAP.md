@@ -1,4 +1,4 @@
-# MAP v3 | project=chevron-stitch | entry=src/__main__.py | loc=62/80
+# MAP v3 | project=chevron-stitch | entry=src/__main__.py | loc=63/80
 # legend: U=node E=edge A=asset | col2: *=под пломбой -=живой | col5: -> = без договорных стыков (техзона) | bud:- = бюджета нет
 # W0 план: 23 узла и entry отмечены loc=0 (status:planned); entry=src/cli.py станет в W15; nb заполняется по реальным импортам
 # W1: pkg_src=src/__init__.py (метка пакета); entry пока = src/nodes/__init__.py (метка узлов + пропуск цепочки стенда run); src/cli.py — W15
@@ -31,19 +31,19 @@ U encode_png src/nodes/encode_png.py - 164 -> raid:off bud:- entry:no nb:errors,
 U load_image src/nodes/load_image.py - 155 -> raid:off bud:- entry:no nb:errors,decode_png,decode_bmp,decode_ppm
 U svg_path src/nodes/svg_path.py - 250 -> raid:off bud:- entry:no nb:svg_arc,errors
 U svg_arc src/nodes/svg_arc.py - 172 -> raid:off bud:- entry:no nb:errors
-U svg_scene src/nodes/svg_scene.py - 250 -> raid:off bud:- entry:no nb:svg_xform,svg_path,errors
-U svg_xform src/nodes/svg_xform.py - 173 -> raid:off bud:- entry:no nb:errors
-U svg_raster src/nodes/svg_raster.py - 239 -> raid:off bud:- entry:no nb:svg_scene,raster,errors
+U svg_scene src/nodes/svg_scene.py - 250 -> raid:off bud:- entry:no nb:svg_xform,svg_path,errors,svg_paint
+U svg_xform src/nodes/svg_xform.py - 179 -> raid:off bud:- entry:no nb:errors
+U svg_raster src/nodes/svg_raster.py - 238 -> raid:off bud:- entry:no nb:svg_scene,raster,errors,svg_xform
 U catalog src/nodes/catalog.py - 186 -> raid:off bud:- entry:no nb:errors
 U color_metric src/nodes/color_metric.py - 171 -> raid:off bud:- entry:no nb:errors,catalog
 U quantize src/nodes/quantize.py - 192 -> raid:off bud:- entry:no nb:median_cut,color_metric,load_image,errors,raster
 U median_cut src/nodes/median_cut.py - 149 -> raid:off bud:- entry:no nb:errors
 U params src/params.py - 247 -> raid:off bud:- entry:no nb:errors,catalog,studio_params
 U map_threads src/nodes/map_threads.py - 159 -> raid:off bud:- entry:no nb:errors,catalog,color_metric
-U stitch src/nodes/stitch.py - 205 -> raid:off bud:- entry:no nb:errors,materials,thread_config
+U stitch src/nodes/stitch.py - 218 -> raid:off bud:- entry:no nb:errors,materials,thread_config
 U fills src/nodes/fills.py - 165 -> raid:off bud:- entry:no nb:errors
 U fill_chevron src/nodes/fill_chevron.py - 213 -> raid:off bud:- entry:no nb:fills,errors
-U render_fill src/nodes/render_fill.py - 230 -> raid:off bud:- entry:no nb:stitch,fill_chevron,fills,raster,errors,fabric,thread_config
+U render_fill src/nodes/render_fill.py - 244 -> raid:off bud:- entry:no nb:stitch,fill_chevron,fills,raster,errors,fabric,thread_config
 U engine src/engine.py - 229 -> raid:off bud:- entry:no nb:errors,params,textio,raster,resample,catalog,load_image,svg_scene,svg_raster,quantize,map_threads,fill_chevron,render_fill,encode_png,color_metric,fill_tatami,studio_params
 U cli_main src/cli.py - 109 -> raid:off bud:- entry:no nb:engine,textio,errors
 U pkg_src src/__init__.py - 5 -> raid:off bud:- entry:no nb:-
@@ -60,3 +60,4 @@ U fill_satin src/nodes/fill_satin.py - 67 -> raid:off bud:- entry:no nb:errors,f
 U fill_tatami src/nodes/fill_tatami.py - 74 -> raid:off bud:- entry:no nb:errors,fills,fill_satin,thread_config
 U tests_phase4 tests/test_phase4.py - 82 -> raid:off bud:- entry:no nb:engine,fabric,fill_chevron,fill_satin,fill_tatami,materials,errors
 U thread_config src/thread_config.py - 34 -> raid:off bud:- entry:no nb:-
+U svg_paint src/nodes/svg_paint.py - 110 -> raid:off bud:- entry:no nb:errors

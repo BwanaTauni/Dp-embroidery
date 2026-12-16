@@ -90,6 +90,19 @@ class Shader:
             self.cyl.append(h)
             self.spec.append(st["sheen"] * (h ** st["spec_exp"]))
 
+    def coverage(self, sample):
+        """Доля покрытия нити с плавными поперечными и продольными краями."""
+        u = max(-1.0, min(1.0, float(sample[0])))
+        half = self.env[int(round((u + 1.0) * STEPS / 2.0))]
+        if half <= 0:
+            return 0
+        r = abs(float(sample[1])) / half
+        edge = max(0.0, min(1.0, (1.0 - r) / 0.18))
+        tip = max(0.0, min(1.0, (1.0 - abs(u)) / 0.08))
+        edge = edge * edge * (3.0 - 2.0 * edge)
+        tip = tip * tip * (3.0 - 2.0 * tip)
+        return int(round(255 * edge * tip))
+
     def shade(self, color, sample):
         """Цвет пикселя стежка для образца или None (просвет, нити нет)."""
         if not (isinstance(sample, (tuple, list)) and len(sample) >= 4):

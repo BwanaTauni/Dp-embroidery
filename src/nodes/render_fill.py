@@ -59,6 +59,29 @@ def _thread_at(label, threads, cache):
     return cache[label]
 
 
+def _shadow(out):
+    """Собрать мягкую направленную тень и наложить на неё полупрозрачные нити."""
+    w, h = out.width, out.height
+    covered = bytes(out.alpha)
+    shadow = bytearray(w * h)
+    for i, alpha in enumerate(covered):
+        if not alpha:
+            continue
+        y, x = divmod(i, w)
+        for dx, dy, strength in SHADOW_OFFSETS:
+            if x + dx < w and y + dy < h:
+                j = (y + dy) * w + x + dx
+                shadow[j] = max(shadow[j], (strength * alpha + 127) // 255)
+    for i, alpha in enumerate(covered):
+        behind = (shadow[i] * (255 - alpha) + 127) // 255
+        total = alpha + behind
+        if behind and total:
+            j = i * 3
+            for k in range(3):
+                out.rgb[j + k] = (out.rgb[j + k] * alpha + total // 2) // total
+            out.alpha[i] = total
+
+
 def _transparent(labels, threads, layout, style, thickness, samples, material):
     """Прозрачный кадр: нити и мягкая тень справа снизу."""
     w, h = layout['width'], layout['height']
@@ -75,17 +98,8 @@ def _transparent(labels, threads, layout, style, thickness, samples, material):
         px = sh.shade(_thread_at(label, threads, cache), tuple(sample)) if sample else None
         if px is not None:
             out.rgb[i * 3:i * 3 + 3] = bytes(px)
-            out.alpha[i] = 255
-    covered = bytes(out.alpha)
-    for i, alpha in enumerate(covered):
-        if not alpha:
-            continue
-        y, x = divmod(i, w)
-        for dx, dy, strength in SHADOW_OFFSETS:
-            if x + dx < w and y + dy < h:
-                j = (y + dy) * w + x + dx
-                if not covered[j]:
-                    out.alpha[j] = max(out.alpha[j], strength)
+            out.alpha[i] = sh.coverage(tuple(sample))
+    _shadow(out)
     return out
 
 
