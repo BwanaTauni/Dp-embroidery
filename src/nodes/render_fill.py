@@ -86,7 +86,7 @@ def _transparent(labels, threads, layout, style, thickness, samples, material):
     w, h = layout['width'], layout['height']
     labels = fabric.background_labels(labels, w, h)
     sh_style, _ = _split_style(style)
-    sh = Shader(sh_style, thickness, material)
+    sh = Shader(sh_style, thickness, material, silky=True)
     out = Raster.blank(w, h)
     cache = {}
     active = []

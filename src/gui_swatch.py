@@ -10,14 +10,15 @@ except ModuleNotFoundError as exc:
     tk = ttk = None
 
 from src.nodes.stitch import Shader
+from src.thread_config import row_spacing
 
 
 def render_swatch(thickness, angle, length, density, sheen, puncture, mode, material):
     """Сформировать 64×64 PPM с действующими настройками нити."""
-    sh = Shader({'sheen': sheen, 'puncture_k': puncture}, thickness, material)
+    sh = Shader({'sheen': sheen, 'puncture_k': puncture}, thickness, material, silky=True)
     angle = math.radians(angle)
     c, s = math.cos(angle), math.sin(angle)
-    gap = max(0.6, min(2.5, density)) * thickness
+    gap = row_spacing(thickness, density)
     rgb = bytearray(b'P6\n64 64\n255\n')
     cache = {}
     for y in range(64):
@@ -31,9 +32,9 @@ def render_swatch(thickness, angle, length, density, sheen, puncture, mode, mate
                 continue
             shift = (row & 1) * 0.5 if mode in ('tatami', 'auto') else 0.0
             u = 2 * ((along / length + shift) % 1.0) - 1
-            key = (round(u * 16), round(v * 4), row & 3)
+            key = (round(u * 12), round(v * 3), row & 3)
             if key not in cache:
-                sample = (key[0] / 16, key[1] / 4, key[2], key[2], 1.0)
+                sample = (key[0] / 12, key[1] / 3, key[2], key[2], 1.0)
                 color = sh.shade((75, 112, 188), sample)
                 alpha = sh.coverage(sample) if color else 0
                 cache[key] = (bytes(255 - alpha + (channel * alpha + 127) // 255
