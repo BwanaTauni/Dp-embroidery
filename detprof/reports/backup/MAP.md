@@ -48,7 +48,7 @@ U engine src/engine.py - 229 -> raid:off bud:- entry:no nb:errors,params,textio,
 U cli_main src/cli.py - 109 -> raid:off bud:- entry:no nb:engine,textio,errors
 U pkg_src src/__init__.py - 5 -> raid:off bud:- entry:no nb:-
 U entry src/nodes/__init__.py - 14 -> raid:off bud:- entry:no nb:-
-U gui_canvas src/gui_canvas.py - 150 -> raid:off bud:- entry:no nb:-
+U gui_canvas src/gui_canvas.py - 195 -> raid:off bud:- entry:no nb:-
 U gui_palette src/gui_palette.py - 95 -> raid:off bud:- entry:no nb:catalog,entry
 U app src/app.py - 250 -> raid:off bud:- entry:no nb:engine,gui_canvas,gui_palette,gui_swatch
 U gui_main src/__main__.py - 27 -> raid:off bud:- entry:yes nb:cli_main,app

@@ -67,47 +67,120 @@ def run(data):
     return bytes(data)
 
 
-def _candidate_runs(labels, width, height, dx, dy, max_length, best):
-    """Выбрать короткие прямые пролёты по одному из четырёх направлений."""
-    step = math.hypot(dx, dy)
-    for y in range(height):
-        for x in range(width):
-            i = y * width + x
-            label = labels[i]
-            px, py = x - dx, y - dy
-            if label == 255 or (0 <= px < width and 0 <= py < height
-                                and labels[py * width + px] == label):
-                continue
-            run = []
-            xx, yy = x, y
-            while 0 <= xx < width and 0 <= yy < height and labels[yy * width + xx] == label:
-                run.append((xx, yy))
-                xx, yy = xx + dx, yy + dy
-            length = (len(run) - 1) * step + 1.0
-            if length > max_length:
-                continue
-            for pos, (xx, yy) in enumerate(run):
-                index = yy * width + xx
-                if index not in best or length < best[index][0]:
-                    best[index] = (length, pos, dx, dy, step, len(run))
+
+def _distance(labels, width, height):
+    """Расстояние до края области: два прохода восьмисвязной сетки."""
+    dist = [0.0 if value == 255 else float(width + height + 2) for value in labels]
+    for reverse in (False, True):
+        ys = range(height - 1, -1, -1) if reverse else range(height)
+        xs = range(width - 1, -1, -1) if reverse else range(width)
+        offsets = ((1, 0), (0, 1), (1, 1), (-1, 1)) if reverse else (
+            (-1, 0), (0, -1), (-1, -1), (1, -1))
+        for y in ys:
+            for x in xs:
+                i = y * width + x
+                if labels[i] == 255:
+                    continue
+                for dx, dy in offsets:
+                    xx, yy = x + dx, y + dy
+                    step = math.hypot(dx, dy)
+                    if not (0 <= xx < width and 0 <= yy < height):
+                        dist[i] = min(dist[i], step)
+                    elif labels[yy * width + xx] != labels[i]:
+                        dist[i] = min(dist[i], step)
+                    else:
+                        dist[i] = min(dist[i], dist[yy * width + xx] + step)
+    return dist
+
+
+def _gradients(labels, width, height, dist):
+    """Градиент расстояния к краю, нулевой вне данной области."""
+    gradients = {}
+    for i, label in enumerate(labels):
+        if label == 255:
+            continue
+        y, x = divmod(i, width)
+        def at(xx, yy):
+            if 0 <= xx < width and 0 <= yy < height and labels[yy * width + xx] == label:
+                return dist[yy * width + xx]
+            return 0.0
+        gradients[i] = ((at(x + 1, y) - at(x - 1, y)) / 2,
+                        (at(x, y + 1) - at(x, y - 1)) / 2)
+    return gradients
+
+
+def _normals(labels, width, height, gradients):
+    """Непрерывные направления из сглаженного тензора градиентов расстояния."""
+    result = {}
+    for i in gradients:
+        y, x = divmod(i, width)
+        xx = xy = yy = 0.0
+        for dy in range(-2, 3):
+            for dx in range(-2, 3):
+                px, py = x + dx, y + dy
+                if not (0 <= px < width and 0 <= py < height):
+                    continue
+                j = py * width + px
+                if labels[j] != labels[i]:
+                    continue
+                gx, gy = gradients.get(j, (0.0, 0.0))
+                weight = 1.0 / (1 + dx * dx + dy * dy)
+                xx += weight * gx * gx
+                xy += weight * gx * gy
+                yy += weight * gy * gy
+        theta = 0.5 * math.atan2(2.0 * xy, xx - yy)
+        result[i] = (math.cos(theta), math.sin(theta))
+    return result
+
+
+def _ray(labels, width, height, x, y, nx, ny, limit):
+    """Расстояние от центра пикселя до противоположного края области."""
+    label = labels[y * width + x]
+    distance = 0.5
+    while distance <= limit:
+        xx = math.floor(x + 0.5 + nx * distance)
+        yy = math.floor(y + 0.5 + ny * distance)
+        if not (0 <= xx < width and 0 <= yy < height) or labels[yy * width + xx] != label:
+            return distance
+        distance += 0.5
+    return distance
+
+
+def _fan_skew(normals, i, width, height, nx, ny):
+    """Местный изгиб нормали вдоль касательной для асимметрии конуса."""
+    y, x = divmod(i, width)
+    xx, yy = round(x - ny), round(y + nx)
+    if not (0 <= xx < width and 0 <= yy < height):
+        return 0.0
+    other = normals.get(yy * width + xx)
+    if other is None:
+        return 0.0
+    ax, ay = other
+    if ax * nx + ay * ny < 0:
+        ax, ay = -ax, -ay
+    return max(-0.25, min(0.25, 0.5 * ((ax - nx) * -ny + (ay - ny) * nx)))
 
 
 def cross_stroke(labels, width, height, layout, max_length):
-    """Образцы поперечной глади: ближайшие края по четырём локальным направлениям."""
+    """Образцы по нормалям к локальной средней линии узких фигур."""
     if len(labels) != width * height or width < 1 or height < 1:
         raise ChevronError('data.corrupt', 'неверный размер меток')
     if not math.isfinite(max_length) or max_length <= 0:
         raise ChevronError('params.range', 'недопустимая длина стежка')
-    best = {}
-    for dx, dy in ((1, 0), (0, 1), (1, 1), (1, -1)):
-        _candidate_runs(labels, width, height, dx, dy, max_length, best)
+    dist = _distance(labels, width, height)
+    normals = _normals(labels, width, height, _gradients(labels, width, height, dist))
     out = {}
-    for index, (_, pos, dx, dy, step, count) in best.items():
+    for index, (nx, ny) in normals.items():
         y, x = divmod(index, width)
-        across = (-dy * (x + 0.5) + dx * (y + 0.5)) / step
+        left = _ray(labels, width, height, x, y, -nx, -ny, max_length)
+        right = _ray(labels, width, height, x, y, nx, ny, max_length)
+        if left + right > max_length:
+            continue
+        u = max(-1.0, min(1.0, (left - right) / (left + right)))
+        across = -ny * (x + 0.5) + nx * (y + 0.5)
         row = math.floor(across / layout['row_gap'])
-        v = across - (row + 0.5) * layout['row_gap']
-        u = 2.0 * (pos + 0.5) / count - 1.0
+        skew = _fan_skew(normals, index, width, height, nx, ny)
+        v = (across - (row + 0.5) * layout['row_gap']) / (1.0 + skew * u)
         k1 = (row * 2017 + labels[index] * 8191) & 0x7fffff
         out[index] = Sample(u, v, k1, row & 0x7fffff, 1.0)
     return out

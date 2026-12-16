@@ -1,9 +1,9 @@
 {
- "wave": "CODE:src/gui_canvas.py,src/app.py,MAP.md",
- "opened": "2026-12-16T04:45:15+00:00",
+ "wave": "CODE:src/nodes/fill_satin.py,src/nodes/stitch.py,MAP.md",
+ "opened": "2026-12-16T04:50:38+00:00",
  "allow": [
-  "src/gui_canvas.py",
-  "src/app.py",
+  "src/nodes/fill_satin.py",
+  "src/nodes/stitch.py",
   "MAP.md"
  ],
  "snapshot": {
@@ -11,7 +11,7 @@
   ".gitattributes": "1a1dbe176bc233b499d35a57db7513f2941c99ab9759f177830c9149be99005b",
   "AGENT.md": "97bfe61d067d5cda03ed9959c7eb7ebeae1c3b621a5902ceab3222085e5bed00",
   "CONSTITUTION.md": "cbadfe6762a4ce853093226a6d5c9821bdf8804a328a45966bdd67823d612b23",
-  "MAP.md": "8c9a940f640f5cabc888d334fed2d77ab5def8750ee2f17fbf29fec27e568d19",
+  "MAP.md": "b339de4ab38f40156e97d796f5290602cc6a7b99cd9473a0ad8a2e7c80d421ce",
   "README.md": "5c52594ffcc8a8bc3228205ba2e5159fec856ab9cfddf7d7b75ff1e0c8c96f1f",
   "contracts/REGISTRY.json": "55ac182b273897ebeba4771dbaa7b301d35ec6f50a674047cc2d7bc73d0bbddb",
   "demo/MAP.md": "fe291c088be149774ba9a98a2b976ba60de97011ef02628da143989bf8a9ee8b",
@@ -387,11 +387,11 @@
   "src/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "src/__init__.py": "ea91ed380a7a6115d8830258853bcd2b37862fc065642c29785131920c3513cb",
   "src/__main__.py": "7c30a005542e0891c4b57af0a2ae8293dd61ee83730104da2556f5a13f060ca8",
-  "src/app.py": "6d536c801b8bf60138af0c7e51227a4a84ad8a615ce75dd53c75eab2c874820a",
+  "src/app.py": "e8eea564dbeba781395f04d94282e44e940e48ac97ec496eca6ab820e34b455c",
   "src/cli.py": "50a721063e113c01431b5d87dd067a98d72440d1bf0a954a0e9327f40bce974b",
   "src/engine.py": "bfd40b06349b4f428c5bb781de1e9ccdedd5c0b13d2ccdd0d90fe4a3b0f62e1c",
   "src/errors.py": "4b523c98f227978b505da6c41011ae6bcb400c19f05cd80d52729d81549eac3d",
-  "src/gui_canvas.py": "a6ed2ea2a98f5c654a9bf4f0ec7178d3eda0dce2f332d85e1c3047ea7955241b",
+  "src/gui_canvas.py": "e71a74f7130eb7a5bf8c6e6f8dbc43b7538ab2d52036a3047240de2566a2636a",
   "src/gui_palette.py": "2d1169c63fdfad1a9e7e66920104a59c8b91cb5ae01d4b8c1aa009a7275bdccb",
   "src/gui_swatch.py": "ebe6aad778645b871530efb2ad5ee920709f777d11ac6493b4987802abd6d7cc",
   "src/nodes/__init__.py": "41086c8dcb8b570b2cf0fa58b09bf8b5ada9bf2af2492e09a42ba3ce79495fed",
@@ -431,7 +431,7 @@
  },
  "backed": [
   "MAP.md",
-  "src/app.py",
-  "src/gui_canvas.py"
+  "src/nodes/fill_satin.py",
+  "src/nodes/stitch.py"
  ]
 }
