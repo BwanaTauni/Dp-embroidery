@@ -27,6 +27,10 @@ DENSITY_MIN = 0.5
 DENSITY_MAX = 2.0
 SPACING_MIN = 0.6
 SPACING_MAX = 2.5
+DENSE_FACTOR = 0.92
+SILK_JITTER = 0.15
+SILK_SPECULAR = 0.12
+SILK_WARMTH = 4.0
 SHADOW_OFFSETS = ((1, 1, 48), (2, 1, 22), (1, 2, 22), (2, 2, 12))
 CONTOUR_MIN_PIXELS = 48
 CONTOUR_BRIGHTEN = 1.12
@@ -37,7 +41,7 @@ GLINT_STRENGTH = 12.0
 
 def row_spacing(thickness, density):
     """Шаг рядов в пикселях после ограничения физического множителя."""
-    return float(thickness) * max(SPACING_MIN, min(SPACING_MAX, float(density)))
+    return float(thickness) * max(SPACING_MIN, min(SPACING_MAX, float(density) * DENSE_FACTOR))
 
 
 def _over(out, index, color, alpha):

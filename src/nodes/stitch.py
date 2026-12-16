@@ -69,9 +69,10 @@ def _merge_style(style):
 class Shader:
     """Таблицы стежка (по 257 значений) и вычисление цвета пикселя нити."""
 
-    def __init__(self, style=None, thickness_px=3.0, material=None):
+    def __init__(self, style=None, thickness_px=3.0, material=None, silky=False):
         self.style = materials.apply(_merge_style(style), material)
         self.material = material
+        self.silky = silky
         if (isinstance(thickness_px, bool)
                 or not isinstance(thickness_px, (int, float))
                 or not math.isfinite(float(thickness_px))
@@ -90,13 +91,20 @@ class Shader:
             self.cyl.append(h)
             self.spec.append(st["sheen"] * (h ** st["spec_exp"]))
 
+    def _offset(self, sample):
+        """Стабильное небольшое смещение отдельной нити для плотного застила."""
+        v = float(sample[1])
+        if self.silky:
+            v += (2 * h01(sample[2], sample[3]) - 1) * config.SILK_JITTER
+        return v
+
     def coverage(self, sample):
         """Доля покрытия нити с плавными поперечными и продольными краями."""
         u = max(-1.0, min(1.0, float(sample[0])))
         half = self.env[int(round((u + 1.0) * STEPS / 2.0))]
         if half <= 0:
             return 0
-        r = abs(float(sample[1])) / half
+        r = abs(self._offset(sample)) / half
         edge = max(0.0, min(1.0, (1.0 - r) / 0.18))
         tip = max(0.0, min(1.0, (1.0 - abs(u)) / 0.08))
         edge = edge * edge * (3.0 - 2.0 * edge)
@@ -107,7 +115,7 @@ class Shader:
         """Цвет пикселя стежка для образца или None (просвет, нити нет)."""
         if not (isinstance(sample, (tuple, list)) and len(sample) >= 4):
             raise ChevronError("params.invalid", f"образец {sample!r}")
-        u, v = float(sample[0]), float(sample[1])
+        u, v = float(sample[0]), self._offset(sample)
         k1, k2 = int(sample[2]), int(sample[3])
         extra = float(sample[4]) if len(sample) > 4 else 1.0
         u = max(-1.0, min(1.0, u))
@@ -124,13 +132,16 @@ class Shader:
                 * (1.0 + st["fiber_amp"] * (n1 - 0.5))
                 * (1.0 + st["stitch_amp"] * (n2 - 0.5)) * extra)
         spec = self.spec[ih] * dip
+        if self.silky:
+            spec += st["sheen"] * config.SILK_SPECULAR * h * dip
         if self.material == "metallic":
             glint = h01(k1 ^ (iu * 131), k2 ^ (ih * 2017))
             if glint > config.GLINT_THRESHOLD:
                 spec += (glint - config.GLINT_THRESHOLD) * config.GLINT_STRENGTH * h
         out = []
-        for c in _rgb(color):
-            val = int(math.floor(c * base + 255.0 * spec + 0.5))
+        for channel, c in enumerate(_rgb(color)):
+            warmth = config.SILK_WARMTH * (1.0 - r) * (1.0 - channel / 2) if self.silky else 0
+            val = int(math.floor(c * base + 255.0 * spec + warmth + 0.5))
             out.append(0 if val < 0 else 255 if val > 255 else val)
         return tuple(out)
 
