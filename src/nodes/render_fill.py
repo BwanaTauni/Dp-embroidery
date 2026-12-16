@@ -12,12 +12,12 @@ import src.nodes.fills as fills
 from src.nodes.fills import Sample
 from src.nodes.stitch import Shader
 from src.raster import Raster
-from src.thread_config import SHADOW_OFFSETS, QUALITY_PRESETS, contour
+from src.thread_config import (SHADOW_OFFSETS, QUALITY_PRESETS, contour, choose_shader,
+                               contact_shadow)
 
 NODE = "render_fill"
 LABEL_BG = 255
 GAP_BG = 0.30
-
 
 def _check_rgb(color):
     """Цвет (r, g, b): три целых 0..255 -> кортеж; иначе params.invalid."""
@@ -26,16 +26,12 @@ def _check_rgb(color):
     if not ok:
         raise ChevronError("params.invalid", f"цвет {color!r}")
     return (color[0], color[1], color[2])
-
-
 def _check_labels(labels, width, height):
     """Метки: последовательность байтов длиной width * height."""
     if len(labels) != width * height:
         raise ChevronError("data.corrupt",
                            f"метки {len(labels)} != {width * height}")
     return labels
-
-
 def _split_style(style):
     """Стиль -> (стиль для шейдера, gap_bg): ключи фона шейдеру не нужны."""
     if style is None:
@@ -48,8 +44,6 @@ def _split_style(style):
         raise ChevronError("params.range", f"gap_bg={gap!r}")
     rest = {k: v for k, v in style.items() if k not in ("gap_bg", "gap_thread")}
     return rest, float(gap)
-
-
 def _thread_at(label, threads, cache):
     """Цвет потока для метки; кэш по метке, отказ на неизвестной метке."""
     if label not in cache:
@@ -57,7 +51,6 @@ def _thread_at(label, threads, cache):
             raise ChevronError("data.corrupt", f"метка {label} вне палитры")
         cache[label] = _check_rgb(threads[label])
     return cache[label]
-
 def _shadow(out, active, quality=None):
     """Наложить нити на направленную тень, посещая только занятые пиксели."""
     w, h = out.width, out.height
@@ -79,12 +72,13 @@ def _shadow(out, active, quality=None):
             for k in range(3):
                 out.rgb[j + k] = (out.rgb[j + k] * alpha + total // 2) // total
             out.alpha[i] = total
-def _transparent(labels, threads, layout, style, thickness, samples, material, quality):
+def _transparent(labels, threads, layout, style, thickness, samples, material, quality,
+                 shader_style):
     """Прозрачный кадр: нити и мягкая тень справа снизу."""
     w, h = layout['width'], layout['height']
     labels = fabric.background_labels(labels, w, h)
     sh_style, _ = _split_style(style)
-    sh = Shader(sh_style, thickness, material, silky=quality != "fast", quality=quality)
+    sh = choose_shader(sh_style, thickness, material, quality, shader_style, Shader, True)
     out = Raster.blank(w, h)
     cache = {}
     active = []
@@ -97,8 +91,8 @@ def _transparent(labels, threads, layout, style, thickness, samples, material, q
             continue
         y, x = divmod(i, w)
         sample = fc.sample_at(x + 0.5, y + 0.5, layout) if samples is None else samples.get(i)
-        px, alpha = (sh.rgba(_thread_at(label, threads, cache), tuple(sample))
-                     if sample else (None, 0))
+        arg = tuple(sample) if sample and isinstance(sh, Shader) else sample
+        px, alpha = sh.rgba(_thread_at(label, threads, cache), arg) if sample else (None, 0)
         if px is not None:
             out.rgb[i * 3:i * 3 + 3] = bytes(px)
             out.alpha[i] = alpha
@@ -107,6 +101,8 @@ def _transparent(labels, threads, layout, style, thickness, samples, material, q
     _shadow(out, active, quality)
     if samples is not None:
         contour(out, labels, threads, sh, _thread_at)
+    if quality in ('detailed', 'enhanced') and shader_style == 'macro':
+        contact_shadow(out, labels)
     return out
 def _opaque(sh, thread, sample, back, quality):
     """Смешать край стежка с подложкой; старый режим не меняется."""
@@ -114,22 +110,24 @@ def _opaque(sh, thread, sample, back, quality):
         return back
     if quality is None:
         return sh.shade(thread, tuple(sample)) or back
-    px, alpha = sh.rgba(thread, tuple(sample))
+    arg = tuple(sample) if isinstance(sh, Shader) else sample
+    px, alpha = sh.rgba(thread, arg)
     if px is None:
         return back
     return tuple((px[k] * alpha + back[k] * (255 - alpha) + 127) // 255 for k in range(3))
 def render(labels, threads, layout, style=None, thickness=None,
            bg=(255, 255, 255), fabric_base=None, skip_bg=False, samples=None, material=None,
-           quality=None):
+           quality=None, shader_style='macro'):
     """Метки + цвета ниток + раскладка -> Raster RGB (без альфы)."""
     bg = _check_rgb(bg)
     w, h = layout["width"], layout["height"]
     _check_labels(labels, w, h)
     thick = layout["thickness"] if thickness is None else thickness
     if skip_bg:
-        return _transparent(labels, threads, layout, style, thick, samples, material, quality)
+        return _transparent(labels, threads, layout, style, thick, samples, material, quality,
+                            shader_style)
     sh_style, gap_bg = _split_style(style)
-    sh = Shader(sh_style, thick, material, quality=quality)
+    sh = choose_shader(sh_style, thick, material, quality, shader_style, Shader, False)
     gap_scale = 1.0 - gap_bg
     gap = tuple(int(bg[i] * gap_scale + 0.5) for i in range(3))
     out = fabric.make(w, h, fabric_base) if fabric_base is not None else Raster.solid(w, h, bg)
@@ -152,6 +150,8 @@ def render(labels, threads, layout, style=None, thickness=None,
                                                          for v in buf[j:j + 3])
             px = _opaque(sh, thread, s, back, quality)
             buf[j], buf[j + 1], buf[j + 2] = px
+    if quality in ('detailed', 'enhanced') and shader_style == 'macro':
+        contact_shadow(out, labels)
     return out
 def render_stats(labels, threads, layout, style=None, thickness=None):
     """Счётчики кадра: пиксели, нитки, просветы, фон (без сборки растра)."""

@@ -86,3 +86,81 @@ def contour(out, labels, threads, shader, thread_at):
         alpha = shader.coverage(sample) if pixel else 0
         if alpha:
             _over(out, index, pixel, alpha)
+
+
+class MacroShader:
+    """Соединяет прежние образцы с калиброванной макронитью."""
+
+    def __init__(self, style, thickness, material, quality):
+        from src.nodes.stitch_macro import StitchKernel, _BASE, _PRESETS
+        settings = dict(_BASE)
+        settings.update(_PRESETS.get(material, {}))
+        if style:
+            settings['gloss'] *= style.get('sheen', .22) / .22
+            settings['puncture_k'] *= style.get('puncture_k', .35) / .35
+        self.kernel = StitchKernel(settings, width=thickness, quality=quality)
+        self.quality, self.thickness = quality, thickness
+
+    def _sample(self, source, across=0.0, along=0.0):
+        """Преобразовать вдоль/поперёк в координаты калиброванного ядра."""
+        from src.nodes.stitch_macro import Sample
+        u, v, k1, k2 = source[:4]
+        length = getattr(source, 'length_px', 16.0)
+        position = getattr(source, 's_px', (u + 1) * length / 2) + along
+        axial = min(position, length - position)
+        sample = Sample((v + across) * 2 / self.thickness, max(0.0, axial), k1, k2,
+                        taper_bias=getattr(source, 'taper_bias', 0.0))
+        sample.s_px, sample.length_px, sample.axial = position, length, axial
+        return sample
+
+    def rgba(self, color, source):
+        """Адаптивно сгладить край и прокол четырьмя подточками."""
+        sample = self._sample(source)
+        near_edge = abs(sample.u) >= 0.65 or sample.axial < 2.0
+        offsets = ((-.25, -.25), (.25, -.25), (-.25, .25), (.25, .25))
+        offsets = offsets if self.quality == 'enhanced' and near_edge else ((0.0, 0.0),)
+        sums, total = [0, 0, 0], 0.0
+        for dx, dy in offsets:
+            sample = self._sample(source, dx, dy)
+            px = self.kernel.shade(sample, color)
+            if px is None:
+                continue
+            alpha = sample.alpha
+            total += alpha
+            for k in range(3):
+                sums[k] += px[k] * alpha
+        if total <= 0:
+            return None, 0
+        return tuple(round(value / total) for value in sums), round(255 * total / len(offsets))
+
+    def shade(self, color, source):
+        return self.rgba(color, source)[0]
+
+    def coverage(self, source):
+        return self.rgba((255, 255, 255), source)[1]
+
+
+def choose_shader(style, thickness, material, quality, shader_style, classic, silky):
+    """Fast и classic сохраняют прежний шейдер; остальные режимы — макронить."""
+    if shader_style not in ('classic', 'macro'):
+        raise ValueError('неизвестный стиль нити')
+    if quality in ('detailed', 'enhanced') and shader_style == 'macro':
+        return MacroShader(style, thickness, material, quality)
+    return classic(style, thickness, material, silky=silky and quality != 'fast', quality=quality)
+
+
+def contact_shadow(out, labels):
+    """Контактная тень у границ соседних меток; порядок слоёв оценивается по меткам."""
+    w, h = out.width, out.height
+    for y in range(h):
+        for x in range(w):
+            i = y * w + x
+            if labels[i] == 255 or out.alpha is not None and not out.alpha[i]:
+                continue
+            neighbors = ((x - 1, y), (x, y - 1))
+            if not any(0 <= xx < w and 0 <= yy < h and labels[yy * w + xx] != 255
+                       and labels[yy * w + xx] != labels[i] for xx, yy in neighbors):
+                continue
+            j = 3 * i
+            for k in range(3):
+                out.rgb[j + k] = int(out.rgb[j + k] * 0.84 + 0.5)
