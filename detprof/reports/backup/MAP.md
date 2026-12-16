@@ -63,3 +63,4 @@ U thread_config src/thread_config.py - 175 -> raid:off bud:- entry:no nb:stitch_
 U svg_paint src/nodes/svg_paint.py - 110 -> raid:off bud:- entry:no nb:errors
 U gui_swatch src/gui_swatch.py - 106 -> raid:off bud:- entry:no nb:stitch,thread_config
 U stitch_macro src/nodes/stitch_macro.py - 250 -> raid:off bud:- entry:no nb:-
+U tests_organic tests/test_organic_fill.py - 73 -> raid:off bud:- entry:no nb:entry,fill_chevron,fill_tatami,stitch,thread_config
