@@ -1,7 +1,7 @@
 """Сборка кадра из образцов стежков и цветов нитей."""
 from __future__ import annotations
-import base64
-import hashlib
+import base64, hashlib
+from array import array
 import json
 from src.errors import EXIT_OK, ChevronError
 import src.nodes.fabric as fabric
@@ -79,7 +79,7 @@ def _transparent(labels, threads, layout, style, thickness, samples, material, q
     sh = choose_shader(sh_style, thickness, material, quality, shader_style, Shader, True)
     configure_short(sh, layout, SHORT45_PUNCTURE)
     if hasattr(sh, 'kernel'): sh.kernel.angle = layout.get('angle_deg', 0) * .017453292519943295
-    height_buf = [-1.0] * len(labels) if layout.get('texture_preset') else None
+    height_buf = array('f', [-1.0]) * len(labels) if layout.get('texture_preset') else None
     out = Raster.blank(w, h)
     cache = {}
     active = []
@@ -131,7 +131,7 @@ def render(labels, threads, layout, style=None, thickness=None,
     sh = choose_shader(sh_style, thick, material, quality, shader_style, Shader, False)
     configure_short(sh, layout, SHORT45_PUNCTURE)
     if hasattr(sh, 'kernel'): sh.kernel.angle = layout.get('angle_deg', 0) * .017453292519943295
-    height_buf = [-1.0] * len(labels) if layout.get('texture_preset') else None
+    height_buf = array('f', [-1.0]) * len(labels) if layout.get('texture_preset') else None
     gap_scale = 1.0 - gap_bg
     gap = tuple(int(bg[i] * gap_scale + 0.5) for i in range(3))
     out = fabric.make(w, h, fabric_base) if fabric_base is not None else Raster.solid(w, h, bg)
