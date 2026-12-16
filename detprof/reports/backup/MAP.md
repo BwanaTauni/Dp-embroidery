@@ -38,7 +38,7 @@ U catalog src/nodes/catalog.py - 186 -> raid:off bud:- entry:no nb:errors
 U color_metric src/nodes/color_metric.py - 171 -> raid:off bud:- entry:no nb:errors,catalog
 U quantize src/nodes/quantize.py - 192 -> raid:off bud:- entry:no nb:median_cut,color_metric,load_image,errors,raster
 U median_cut src/nodes/median_cut.py - 149 -> raid:off bud:- entry:no nb:errors
-U params src/params.py - 247 -> raid:off bud:- entry:no nb:errors,catalog,studio_params
+U params src/params.py - 246 -> raid:off bud:- entry:no nb:errors,catalog,studio_params,thread_config
 U map_threads src/nodes/map_threads.py - 159 -> raid:off bud:- entry:no nb:errors,catalog,color_metric
 U stitch src/nodes/stitch.py - 242 -> raid:off bud:- entry:no nb:errors,materials,thread_config
 U fills src/nodes/fills.py - 165 -> raid:off bud:- entry:no nb:errors
