@@ -73,3 +73,4 @@ U preview_macro tools/preview_macro_matrix.py - 120 -> raid:off bud:- entry:no n
 U tests_physics tests/test_phase17_physics.py - 72 -> raid:off bud:- entry:no nb:physical_config,thread_config,entry,fill_chevron,fill_tatami,preview_macro,catalog_art
 U emblem_shapes tools/emblem_shapes.py - 169 -> raid:off bud:- entry:no nb:catalog_art
 U preview_emblems tools/preview_emblem_variants.py - 85 -> raid:off bud:- entry:no nb:raster,fill_chevron,fill_tatami,render_fill,encode_png,catalog_art,emblem_shapes
+U tests_emblems tests/test_emblem_variants.py - 44 -> raid:off bud:- entry:no nb:raster,emblem_shapes,preview_emblems
