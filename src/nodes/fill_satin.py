@@ -3,6 +3,7 @@ import math
 
 from src.errors import ChevronError
 from src.nodes.fills import Sample
+from src.nodes.stitch_macro import _end_jitter
 
 
 def spans(labels, width, height, layout):
@@ -189,6 +190,18 @@ def _fan_skew(normals, i, width, height, nx, ny):
     return max(-0.25, min(0.25, 0.5 * ((ax - nx) * -ny + (ay - ny) * nx)))
 
 
+class FanSample(Sample):
+    """Образец с геометрией концов и веерным сужением для макронити."""
+    __slots__ = ('taper_bias', 'length_px', 's_px', 'near_jitter', 'far_jitter')
+
+    def __init__(self, u, v, k1, k2, length, position, skew):
+        super().__init__(u, v, k1, k2, 1.0)
+        self.taper_bias = max(-0.35, min(0.35, skew * 1.4))
+        self.length_px, self.s_px = length, position
+        self.near_jitter = max(-0.8, min(0.8, _end_jitter(k1, k2, False)))
+        self.far_jitter = max(-0.8, min(0.8, _end_jitter(k1, k2, True)))
+
+
 def cross_stroke(labels, width, height, layout, max_length):
     """Образцы по нормалям к локальной средней линии узких фигур."""
     if len(labels) != width * height or width < 1 or height < 1:
@@ -211,5 +224,5 @@ def cross_stroke(labels, width, height, layout, max_length):
         skew = _fan_skew(normals, index, width, height, nx, ny)
         v = (across - (row + 0.5) * layout['row_gap']) / (1.0 + skew * u)
         k1 = (row * 2017 + labels[index] * 8191) & 0x7fffff
-        out[index] = Sample(u, v, k1, row & 0x7fffff, 1.0)
+        out[index] = FanSample(u, v, k1, row & 0x7fffff, left + right, left, skew)
     return out
