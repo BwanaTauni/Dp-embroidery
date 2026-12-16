@@ -50,7 +50,7 @@ U pkg_src src/__init__.py - 5 -> raid:off bud:- entry:no nb:-
 U entry src/nodes/__init__.py - 14 -> raid:off bud:- entry:no nb:-
 U gui_canvas src/gui_canvas.py - 236 -> raid:off bud:- entry:no nb:gui_swatch
 U gui_palette src/gui_palette.py - 95 -> raid:off bud:- entry:no nb:catalog,entry
-U app src/app.py - 232 -> raid:off bud:- entry:no nb:engine,gui_canvas,gui_palette,gui_swatch
+U app src/app.py - 238 -> raid:off bud:- entry:no nb:engine,gui_canvas,gui_palette,gui_swatch
 U gui_main src/__main__.py - 27 -> raid:off bud:- entry:yes nb:cli_main,app
 U tests_controls tests/test_stitch_controls.py - 129 -> raid:off bud:- entry:no nb:app,engine,params,errors
 U studio_params src/studio_params.py - 29 -> raid:off bud:- entry:no nb:errors
@@ -61,5 +61,5 @@ U fill_tatami src/nodes/fill_tatami.py - 110 -> raid:off bud:- entry:no nb:error
 U tests_phase4 tests/test_phase4.py - 82 -> raid:off bud:- entry:no nb:engine,fabric,fill_chevron,fill_satin,fill_tatami,materials,errors
 U thread_config src/thread_config.py - 170 -> raid:off bud:- entry:no nb:stitch_macro
 U svg_paint src/nodes/svg_paint.py - 110 -> raid:off bud:- entry:no nb:errors
-U gui_swatch src/gui_swatch.py - 102 -> raid:off bud:- entry:no nb:stitch,thread_config
+U gui_swatch src/gui_swatch.py - 106 -> raid:off bud:- entry:no nb:stitch,thread_config
 U stitch_macro src/nodes/stitch_macro.py - 250 -> raid:off bud:- entry:no nb:-

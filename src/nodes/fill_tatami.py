@@ -4,7 +4,8 @@ import math
 from src.errors import ChevronError
 from src.nodes.fills import Sample
 import src.nodes.fill_satin as satin
-from src.thread_config import (row_spacing, SHORT45_LENGTH, SHORT45_SPACING, SHORT45_JITTER)
+from src.thread_config import (row_spacing, SHORT45_LENGTH, SHORT45_SPACING, SHORT45_JITTER,
+                               ORGANIC_LENGTH_JITTER, ORGANIC_ANGLE, ORGANIC_LIGHT)
 
 
 def _edge(labels, width, height, index):
@@ -33,22 +34,57 @@ def _border_sample(labels, width, height, index, row, label, max_length):
                   index & 0x7fffff, 1.0)
 
 
+def _noise(row, col, salt=0):
+    """Устойчивое число от минус единицы до единицы для стежка."""
+    value = (row * 73856093 ^ col * 19349663 ^ salt * 83492791) & 0xffffffff
+    value = ((value ^ (value >> 16)) * 0x7feb352d) & 0xffffffff
+    value = ((value ^ (value >> 15)) * 0x846ca68b) & 0xffffffff
+    return 2.0 * (value ^ (value >> 16)) / 0xffffffff - 1.0
+
+
+def _boundary(row, col, length):
+    """Соседние отрезки используют одну общую смещённую границу."""
+    phase = 0.5 * _noise(row, 0, 1)
+    return length * (col + phase + ORGANIC_LENGTH_JITTER * 0.5 * _noise(row, col, 2))
+
+
+def _interval(row, along, length):
+    """Найти непрерывный отрезок без пропусков и наложений."""
+    col = math.floor(along / length - 0.5 * _noise(row, 0, 1))
+    if along < _boundary(row, col, length):
+        col -= 1
+    elif along >= _boundary(row, col + 1, length):
+        col += 1
+    return col, _boundary(row, col, length), _boundary(row, col + 1, length)
+
+
+def _organic_sample(label, row, along, across, layout, length, left, right):
+    """Положение, слабый наклон и яркость отдельного стежка."""
+    col, start, end = _interval(row, along, length)
+    start, end = max(left, start), min(right, end)
+    if end <= start:
+        start = max(left, min(along, right - 0.001))
+        end = min(right, start + length)
+    pos = max(0.0, min(end - start, along - start))
+    u = 2 * pos / (end - start) - 1
+    tilt = math.tan(math.radians(ORGANIC_ANGLE * _noise(row, col, 3)))
+    v = across - (row + 0.5) * layout['row_gap'] - tilt * (along - (start + end) / 2)
+    k1 = (row * 2017 + col * 131 + label * 8191) & 0x7fffff
+    k2 = ((row & 255) << 16) ^ (col & 65535)
+    sample = satin.FanSample(u, v, k1, k2, end - start, pos, 0.0)
+    sample.extra = 1.0 + ORGANIC_LIGHT * _noise(row, col, 4)
+    return sample
+
+
 def add_span(out, label, row, points, layout, max_length, labels, width, height):
-    """Непрерывные прямые ряды, соседние ряды сдвинуты на полстежка."""
+    """Неровные ряды татами с прежним проходом по кромке."""
     if max_length <= 0 or not math.isfinite(max_length):
         raise ChevronError('params.range', 'недопустимая длина стежка')
+    left, right = points[0][0] - 0.5, points[-1][0] + 0.5
     for along, index, across in points:
         edge = _border_sample(labels, width, height, index, row, label, max_length)
-        if edge is not None:
-            out[index] = edge
-            continue
-        pos = along / max_length + (row & 1) * 0.5
-        tile = math.floor(pos)
-        u = 2 * (pos - tile) - 1
-        v = across - (row + 0.5) * layout['row_gap']
-        k1 = (row * 2017 + tile * 131 + label * 8191) & 0x7fffff
-        k2 = ((row & 255) << 16) ^ (tile & 65535)
-        out[index] = Sample(u, v, k1, k2, 1.0)
+        out[index] = edge or _organic_sample(label, row, along, across, layout,
+                                              max_length, left, right)
 
 
 def _boundary_jitter(row, label, far):
@@ -65,20 +101,8 @@ def _short_span(out, label, row, points, layout):
     right = points[-1][0] + 0.5 + _boundary_jitter(row, label, True)
     if right - left < 0.25:
         left, right = points[0][0] - 0.5, points[-1][0] + 0.5
-    shift = (row & 1) * length * 0.5
     for along, index, across in points:
-        tile = math.floor((along + shift) / length)
-        start = max(left, tile * length - shift)
-        end = min(right, (tile + 1) * length - shift)
-        if end <= start:
-            start = max(left, min(along, right - 0.25))
-            end = min(right, start + length)
-        pos = max(0.0, min(end - start, along - start))
-        u = 2 * pos / (end - start) - 1
-        v = across - (row + 0.5) * layout['row_gap']
-        k1 = (row * 2017 + tile * 131 + label * 8191) & 0x7fffff
-        k2 = ((row & 255) << 16) ^ (tile & 65535)
-        out[index] = satin.FanSample(u, v, k1, k2, end - start, pos, 0.0)
+        out[index] = _organic_sample(label, row, along, across, layout, length, left, right)
 
 
 def prepare(labels, width, height, layout, max_length=16.0, mode='tatami', density_px=None):

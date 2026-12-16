@@ -38,6 +38,9 @@ SHORT45_LENGTH = 2.0
 SHORT45_SPACING = 0.78
 SHORT45_JITTER = 0.65
 SHORT45_PUNCTURE = 0.25
+ORGANIC_LENGTH_JITTER = 0.30
+ORGANIC_ANGLE = 1.8
+ORGANIC_LIGHT = 0.06
 SILK_JITTER = 0.15
 SILK_SPECULAR = 0.12
 SILK_WARMTH = 4.0
@@ -135,7 +138,9 @@ class MacroShader:
                 sums[k] += px[k] * alpha
         if total <= 0:
             return None, 0
-        return tuple(round(value / total) for value in sums), round(255 * total / len(offsets))
+        brightness = getattr(source, 'extra', 1.0)
+        return (tuple(max(0, min(255, round(value / total * brightness))) for value in sums),
+                round(255 * total / len(offsets)))
 
     def shade(self, color, source):
         return self.rgba(color, source)[0]
