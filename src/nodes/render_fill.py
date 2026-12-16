@@ -1,6 +1,5 @@
 """Сборка кадра из образцов стежков и цветов нитей."""
 from __future__ import annotations
-
 import base64
 import hashlib
 import json
@@ -14,6 +13,7 @@ from src.raster import Raster
 from src.thread_config import (SHADOW_OFFSETS, QUALITY_PRESETS, contour, choose_shader,
                                contact_shadow, SHORT45_PUNCTURE)
 from src.nodes.stitch_macro import configure_short
+from src.nodes.fill_tatami import shade_layers as layers
 NODE = "render_fill"
 LABEL_BG = 255
 GAP_BG = 0.30
@@ -91,7 +91,7 @@ def _transparent(labels, threads, layout, style, thickness, samples, material, q
         y, x = divmod(i, w)
         sample = fc.sample_at(x + 0.5, y + 0.5, layout) if samples is None else samples.get(i)
         arg = tuple(sample) if sample and isinstance(sh, Shader) else sample
-        px, alpha = sh.rgba(_thread_at(label, threads, cache), arg) if sample else (None, 0)
+        px, alpha = layers(sh, _thread_at(label, threads, cache), arg) if sample else (None, 0)
         if px is not None:
             out.rgb[i * 3:i * 3 + 3] = bytes(px)
             out.alpha[i] = alpha
@@ -110,7 +110,7 @@ def _opaque(sh, thread, sample, back, quality):
     if quality is None:
         return sh.shade(thread, tuple(sample)) or back
     arg = tuple(sample) if isinstance(sh, Shader) else sample
-    px, alpha = sh.rgba(thread, arg)
+    px, alpha = layers(sh, thread, arg)
     if px is None:
         return back
     return tuple((px[k] * alpha + back[k] * (255 - alpha) + 127) // 255 for k in range(3))

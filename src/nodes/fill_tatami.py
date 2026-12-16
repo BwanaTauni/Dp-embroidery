@@ -58,10 +58,19 @@ def _interval(row, along, length):
     return col, _boundary(row, col, length), _boundary(row, col + 1, length)
 
 
-def _organic_sample(label, row, along, across, layout, length, left, right):
-    """Положение, слабый наклон и яркость отдельного стежка."""
-    col, start, end = _interval(row, along, length)
-    start, end = max(left, start), min(right, end)
+class OrganicSample(satin.FanSample):
+    """Образец верхней нити и необязательная нить под ней."""
+    __slots__ = ('under',)
+
+
+def _organic_sample(label, row, along, across, layout, length, left, right, column=None):
+    """Положение, наклон, яркость и подложенный конец соседнего стежка."""
+    if column is None:
+        col, start, end = _interval(row, along, length)
+    else:
+        col, start, end = column, _boundary(row, column, length), _boundary(row, column + 1, length)
+    joint = start
+    start, end = max(left, start), min(right, end + 0.55)
     if end <= start:
         start = max(left, min(along, right - 0.001))
         end = min(right, start + length)
@@ -71,9 +80,42 @@ def _organic_sample(label, row, along, across, layout, length, left, right):
     v = across - (row + 0.5) * layout['row_gap'] - tilt * (along - (start + end) / 2)
     k1 = (row * 2017 + col * 131 + label * 8191) & 0x7fffff
     k2 = ((row & 255) << 16) ^ (col & 65535)
-    sample = satin.FanSample(u, v, k1, k2, end - start, pos, 0.0)
+    sample = OrganicSample(u, v, k1, k2, end - start, pos, 0.0)
     sample.extra = 1.0 + ORGANIC_LIGHT * _noise(row, col, 4)
+    sample.under = None
+    if column is None and left < joint and joint <= along < joint + .55:
+        sample.under = _organic_sample(label, row, along, across, layout, length,
+                                        left, right, col - 1)
     return sample
+
+
+def shade_layers(shader, color, sample):
+    """Верхний конец поверх затемнённого нижнего, только в улучшенной нити."""
+    if not isinstance(sample, OrganicSample) or not hasattr(shader, 'kernel'):
+        return shader.rgba(color, sample)
+    kernel = shader.kernel
+    old_mode, old_puncture = kernel.short_45, kernel.puncture_k
+    kernel.short_45, kernel.puncture_k = True, .72
+    try:
+        top, alpha = shader.rgba(color, sample)
+        if sample.under is None:
+            return top, alpha
+        bottom, lower = shader.rgba(color, sample.under)
+        if bottom is None or not lower:
+            return top, alpha
+        if top is None:
+            return bottom, lower
+        shadow = .80 + .20 * min(1.0, sample.s_px / .55)
+        top = tuple(round(c * shadow) for c in top)
+        behind = (lower * (255 - alpha) + 127) // 255
+        total = alpha + behind
+        if not total:
+            return None, 0
+        rgb = tuple((top[k] * alpha + int(bottom[k] * .78) * behind + total // 2) // total
+                    for k in range(3))
+        return rgb, total
+    finally:
+        kernel.short_45, kernel.puncture_k = old_mode, old_puncture
 
 
 def add_span(out, label, row, points, layout, max_length, labels, width, height):
