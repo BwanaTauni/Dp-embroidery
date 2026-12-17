@@ -1,5 +1,6 @@
 """Непрерывная поперечная фаза гладьевых стежков на связных ветвях."""
 from collections import deque
+import math
 
 ALIGNMENT = .5
 
@@ -78,13 +79,78 @@ def _solve(graph, component):
     return phase
 
 
-def integrate(labels, width, height, normals):
+
+def _hole(component, width):
+    """Найти единственное замкнутое отверстие связной ветви."""
+    points = {(i % width, i // width) for i in component}
+    xs, ys = zip(*points)
+    x0, x1, y0, y1 = min(xs)-1, max(xs)+1, min(ys)-1, max(ys)+1
+    visited = set(points)
+    def flood(start):
+        queue, region = deque([start]), []
+        visited.add(start)
+        while queue:
+            x, y = queue.popleft()
+            region.append((x, y))
+            for xx, yy in ((x+1, y), (x-1, y), (x, y+1), (x, y-1)):
+                if x0 <= xx <= x1 and y0 <= yy <= y1 and (xx, yy) not in visited:
+                    visited.add((xx, yy))
+                    queue.append((xx, yy))
+        return region
+    flood((x0, y0))
+    holes = []
+    for y in range(y0+1, y1):
+        for x in range(x0+1, x1):
+            if (x, y) not in visited:
+                holes.append(flood((x, y)))
+                if len(holes) > 1:
+                    return None
+    if not holes:
+        return None
+    hole = holes[0]
+    return sum(x for x, _ in hole)/len(hole), sum(y for _, y in hole)/len(hole)
+
+
+def _cycle(component, width, normals, spacing):
+    """Периодическая фаза замкнутой ветви с измеренной длиной средней линии."""
+    center = _hole(component, width)
+    if center is None:
+        return None
+    cx, cy = center
+    bins, count = [0.0]*360, [0]*360
+    for i in component:
+        x, y = i % width-cx, i // width-cy
+        k = int((math.atan2(y, x) % math.tau)*360/math.tau) % 360
+        bins[k] += math.hypot(x, y)
+        count[k] += 1
+    if sum(v > 0 for v in count) < 90:
+        return None
+    mean = sum(bins)/len(component)
+    radii = [bins[k]/count[k] if count[k] else mean for k in range(360)]
+    arc = [0.0]
+    for k in range(360):
+        a, b = radii[k], radii[(k+1) % 360]
+        arc.append(arc[-1] + math.hypot(b-a, (a+b)*math.pi/360))
+    period = max(1, round(arc[-1]/spacing))*spacing
+    seed = component[0]
+    nx, ny = normals[seed]
+    sign = 1 if nx*(seed % width-cx)+ny*(seed // width-cy) >= 0 else -1
+    result = {}
+    for i in component:
+        angle = (math.atan2(i // width-cy, i % width-cx) % math.tau)*360/math.tau
+        k = int(angle) % 360
+        value = arc[k] + (arc[k+1]-arc[k])*(angle-k)
+        result[i] = sign*value*period/arc[-1]
+    return result
+
+def integrate(labels, width, height, normals, spacing=None):
     """Фаза по касательной: отдельно по цветам и несовместимым ветвям."""
     oriented, components = _oriented(normals, labels, width, height)
     graph = _edges(oriented, labels, width, height)
     result = {}
     for component in components:
-        result.update(_solve(graph, component))
+        loop = _cycle(component, width, oriented, spacing) if spacing else None
+        result.update(loop if loop is not None else _solve(graph, component))
     return result
 
 

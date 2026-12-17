@@ -30,11 +30,9 @@ def spans(labels, width, height, layout):
                 start = i
         yield label, row, points[start:]
 
-
 def span_width(points):
     """Длина связного пролёта от края до края в пикселях."""
     return points[-1][0] - points[0][0] + 1.0
-
 
 def add_span(out, label, row, points, layout, max_length):
     """Записать гладь; широкие пролёты делятся на допустимые стежки."""
@@ -150,6 +148,7 @@ def _smooth_normals(labels, width, height, normals):
     for i, (nx, ny) in normals.items():
         y, x = divmod(i, width)
         ax = ay = total = 0.0
+        conflict = False
         for dy in range(-3, 4):
             for dx in range(-3, 4):
                 xx, yy = x + dx, y + dy
@@ -159,6 +158,9 @@ def _smooth_normals(labels, width, height, normals):
                 if labels[j] != labels[i] or j not in normals:
                     continue
                 a, b = normals[j]
+                if abs(a*nx + b*ny) < .5:
+                    conflict = conflict or abs(dx)+abs(dy) == 1
+                    continue
                 weight = 1.0 / (1.0 + dx * dx + dy * dy)
                 ax += weight * (a * a - b * b)
                 ay += weight * 2 * a * b
@@ -168,7 +170,7 @@ def _smooth_normals(labels, width, height, normals):
             ax += 0.2 * total * (nx * nx - ny * ny)
             ay += 0.2 * total * 2 * nx * ny
         theta = 0.5 * math.atan2(ay, ax)
-        result[i] = (math.cos(theta), math.sin(theta))
+        result[i] = (nx, ny) if conflict else (math.cos(theta), math.sin(theta))
     return result
 
 
@@ -223,7 +225,8 @@ def cross_stroke(labels, width, height, layout, max_length):
     dist = _distance(labels, width, height)
     normals = _normals(labels, width, height, _gradients(labels, width, height, dist))
     normals = _smooth_normals(labels, width, height, normals)
-    phase = integrate(labels, width, height, normals) if layout.get('texture_preset') else None
+    phase = (integrate(labels, width, height, normals, layout['row_gap'])
+             if layout.get('texture_preset') else None)
     out = {}
     for index, (nx, ny) in normals.items():
         y, x = divmod(index, width)
