@@ -1,11 +1,9 @@
 """Гладь по поперечным пролётам: повёрнутые ряды и стежки по границам."""
 import math
-
 from src.errors import ChevronError
 from src.nodes.fills import Sample
 from src.nodes.stitch_macro import _end_jitter
-
-
+from src.nodes.satin_phase import integrate
 def spans(labels, width, height, layout):
     """Сгруппировать пиксели меток по повёрнутым рядам и связным пролётам."""
     if width < 1 or height < 1 or len(labels) != width * height:
@@ -225,6 +223,7 @@ def cross_stroke(labels, width, height, layout, max_length):
     dist = _distance(labels, width, height)
     normals = _normals(labels, width, height, _gradients(labels, width, height, dist))
     normals = _smooth_normals(labels, width, height, normals)
+    phase = integrate(labels, width, height, normals) if layout.get('texture_preset') else None
     out = {}
     for index, (nx, ny) in normals.items():
         y, x = divmod(index, width)
@@ -233,7 +232,7 @@ def cross_stroke(labels, width, height, layout, max_length):
         if left + right > max_length:
             continue
         u = max(-1.0, min(1.0, (left - right) / (left + right)))
-        across = -ny * (x + 0.5) + nx * (y + 0.5)
+        across = phase[index] if phase is not None else -ny * (x + .5) + nx * (y + .5)
         row = math.floor(across / layout['row_gap'])
         skew = _fan_skew(normals, index, width, height, nx, ny)
         v = (across - (row + 0.5) * layout['row_gap']) / (1.0 + skew * u)
