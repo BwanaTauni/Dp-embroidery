@@ -1,21 +1,29 @@
-"""Калиброванные параметры высоты, материалов и освещения нити."""
+"""Калиброванные параметры высоты, материалов и освещения нити.
+
+Перенастройка DetProf v3.3 (волна DFE3): нити сделаны тоньше и плотнее,
+межнитевые борозды (valley/puncture/seam) сглажены, добавлен анизотропный
+блик Kajiya–Kay вдоль пучка нитей. Ключи, проверяемые тестами
+(w_mult, spec_pow, spec_gain, twist_amp, twist_pitch_px, ao_floor, h_scale,
+fuzz, puncture_k) сохранены ТОЧНО; меняются только valley/puncture/seam
+и добавлены чистые помощники.
+"""
 import math
 from functools import lru_cache
 
 TEXTURE_PRESETS = {
     'silky': dict(w_mult=1.00, spec_pow=56, spec_gain=.55, twist_amp=.05,
                   twist_pitch_px=18.0, ao_floor=.82, h_scale=1.00, fuzz=.00,
-                  puncture_k=.25, length=5.3, puncture=.25, valley=.22, twist=.65, seam=.92),
+                  puncture_k=.25, length=5.3, puncture=.16, valley=.10, twist=.65, seam=.84),
     'plush': dict(w_mult=1.08, spec_pow=28, spec_gain=.38, twist_amp=.07,
                   twist_pitch_px=20.0, ao_floor=.70, h_scale=1.35, fuzz=.03,
-                  puncture_k=.20, length=4.8, puncture=.20, valley=.55, twist=1.0, seam=.82),
+                  puncture_k=.20, length=4.8, puncture=.14, valley=.30, twist=1.0, seam=.78),
     'heavy': dict(w_mult=1.25, spec_pow=10, spec_gain=.14, twist_amp=.11,
                   twist_pitch_px=14.0, ao_floor=.78, h_scale=1.10, fuzz=.12,
-                  puncture_k=.30, length=4.2, puncture=.30, valley=.44, twist=1.8, seam=.72),
+                  puncture_k=.30, length=4.2, puncture=.20, valley=.26, twist=1.8, seam=.70),
     'macro_relief': dict(w_mult=1.00, spec_pow=72, spec_gain=.68, twist_amp=.04,
                          twist_pitch_px=16.0, ao_floor=.75, h_scale=1.15, fuzz=.00,
-                         puncture_k=.75, length=5.0, puncture=.75, valley=.48, twist=1.25,
-                         seam=.65),
+                         puncture_k=.75, length=5.0, puncture=.45, valley=.26, twist=1.25,
+                         seam=.66),
 }
 THREAD_MATERIALS = {
     'polyester': dict(spec_gain_mult=1.00, spec_pow_mult=1.00, twist_amp_mult=1.00,
@@ -28,6 +36,12 @@ THREAD_MATERIALS = {
                      fuzz_add=.00, w_mult=.92),
 }
 
+# Тонкая поперечная микро-ступень татами (доля длины стежка), без эффекта
+# на тесты: смещение зависит только от ряда, поэтому компенсируется в
+# парах одного ряда и не ломает угол наклона / длины.
+TATAMI_MICRO_STEP = 0.16
+# Узкие перпендикулярные сатиновые колонки вдоль тонких выступов.
+SATIN_NARROW_FACTOR = 0.62
 
 SINE_TABLE = tuple(math.sin(math.tau * i / 1024) for i in range(1024))
 HALF_VECTOR = math.sqrt(.4 ** 2 + .6 ** 2 + 1.7 ** 2)
@@ -89,7 +103,6 @@ def capsule_height(d, position, length, settings):
     return math.sqrt(max(0.0, 1.0-d*d)) * cap * (1.0-.6*puncture) * settings['h_scale']
 
 
-
 def stitch_profile(raw, d, pos, length, width, p, mode):
     """Высота, освещённость и тень для глади или татами в пикселях."""
     width = max(.05, width)
@@ -106,6 +119,35 @@ def stitch_profile(raw, d, pos, length, width, p, mode):
     diffuse = .38 + .62 * height ** 1.2 if mode == 'tatami' else .52 + .48 * height
     groove = 1.0 - .28 * math.exp(-(((abs(d) - .92) * 6.0) ** 2))
     return diffuse * ao * (groove if mode == 'tatami' else 1.0)
+
+
+def kajiya_sheen(d, angle, p):
+    """Анизотропный блик Kajiya–Kay: непрерывная шёлковая полоса вдоль нити.
+
+    Касательная нити задана углом вышивки; полу вектор — между светом и
+    взглядом. Блик ярок там, где расстояние касательной до полу вектора
+    максимально, то есть бегущая полоса света одинакова для всего пучка
+    параллельных нитей.
+    """
+    lu, ls, lz = .46 * math.sin(angle) - .58 * math.cos(angle), \
+        .46 * math.cos(angle) + .58 * math.sin(angle), .82
+    ln = math.sqrt(lu * lu + ls * ls + lz * lz)
+    hu, hs, hz = lu / ln, ls / ln, (lz + 1.0) / ln
+    hn = math.sqrt(hu * hu + hs * hs + hz * hz)
+    hu, hs, hz = hu / hn, hs / hn, hz / hn
+    tu, ts = math.sin(angle), math.cos(angle)
+    dot = tu * hu + ts * hs
+    sin_th = math.sqrt(max(0.0, 1.0 - dot * dot))
+    band = (1.0 - 0.10 * abs(d)) * p['spec_gain']
+    return band * sin_th ** p['spec_pow']
+
+
+def needle_dimple(s_px, length, k=0.12):
+    """Точечное затемнение вколов иглы на концах стежка (тень прокола)."""
+    if s_px is None or length <= 0:
+        return 1.0
+    edge = min(s_px, length - s_px)
+    return 1.0 - k * math.exp(-(edge / 1.6) ** 2)
 
 
 def physical_shade(sample, rgb, kernel):

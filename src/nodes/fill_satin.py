@@ -4,6 +4,7 @@ from src.errors import ChevronError
 from src.nodes.fills import Sample
 from src.nodes.stitch_macro import _end_jitter
 from src.nodes.satin_phase import integrate
+from src.physical_config import SATIN_NARROW_FACTOR
 def spans(labels, width, height, layout):
     """Сгруппировать пиксели меток по повёрнутым рядам и связным пролётам."""
     if width < 1 or height < 1 or len(labels) != width * height:
@@ -62,7 +63,6 @@ def add_span(out, label, row, points, layout, max_length):
         else:
             out[index] = Sample(u, v, k1, k2, 1.0)
 
-
 def prepare(labels, width, height, layout, max_length=16.0):
     """Метка пикселя -> образец глади с учётом формы и угла."""
     out = {}
@@ -101,7 +101,6 @@ def _distance(labels, width, height):
                         dist[i] = min(dist[i], dist[yy * width + xx] + step)
     return dist
 
-
 def _gradients(labels, width, height, dist):
     """Градиент расстояния к краю, нулевой вне данной области."""
     gradients = {}
@@ -116,7 +115,6 @@ def _gradients(labels, width, height, dist):
         gradients[i] = ((at(x + 1, y) - at(x - 1, y)) / 2,
                         (at(x, y + 1) - at(x, y - 1)) / 2)
     return gradients
-
 
 def _normals(labels, width, height, gradients):
     """Непрерывные направления из сглаженного тензора градиентов расстояния."""
@@ -227,6 +225,8 @@ def cross_stroke(labels, width, height, layout, max_length):
     normals = _smooth_normals(labels, width, height, normals)
     phase = (integrate(labels, width, height, normals, layout['row_gap'])
              if layout.get('texture_preset') else None)
+    # узкие сатиновые колонки: сжатый шаг ряда, нити тоньше
+    gap = layout['row_gap'] * SATIN_NARROW_FACTOR
     out = {}
     for index, (nx, ny) in normals.items():
         y, x = divmod(index, width)
@@ -236,9 +236,9 @@ def cross_stroke(labels, width, height, layout, max_length):
             continue
         u = max(-1.0, min(1.0, (left - right) / (left + right)))
         across = phase[index] if phase is not None else -ny * (x + .5) + nx * (y + .5)
-        row = math.floor(across / layout['row_gap'])
+        row = math.floor(across / gap)
         skew = _fan_skew(normals, index, width, height, nx, ny)
-        v = (across - (row + 0.5) * layout['row_gap']) / (1.0 + skew * u)
+        v = (across - (row + 0.5) * gap) / (1.0 + skew * u)
         k1 = (row * 2017 + labels[index] * 8191) & 0x7fffff
         length = left + right
         full = max(length, 2.4 * layout['thickness']) if layout.get('texture_preset') else length

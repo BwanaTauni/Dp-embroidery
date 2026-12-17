@@ -1,7 +1,7 @@
 """Прямые смещённые стежки татами с однопроходной кромкой из глади."""
 import math
 from src.errors import ChevronError
-from src.physical_config import capsule_height, merged_physics
+from src.physical_config import capsule_height, merged_physics, TATAMI_MICRO_STEP
 from src.nodes.fills import Sample
 import src.nodes.fill_satin as satin
 from src.nodes.corner_fan import apply as corner_fan
@@ -64,7 +64,8 @@ def _organic_sample(label, row, along, across, layout, length, left, right, colu
     pos = max(0.0, min(end - start, along - start))
     u = 2 * pos / (end - start) - 1
     tilt = math.tan(math.radians(ORGANIC_ANGLE * _noise(row, col, 3)))
-    v = across - (row + 0.5) * layout['row_gap'] - tilt * (along - (start + end) / 2)
+    v = (across - (row + 0.5) * layout['row_gap'] - tilt * (along - (start + end) / 2)
+         + layout.get('micro_step', TATAMI_MICRO_STEP) * ((row & 1) * 2 - 1) * 0.75)
     k1 = (row * 2017 + col * 131 + label * 8191) & 0x7fffff
     k2 = ((row & 255) << 16) ^ (col & 65535)
     sample = OrganicSample(u, v, k1, k2, end - start, pos, 0.0)
@@ -106,8 +107,7 @@ def _physical_layers(shader, color, sample, height_buf, index):
     adjacent = getattr(sample, 'adjacent', None)
     candidates = [sample, getattr(sample, 'under', None), adjacent,
                   getattr(sample, 'underlay', None)]
-    if adjacent is not None:
-        candidates.append(adjacent.under)
+    if adjacent is not None: candidates.append(adjacent.under)
     heights = sorted(((_height(item, shader), item) for item in candidates
                       if item is not None), key=lambda pair: pair[0], reverse=True)
     if not heights or heights[0][0] <= 0:
