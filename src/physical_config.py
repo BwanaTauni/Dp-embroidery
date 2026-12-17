@@ -70,6 +70,24 @@ def capsule_height(d, position, length, settings):
     return h * (1.0 - settings['puncture_k'] * taper * .6) * settings['h_scale']
 
 
+def stitch_profile(raw, d, pos, length, width, p, mode):
+    """Высота, освещённость и тень для глади или татами в пикселях."""
+    width = max(.05, width)
+    t = max(0.0, min(1.0, pos / length)) if length > 0 else .5
+    taper_px = min(1.5, .15 * length)
+    taper = max(0.0, 1.0 - min(t * length, (1.0 - t) * length) / taper_px) if taper_px else 0
+    effective = p['puncture_k'] * max(0.0, min(1.0, (length - 3.3 * width) / (2 * width)))
+    height = raw * (1.0 - effective * taper * .6)
+    floor = max(p['ao_floor'], .88) if mode == 'satin' else p['ao_floor']
+    if mode == 'tatami':
+        floor = {'plush': .62, 'macro_relief': .62, 'heavy': .68, 'silky': .78}[p['name']]
+    ao = floor + (1.0 - floor) * math.exp(-((abs(d) - .9) * 4.0) ** 2)
+    ao *= 1.0 - .15 * effective * taper
+    diffuse = .38 + .62 * height ** 1.2 if mode == 'tatami' else .52 + .48 * height
+    groove = 1.0 - .28 * math.exp(-(((abs(d) - .92) * 6.0) ** 2))
+    return diffuse * ao * (groove if mode == 'tatami' else 1.0)
+
+
 def physical_shade(sample, rgb, kernel):
     """Мировой полувектор, цилиндрический профиль и блик на чёрной нити."""
     from src.thread_config import TEXTURE_ORDER
@@ -84,10 +102,16 @@ def physical_shade(sample, rgb, kernel):
     spec = dot ** p['spec_pow'] * p['spec_gain']
     pos = sample.s_px if sample.s_px is not None else 0.0
     twist = 1.0 + p['twist_amp'] * math.sin(math.tau * (pos / p['twist_pitch_px'] + d * .25))
-    floor = p['ao_floor']
-    ao = floor + (1.0 - floor) * math.exp(-((abs(d) - .9) * 4.0) ** 2)
-    height = capsule_height(d, pos, sample.length_px or 0.0, p) / p['h_scale']
-    diffuse = (.52 + .48 * height) * twist * ao
+    mode = getattr(kernel, 'fill_mode', None)
+    if mode in ('satin', 'tatami'):
+        settings = dict(p, name=TEXTURE_ORDER[sample.layer - 1])
+        diffuse = stitch_profile(raw, d, pos, sample.length_px or 0.0,
+                                 sample.width_px or kernel.width, settings, mode) * twist
+    else:
+        floor = p['ao_floor']
+        ao = floor + (1.0 - floor) * math.exp(-((abs(d) - .9) * 4.0) ** 2)
+        height = capsule_height(d, pos, sample.length_px or 0.0, p) / p['h_scale']
+        diffuse = (.52 + .48 * height) * twist * ao
     luma = .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2]
     silver = min(28.0, max(0.0, 60.0 - luma) * .45) * max(0.0, raw - .65) / .35
     return tuple(max(0, min(255, round(c * diffuse + 255 * spec + silver * tint)))

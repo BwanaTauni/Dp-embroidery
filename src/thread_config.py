@@ -178,6 +178,8 @@ class MacroShader:
 
     def rgba(self, color, source):
         """Адаптивно сгладить край и прокол четырьмя подточками."""
+        self.kernel.fill_mode = ('tatami' if hasattr(source, 'preset') else
+                                 'satin' if getattr(source, 'lighting', None) else None)
         angle = getattr(source, 'angle', None)
         if angle is not None:
             self.kernel.angle = angle

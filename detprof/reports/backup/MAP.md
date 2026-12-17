@@ -56,7 +56,7 @@ U tests_controls tests/test_stitch_controls.py - 149 -> raid:off bud:- entry:no 
 U studio_params src/studio_params.py - 33 -> raid:off bud:- entry:no nb:errors,thread_config
 U fabric src/nodes/fabric.py - 67 -> raid:off bud:- entry:no nb:errors,raster
 U materials src/nodes/materials.py - 23 -> raid:off bud:- entry:no nb:errors,thread_config
-U fill_satin src/nodes/fill_satin.py - 239 -> raid:off bud:- entry:no nb:errors,fills,stitch_macro
+U fill_satin src/nodes/fill_satin.py - 241 -> raid:off bud:- entry:no nb:errors,fills,stitch_macro
 U fill_tatami src/nodes/fill_tatami.py - 250 -> raid:off bud:- entry:no nb:errors,fills,fill_satin,thread_config,physical_config,fabric
 U tests_phase4 tests/test_phase4.py - 82 -> raid:off bud:- entry:no nb:engine,fabric,fill_chevron,fill_satin,fill_tatami,materials,errors
 U thread_config src/thread_config.py - 238 -> raid:off bud:- entry:no nb:stitch_macro,physical_config
