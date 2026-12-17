@@ -1,13 +1,13 @@
 {
- "wave": "CODE:.detprof/session_relay.json,MAP.md",
- "opened": "2026-12-17T10:49:41+00:00",
+ "wave": "CODE:tools/relay.py,tools/audit_common.py,MAP.md",
+ "opened": "2026-12-17T10:54:58+00:00",
  "allow": [
-  ".detprof/session_relay.json",
+  "tools/relay.py",
+  "tools/audit_common.py",
   "MAP.md"
  ],
  "snapshot": {
   ".clinerules": "ca4b0f3281b6bf8798bbefe0c83c3bbebc6c94e2278b1e40ce8b55c8fc269123",
-  ".detprof/session_relay.json": "3a2750555dc57837efc787c856279f951641bc91a3ccd1b4ddab0d042e8f3b11",
   ".gitattributes": "1a1dbe176bc233b499d35a57db7513f2941c99ab9759f177830c9149be99005b",
   ".gitignore": "1adf3cf92e09d7adcff196f7ec3c60c9ffa6fc47a29ecff7dcb3d67a1afcf093",
   "AGENT.md": "97bfe61d067d5cda03ed9959c7eb7ebeae1c3b621a5902ceab3222085e5bed00",
@@ -462,7 +462,8 @@
   "tools/relay.py": "586bfced9279f99b42df1830b649a2f1fea506b79bdbe01dd1e7a029e01086ff"
  },
  "backed": [
-  ".detprof/session_relay.json",
-  "MAP.md"
+  "MAP.md",
+  "tools/audit_common.py",
+  "tools/relay.py"
  ]
 }

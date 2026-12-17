@@ -1,7 +1,5 @@
 """Общие операции трёх листов аудита для текущего варианта движка."""
-import json
 import math
-import subprocess
 import time
 from array import array
 from pathlib import Path
@@ -11,6 +9,7 @@ from src.nodes import fill_chevron, fill_tatami, render_fill
 from src.nodes.encode_png import encode_png
 from src.nodes.layer_shadow import cast
 from tools.catalog_art import composite, _segment, text_mask
+from tools.relay import init as relay_folder
 
 SIZE = 900
 ROOT = Path(__file__).resolve().parent.parent
@@ -73,12 +72,9 @@ def crop(image, x, y, side=220):
 def save(image, name, start):
     """Записать конечный лист; существующие листы текущей серии сохраняются."""
     png = encode_png(image)
-    branch = subprocess.run(['git', 'branch', '--show-current'], cwd=ROOT, check=True,
-                            capture_output=True, text=True).stdout.strip()
-    mapping = json.loads((ROOT/'.detprof'/'session_relay.json').read_text(encoding='utf-8'))
-    session = mapping[branch]
-    target = ROOT/'docs'/'relay'/session/'artifacts'/name
-    if target.parent.resolve().parent.parent != (ROOT/'docs'/'relay').resolve():
+    folder = relay_folder()
+    target = folder / 'artifacts' / name
+    if target.parent.is_symlink() or target.parent.resolve().parent != folder.resolve():
         raise ValueError('Недопустимый путь артефакта')
     target.write_bytes(png)
     print(f'{target.name}: {(time.perf_counter()-start)*1000:.3f} мс', flush=True)
