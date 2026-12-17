@@ -30,7 +30,7 @@ class OrganicFillTest(unittest.TestCase):
                    for i, label in enumerate(labels) if label == 0}
         phase = satin_phase.integrate(labels, w, w, normals, 3.0)
         delta = (phase[20*w+33]-phase[19*w+33]+1.5) % 3.0 - 1.5
-        self.assertLess(abs(delta), 1.5)
+        self.assertAlmostEqual(abs(delta), 1.0, delta=.5)
 
     def test_samples_are_repeatable_for_both_modes(self):
         w = h = 80

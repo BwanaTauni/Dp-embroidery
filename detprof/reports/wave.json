@@ -1,9 +1,9 @@
 {
- "wave": "CODE:docs/relay/Halenan-Utu/artifacts/preview_test_3_matrix.png,docs/relay/Halenan-Utu/RELAY.md,MAP.md",
- "opened": "2026-12-17T12:35:44+00:00",
+ "wave": "CODE:docs/relay/Halenan-Utu/JOURNAL.md,tests/test_organic_fill.py,MAP.md",
+ "opened": "2026-12-17T12:37:08+00:00",
  "allow": [
-  "docs/relay/Halenan-Utu/artifacts/preview_test_3_matrix.png",
-  "docs/relay/Halenan-Utu/RELAY.md",
+  "docs/relay/Halenan-Utu/JOURNAL.md",
+  "tests/test_organic_fill.py",
   "MAP.md"
  ],
  "snapshot": {
@@ -64,10 +64,10 @@
   "docs/ARCHITECTURE.md": "122321a040dde4f7c422e15c8ac542185be1135a1cbbdd9bfb4c6a58b40dc5c4",
   "docs/HISTORY_CONSTITUTION_v31.md": "5a7f5d0c828bc5e97ab8d451304c80c45b8479597f79b6199c1c710238f40afb",
   "docs/relay/Halenan-Utu/JOURNAL.md": "1d3a2e0eca9957b6c9fd5e67e9b6c888039848a6769b4467865874a0b5725e6c",
-  "docs/relay/Halenan-Utu/RELAY.md": "3842c1746cbc5fcca79187dbcb71ebe9506940c6d2d8e18f1ca511fd40c372fd",
+  "docs/relay/Halenan-Utu/RELAY.md": "641719e84c8462f5f957ab4adb0f66c9963fedde548329d2a3a68be79fa2dc76",
   "docs/relay/Halenan-Utu/artifacts/preview_test_1_crest.png": "876914e71a05ebfa0874679863c8b4675484b066b620ee0a0582094fd5d280ec",
   "docs/relay/Halenan-Utu/artifacts/preview_test_2_typography.png": "2bde89b97d1804ed16498b1163f9d45a547a485f32023cf738775a8b315fc128",
-  "docs/relay/Halenan-Utu/artifacts/preview_test_3_matrix.png": "4c918f9004132cb93bb7f501647550857f770a2926865a75f62d7b2ac2a00f26",
+  "docs/relay/Halenan-Utu/artifacts/preview_test_3_matrix.png": "b1a389a5543e036bea2152ed3e1a2adcffe5ac0d812439b18329913c315887ba",
   "fixtures/FROZEN.json": "18db048210115da850df13e0a4c3d4f75548a4d207615147a2cd693c2dcfdda9",
   "fixtures/PLAN.md": "cfcba88671d5c5443d3c24ecdb4bb071511ab2eb93bed2b0bd54160e46b1de53",
   "fixtures/_stand/01.json": "5cec3e922fbc890c7e5753626c5befc8a19af9a31d753e2daade553051222fa1",
@@ -466,7 +466,7 @@
  },
  "backed": [
   "MAP.md",
-  "docs/relay/Halenan-Utu/RELAY.md",
-  "docs/relay/Halenan-Utu/artifacts/preview_test_3_matrix.png"
+  "docs/relay/Halenan-Utu/JOURNAL.md",
+  "tests/test_organic_fill.py"
  ]
 }
