@@ -31,6 +31,7 @@ THREAD_MATERIALS = {
 
 SINE_TABLE = tuple(math.sin(math.tau * i / 1024) for i in range(1024))
 HALF_VECTOR = math.sqrt(.4 ** 2 + .6 ** 2 + 1.7 ** 2)
+HEIGHT_TABLE = tuple(math.sqrt(max(0.0, 1.0 - (i / 255) ** 2)) for i in range(256))
 
 
 def sine_lut(angle):
@@ -40,6 +41,20 @@ def sine_lut(angle):
     fraction = position - whole
     a, b = SINE_TABLE[whole & 1023], SINE_TABLE[(whole + 1) & 1023]
     return a + (b - a) * fraction
+
+
+@lru_cache(maxsize=32)
+def spec_table(power):
+    """Таблица блика на 256 значений нормализованного скалярного произведения."""
+    return tuple((i / 255) ** power for i in range(256))
+
+
+def lookup(table, x):
+    """Линейная интерполяция по таблице нормализованных значений."""
+    pos = max(0.0, min(1.0, x)) * 255
+    index = min(254, int(pos))
+    part = pos - index
+    return table[index] + (table[index + 1] - table[index]) * part
 
 
 @lru_cache(maxsize=128)
@@ -93,13 +108,13 @@ def physical_shade(sample, rgb, kernel):
     from src.thread_config import TEXTURE_ORDER
     p = merged_physics(TEXTURE_ORDER[sample.layer - 1], getattr(kernel, 'material', 'polyester'))
     d = max(-1.0, min(1.0, sample.u))
-    raw = math.sqrt(max(0.0, 1.0 - d * d))
+    raw = lookup(HEIGHT_TABLE, abs(d)) if abs(d) < .98 else math.sqrt(max(0.0, 1.0-d*d))
     sa, ca = light_angle(kernel.angle)
     nx, ny, nz = -sa * d, ca * d, raw * p['h_scale']
     norm = math.sqrt(nx * nx + ny * ny + nz * nz)
     half = HALF_VECTOR
-    dot = max(0.0, (nx * -.4 + ny * -.6 + nz * 1.7) / (norm * half)) if norm else 0.0
-    spec = dot ** p['spec_pow'] * p['spec_gain']
+    dot = max(0.0, min(1.0, (nx * -.4 + ny * -.6 + nz * 1.7) / (norm * half))) if norm else 0.0
+    spec = lookup(spec_table(p['spec_pow']), dot) * p['spec_gain']
     pos = sample.s_px if sample.s_px is not None else 0.0
     twist = 1.0 + p['twist_amp'] * math.sin(math.tau * (pos / p['twist_pitch_px'] + d * .25))
     mode = getattr(kernel, 'fill_mode', None)
