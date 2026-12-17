@@ -1,18 +1,18 @@
 {
- "wave": "CODE:tools/audit_common.py,tools/audit_matrix.py,MAP.md",
- "opened": "2026-12-17T10:48:47+00:00",
+ "wave": "CODE:.detprof/session_relay.json,MAP.md",
+ "opened": "2026-12-17T10:49:41+00:00",
  "allow": [
-  "tools/audit_common.py",
-  "tools/audit_matrix.py",
+  ".detprof/session_relay.json",
   "MAP.md"
  ],
  "snapshot": {
   ".clinerules": "ca4b0f3281b6bf8798bbefe0c83c3bbebc6c94e2278b1e40ce8b55c8fc269123",
+  ".detprof/session_relay.json": "3a2750555dc57837efc787c856279f951641bc91a3ccd1b4ddab0d042e8f3b11",
   ".gitattributes": "1a1dbe176bc233b499d35a57db7513f2941c99ab9759f177830c9149be99005b",
   ".gitignore": "1adf3cf92e09d7adcff196f7ec3c60c9ffa6fc47a29ecff7dcb3d67a1afcf093",
   "AGENT.md": "97bfe61d067d5cda03ed9959c7eb7ebeae1c3b621a5902ceab3222085e5bed00",
   "CONSTITUTION.md": "cbadfe6762a4ce853093226a6d5c9821bdf8804a328a45966bdd67823d612b23",
-  "MAP.md": "63ac75254e07ce699a7d8a3a51af2685d04eb071adddfc83daf8371b8c51c75d",
+  "MAP.md": "355c2753ab7b5e23c476c7f70dae83e6aeae614f169bab9c380a0b36199a9e6f",
   "README.md": "5c52594ffcc8a8bc3228205ba2e5159fec856ab9cfddf7d7b75ff1e0c8c96f1f",
   "contracts/REGISTRY.json": "55ac182b273897ebeba4771dbaa7b301d35ec6f50a674047cc2d7bc73d0bbddb",
   "demo/MAP.md": "fe291c088be149774ba9a98a2b976ba60de97011ef02628da143989bf8a9ee8b",
@@ -63,6 +63,8 @@
   "detprof/wavelock.py": "a153e91b1fafe3511ba709eaa94bf8a3150512fc3a22d4313f66f93e12f47149",
   "docs/ARCHITECTURE.md": "122321a040dde4f7c422e15c8ac542185be1135a1cbbdd9bfb4c6a58b40dc5c4",
   "docs/HISTORY_CONSTITUTION_v31.md": "5a7f5d0c828bc5e97ab8d451304c80c45b8479597f79b6199c1c710238f40afb",
+  "docs/relay/Halenan-Utu/JOURNAL.md": "de68b48600f5d5104436825d63ea410012692ded3e1fc62f90ab289c1a7ce334",
+  "docs/relay/Halenan-Utu/RELAY.md": "a6f9c48839c48173b8800f52972e0bac7c7185d56efc38123f478d4441a3ce42",
   "fixtures/FROZEN.json": "18db048210115da850df13e0a4c3d4f75548a4d207615147a2cd693c2dcfdda9",
   "fixtures/PLAN.md": "cfcba88671d5c5443d3c24ecdb4bb071511ab2eb93bed2b0bd54160e46b1de53",
   "fixtures/_stand/01.json": "5cec3e922fbc890c7e5753626c5befc8a19af9a31d753e2daade553051222fa1",
@@ -443,9 +445,9 @@
   "tests/test_phase4.py": "6d1af1c9a2ade47d06e64a5108351fdc92496ce9ece46c554cc172134a0f6ee4",
   "tests/test_satin_spans.py": "232066ae2cc3b154a430360d395ec2b9ca60a96e782b50e9b6df7a179165cb61",
   "tests/test_stitch_controls.py": "c0ba85aad78aa7d2e882ae0df33f0e158254e75fceb624769d7044e90e4b3de7",
-  "tools/audit_common.py": "d6f2f93ea2603b96d067fd036e4c958bdc674d009ddea477b602b994bc129565",
+  "tools/audit_common.py": "e8ef9b98939be90aa42b6bc10ecafd123c1f68b2a0aa88cc5fd21c7ee3ba6368",
   "tools/audit_crest.py": "8f22a2cb91f8482303d34b13bf831c64d7b1f3be7672e653a14fa8d9067d4f60",
-  "tools/audit_matrix.py": "f5d4ae7cca05a4cfca539cf183a43026bab188c0181e510a2ce824ce60df1ddf",
+  "tools/audit_matrix.py": "01b1e54b03b72f64ce7b23a590256afef6c7502874d1a56fdc9133d240ef06e7",
   "tools/audit_typography.py": "86d0ea40bfb03996920a950661673a53c7ff5115bd7699c0c77fd61a3d84e5dc",
   "tools/catalog_art.py": "dc15cbd6d95ce73b200a19b1ca8c6ce98ad8c2f2af8284b3dde4a32fa64bea2f",
   "tools/emblem_shapes.py": "e09ff01a4a1a74a76318296642d37ad51009643142a8417e2c8c756db943d834",
@@ -460,8 +462,7 @@
   "tools/relay.py": "586bfced9279f99b42df1830b649a2f1fea506b79bdbe01dd1e7a029e01086ff"
  },
  "backed": [
-  "MAP.md",
-  "tools/audit_common.py",
-  "tools/audit_matrix.py"
+  ".detprof/session_relay.json",
+  "MAP.md"
  ]
 }
