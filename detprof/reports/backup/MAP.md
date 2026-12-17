@@ -56,7 +56,7 @@ U tests_controls tests/test_stitch_controls.py - 149 -> raid:off bud:- entry:no 
 U studio_params src/studio_params.py - 33 -> raid:off bud:- entry:no nb:errors,thread_config
 U fabric src/nodes/fabric.py - 67 -> raid:off bud:- entry:no nb:errors,raster
 U materials src/nodes/materials.py - 23 -> raid:off bud:- entry:no nb:errors,thread_config
-U fill_satin src/nodes/fill_satin.py - 247 -> raid:off bud:- entry:no nb:errors,fills,stitch_macro
+U fill_satin src/nodes/fill_satin.py - 250 -> raid:off bud:- entry:no nb:errors,fills,stitch_macro
 U fill_tatami src/nodes/fill_tatami.py - 250 -> raid:off bud:- entry:no nb:errors,fills,fill_satin,thread_config,physical_config,fabric
 U tests_phase4 tests/test_phase4.py - 82 -> raid:off bud:- entry:no nb:engine,fabric,fill_chevron,fill_satin,fill_tatami,materials,errors
 U thread_config src/thread_config.py - 242 -> raid:off bud:- entry:no nb:stitch_macro,physical_config
@@ -88,6 +88,6 @@ U audit_typography tools/audit_typography.py - 88 -> raid:off bud:- entry:no nb:
 U audit_matrix tools/audit_matrix.py - 62 -> raid:off bud:- entry:no nb:audit_common,portfolio_shapes,catalog_art
 U underlay src/nodes/underlay.py - 62 -> raid:off bud:- entry:no nb:render_fill
 U relay tools/relay.py - 28 -> raid:off bud:- entry:no nb:-
-U satin_phase src/nodes/satin_phase.py - 93 -> raid:off bud:- entry:no nb:fill_satin
+U satin_phase src/nodes/satin_phase.py - 159 -> raid:off bud:- entry:no nb:fill_satin
 U yarn_shader src/nodes/yarn_shader.py - 91 -> raid:off bud:- entry:no nb:physical_config
 U layer_shadow src/nodes/layer_shadow.py - 79 -> raid:off bud:- entry:no nb:-

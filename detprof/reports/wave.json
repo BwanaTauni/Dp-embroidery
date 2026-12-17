@@ -1,9 +1,9 @@
 {
- "wave": "CODE:src/nodes/satin_phase.py,src/nodes/fill_satin.py,MAP.md",
- "opened": "2026-12-17T12:03:46+00:00",
+ "wave": "CODE:src/nodes/fill_tatami.py,src/nodes/fill_interlock.py,MAP.md",
+ "opened": "2026-12-17T12:17:36+00:00",
  "allow": [
-  "src/nodes/satin_phase.py",
-  "src/nodes/fill_satin.py",
+  "src/nodes/fill_tatami.py",
+  "src/nodes/fill_interlock.py",
   "MAP.md"
  ],
  "snapshot": {
@@ -12,7 +12,7 @@
   ".gitignore": "1adf3cf92e09d7adcff196f7ec3c60c9ffa6fc47a29ecff7dcb3d67a1afcf093",
   "AGENT.md": "97bfe61d067d5cda03ed9959c7eb7ebeae1c3b621a5902ceab3222085e5bed00",
   "CONSTITUTION.md": "cbadfe6762a4ce853093226a6d5c9821bdf8804a328a45966bdd67823d612b23",
-  "MAP.md": "7289a8f8db4b97780ea55c4ba7bd200b779ffd9120ea5f658e59a39b00b25df5",
+  "MAP.md": "3dcdb01cd8cb396ab940d6cbd1987a2fb85fbf8031296767bb5fb70ce6f701b2",
   "README.md": "5c52594ffcc8a8bc3228205ba2e5159fec856ab9cfddf7d7b75ff1e0c8c96f1f",
   "contracts/REGISTRY.json": "55ac182b273897ebeba4771dbaa7b301d35ec6f50a674047cc2d7bc73d0bbddb",
   "demo/MAP.md": "fe291c088be149774ba9a98a2b976ba60de97011ef02628da143989bf8a9ee8b",
@@ -411,7 +411,7 @@
   "src/nodes/fabric.py": "3055bf48178bc30cf6c1b1ceeac2359996d0ef576906337c935c764c15c2451a",
   "src/nodes/fill_chevron.py": "304cf6d199288b1cd01f8ff91fb3ce07e8518aef0638497e4531bda509039123",
   "src/nodes/fill_interlock.py": "8740cafb28793513d54b5a69b39406b398fbdaff061bf2b8ae47cff48ac722a4",
-  "src/nodes/fill_satin.py": "b20f46d5a67635f1ff05483e5011258c5d66c3daa2bcf322fb5f34d0bad1c2a1",
+  "src/nodes/fill_satin.py": "94162b760a9cc2bf4d616b1862127e25d1a2ad8282955280754a389b0068511b",
   "src/nodes/fill_tatami.py": "14da0fb9fc2e6e615728a4ee432282f1715f861ced4444ab95d1bfae959f9e09",
   "src/nodes/fills.py": "a966c0b440e87bf671104003b1b4277ddab0bbb05eb5d3834c2c16b2c1d64eaf",
   "src/nodes/layer_shadow.py": "a9b69a2bfc2def6415836c09f6840a09dd44fbbab64bb442c3e07f7e8925224f",
@@ -422,7 +422,7 @@
   "src/nodes/png_filters.py": "1640f973a3b97d2798802fbd834b19cd72e0781fea7ab61054b397a5a9de6a9a",
   "src/nodes/quantize.py": "da7fc2332212c81bce920bf726ae8d463b41748323dc042740a81f3d3e849f95",
   "src/nodes/render_fill.py": "ad8eea5a40248412cc178cf4ae17c218f46e012f053c29dc209d05424f880a46",
-  "src/nodes/satin_phase.py": "58400c3ffeb4fae15b474be2938f5b094ffbe7f16f5feb1850b4860d2d61aa5b",
+  "src/nodes/satin_phase.py": "3a1586b255682a1f687d654eea3da2a7511993c976439e7224c29091faaa8a2c",
   "src/nodes/stitch.py": "390220a2f9a1ed3054d2394f9caf6f49036a92437f3af4139bf600fcf5be2613",
   "src/nodes/stitch_macro.py": "0c37d0adf0ce3ce0a0db5e5d731530ddc5f2caf2b25304e767ba67972771093b",
   "src/nodes/svg_arc.py": "d28fdb36976bec9b2b4b2ed81e32ba8e16c32192a8f380d43ee48385cb0ac417",
@@ -466,7 +466,7 @@
  },
  "backed": [
   "MAP.md",
-  "src/nodes/fill_satin.py",
-  "src/nodes/satin_phase.py"
+  "src/nodes/fill_interlock.py",
+  "src/nodes/fill_tatami.py"
  ]
 }

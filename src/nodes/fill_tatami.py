@@ -18,8 +18,7 @@ def _edge(labels, width, height, index):
     return (left or right or top or bottom), int(right) - int(left), int(bottom) - int(top)
 def _border_sample(labels, width, height, index, row, label, max_length):
     edge, nx, ny = _edge(labels, width, height, index)
-    if not edge:
-        return None
+    if not edge: return None
     y, x = divmod(index, width)
     if nx == 0 and ny == 0:
         nx = 1
@@ -163,7 +162,8 @@ def add_span(out, label, row, points, layout, max_length, labels, width, height)
         raise ChevronError('params.range', 'недопустимая длина стежка')
     left, right = points[0][0] - 0.5, points[-1][0] + 0.5
     for along, index, across in points:
-        edge = _border_sample(labels, width, height, index, row, label, max_length)
+        edge = (None if layout.get('texture_preset') else
+                _border_sample(labels, width, height, index, row, label, max_length))
         out[index] = edge or _packed_sample(label, row, along, across, layout,
                                              max_length, left, right)
 def _boundary_jitter(row, label, far):

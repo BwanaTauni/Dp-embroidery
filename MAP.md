@@ -75,7 +75,7 @@ U emblem_shapes tools/emblem_shapes.py - 169 -> raid:off bud:- entry:no nb:catal
 U preview_emblems tools/preview_emblem_variants.py - 85 -> raid:off bud:- entry:no nb:raster,fill_chevron,fill_tatami,render_fill,encode_png,catalog_art,emblem_shapes
 U tests_emblems tests/test_emblem_variants.py - 44 -> raid:off bud:- entry:no nb:raster,emblem_shapes,preview_emblems
 U preview_final tools/preview_kernel_final.py - 71 -> raid:off bud:- entry:no nb:entry,raster,encode_png,fill_chevron,fill_tatami,render_fill,catalog_art,emblem_shapes,preview_emblems
-U fill_interlock src/nodes/fill_interlock.py - 94 -> raid:off bud:- entry:no nb:render_fill
+U fill_interlock src/nodes/fill_interlock.py - 116 -> raid:off bud:- entry:no nb:render_fill,fill_tatami
 U portfolio_shapes tools/portfolio_shapes.py - 155 -> raid:off bud:- entry:no nb:-
 U portfolio_type tools/portfolio_type.py - 62 -> raid:off bud:- entry:no nb:catalog_art,portfolio_shapes
 U preview_mega tools/preview_mega_portfolio.py - 125 -> raid:off bud:- entry:no nb:entry,raster,fill_chevron,fill_tatami,render_fill,encode_png,catalog_art,portfolio_shapes,portfolio_type
