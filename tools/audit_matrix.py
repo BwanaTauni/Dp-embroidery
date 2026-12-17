@@ -51,7 +51,8 @@ def main():
     image = cloth((118, 118, 118))
     for row, cells in enumerate(ROWS):
         for column, (title, mode, preset, material) in enumerate(cells):
-            colors = [(21, 21, 24), (201, 152, 59) if (row+column)%2 == 0 else (162, 39, 48)]
+            colors = [(21, 21, 24), (201, 152, 59) if row == 2 or column%2 == 0
+                      else (162, 39, 48)]
             paint(image, sample_mask(column, row), colors, mode, preset, material, 4.5)
             caption(image, title, 45+column*218, 244+row*286, 2.2)
     save(image, 'preview_test_3_matrix.png', start)

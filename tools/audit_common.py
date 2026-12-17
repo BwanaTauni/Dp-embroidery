@@ -1,14 +1,19 @@
 """Общие операции трёх листов аудита для текущего варианта движка."""
+import json
+import math
+import subprocess
 import time
+from array import array
 from pathlib import Path
 
 from src.raster import Raster
 from src.nodes import fill_chevron, fill_tatami, render_fill
 from src.nodes.encode_png import encode_png
+from src.nodes.layer_shadow import cast
 from tools.catalog_art import composite, _segment, text_mask
 
 SIZE = 900
-REPORTS = Path(__file__).resolve().parent.parent / 'detprof' / 'reports'
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def blank(w=SIZE, h=SIZE):
@@ -18,6 +23,7 @@ def blank(w=SIZE, h=SIZE):
 def cloth(color, w=SIZE, h=SIZE):
     """Непрозрачная диагональная ткань в точных размерах листа."""
     image = Raster.solid(w, h, color)
+    image.receiver_height = array('f', [0]) * (w*h)
     for y in range(h):
         for x in range(w):
             v = 2 if (x - y) % 7 < 2 else -1
@@ -35,8 +41,10 @@ def paint(image, mask, colors, mode='tatami', preset='silky', material='rayon', 
     if not bounds:
         return
     xs, ys = [i % w for i in bounds], [i // w for i in bounds]
-    x0, x1 = max(0, min(xs)-3), min(w, max(xs)+4)
-    y0, y1 = max(0, min(ys)-3), min(h, max(ys)+4)
+    elevation = 3.2 if mode == 'satin' else 1.2
+    pad = math.ceil(3*elevation+3)
+    x0, x1 = max(0, min(xs)-pad), min(w, max(xs)+pad+1)
+    y0, y1 = max(0, min(ys)-pad), min(h, max(ys)+pad+1)
     sw, sh = x1-x0, y1-y0
     part = bytearray(value for y in range(y0, y1) for value in mask[y*w+x0:y*w+x1])
     layout = fill_chevron.describe(sw, sh, thickness=width, angle_deg=angle)
@@ -49,6 +57,7 @@ def paint(image, mask, colors, mode='tatami', preset='silky', material='rayon', 
                                     skip_bg=True, quality='enhanced', shader_style='macro')
     finally:
         render_fill.contour = old
+    cast(image, stitch, image.receiver_height, elevation, x0, y0)
     composite(image, stitch, x0, y0)
 
 
@@ -64,6 +73,12 @@ def crop(image, x, y, side=220):
 def save(image, name, start):
     """Записать конечный лист; существующие листы текущей серии сохраняются."""
     png = encode_png(image)
-    target = REPORTS / name
+    branch = subprocess.run(['git', 'branch', '--show-current'], cwd=ROOT, check=True,
+                            capture_output=True, text=True).stdout.strip()
+    mapping = json.loads((ROOT/'.detprof'/'session_relay.json').read_text(encoding='utf-8'))
+    session = mapping[branch]
+    target = ROOT/'docs'/'relay'/session/'artifacts'/name
+    if target.parent.resolve().parent.parent != (ROOT/'docs'/'relay').resolve():
+        raise ValueError('Недопустимый путь артефакта')
     target.write_bytes(png)
     print(f'{target.name}: {(time.perf_counter()-start)*1000:.3f} мс', flush=True)
