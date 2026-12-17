@@ -192,8 +192,10 @@ class MacroShader:
         offsets = offsets if self.quality == 'enhanced' and (near_edge or sample.layer) else (
             (0.0, 0.0),)
         sums, total = [0, 0, 0], 0.0
+        angle = getattr(source, 'angle', None) or 0.0
+        ca, sa = math.cos(angle), math.sin(angle)
         for dx, dy in offsets:
-            sample = self._sample(source, dx, dy)
+            sample = self._sample(source, -sa * dx + ca * dy, ca * dx + sa * dy)
             px = self.kernel.shade(sample, color)
             if px is None:
                 continue
