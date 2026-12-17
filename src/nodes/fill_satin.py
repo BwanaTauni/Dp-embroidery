@@ -55,7 +55,9 @@ def add_span(out, label, row, points, layout, max_length):
         k1 = (row * 2017 + tile * 131 + label * 8191) & 0x7fffff
         k2 = ((row & 255) << 16) ^ (tile & 65535)
         if layout.get('texture_preset'):
-            sample = FanSample(u, v, k1, k2, length, (u + 1) * length / 2, 0)
+            full = max(length, 2.4 * layout['thickness'])
+            position = (u + 1) * length / 2 + (full - length) / 2
+            sample = FanSample(2 * position / full - 1, v, k1, k2, full, position, 0)
             sample.lighting = layout['texture_preset']
             sample.angle = math.radians(layout.get('angle_deg', 0.0))
             out[index] = sample
@@ -234,7 +236,10 @@ def cross_stroke(labels, width, height, layout, max_length):
         skew = _fan_skew(normals, index, width, height, nx, ny)
         v = (across - (row + 0.5) * layout['row_gap']) / (1.0 + skew * u)
         k1 = (row * 2017 + labels[index] * 8191) & 0x7fffff
-        sample = FanSample(u, v, k1, row & 0x7fffff, left + right, left, skew)
+        length = left + right
+        full = max(length, 2.4 * layout['thickness']) if layout.get('texture_preset') else length
+        position = left + (full - length) / 2
+        sample = FanSample(2 * position / full - 1, v, k1, row & 0x7fffff, full, position, skew)
         sample.lighting = layout.get('texture_preset')
         sample.angle = math.atan2(ny, nx)
         out[index] = sample
