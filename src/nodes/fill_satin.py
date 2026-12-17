@@ -45,6 +45,8 @@ def add_span(out, label, row, points, layout, max_length):
     left = points[0][0] - 0.5
     width = span_width(points)
     count = max(1, math.ceil(width / max_length))
+    if layout.get("texture_preset"):
+        count = min(count, max(1, int(width / (2.4 * layout["thickness"]))))
     length = width / count
     for along, index, across in points:
         tile = min(count - 1, max(0, int((along - left) / length)))

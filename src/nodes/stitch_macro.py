@@ -74,13 +74,13 @@ class StitchKernel:
     """True-width calibrated coverage and macro-photographic thread shading."""
     __slots__ = ("quality", "_q", "angle", "width", "twist", "gloss",
                  "occlusion", "fuzz", "puncture_k", "ply_k", "overlap_k",
-                 "_lu", "_lz", "_spec_u", "short_45", "material")
+                 "_lu", "_lz", "_spec_u", "short_45", "material", "fill_mode")
     def __init__(self, style=None, angle: float = 0.0, width: float = 1.0,
                  quality: str = "enhanced") -> None:
         if quality not in _Q:
             raise ValueError("quality must be fast, detailed, or enhanced")
         self.quality, self._q = quality, _Q[quality]
-        self.short_45, self.material = False, 'polyester'
+        self.short_45, self.material, self.fill_mode = False, 'polyester', None
         self.angle, self.width = float(angle), max(.05, float(width))
         cfg = dict(_BASE)
         if isinstance(style, str):
@@ -100,6 +100,8 @@ class StitchKernel:
         self._lz = sqrt(max(.05, 1.0 - self._lu * self._lu))
         self._spec_u = _clamp(-.32 * ca + .20 * sa, -.58, .58)
     def _cone(self, s):
+        if self.fill_mode == "satin" and s.length_px and s.length_px < 3.3 * self.width:
+            return 1.0
         if self.short_45:
             return min(1.0, .85 + .15 * s.v_px / 2.0)
         if s.v_px >= 4.0:
@@ -148,9 +150,10 @@ class StitchKernel:
                           + .03 * sin(v * 8.3 + phase * 1.7)) * e
         return _smooth(-e, 0.0, d + j)
     def coverage(self, sample) -> float:
-        """Return smooth 0..1 alpha, with rounded anti-aliased needle ends."""
         cross = self.edge_alpha(sample)
-        ax = None if self.short_45 else sample.axial
+        short_satin = (self.fill_mode == "satin" and sample.length_px
+                       and sample.length_px < 3.3 * self.width)
+        ax = None if self.short_45 or short_satin else sample.axial
         if ax is not None and ax < 1.5 and sample.length_px and sample.s_px is not None:
             ax += _end_jitter(sample.k1, sample.k2, sample.s_px >= .5 * sample.length_px)
         end = 1.0 if ax is None or ax >= .65 else _smooth(-.65, .65, ax)
@@ -186,7 +189,6 @@ class StitchKernel:
                     0 if gi < 0 else 255 if gi > 255 else gi,
                     0 if bi < 0 else 255 if bi > 255 else bi)
     def shade(self, sample, rgb_tuple) -> tuple[int, int, int] | None:
-        """Return an opaque shaded RGB tuple, or None outside the stitch."""
         if self._q == 0:
             return self._fast(sample, rgb_tuple)
         if self.coverage(sample) <= .002:
@@ -234,7 +236,6 @@ class StitchKernel:
             color = graphite_ridge(sample, rgb_tuple, stitch_relief(sample, color, self._q))
         return color
 def configure_short(shader, layout, puncture):
-    """Настроить глубину проколов короткой нити по качеству."""
     if layout.get('fill_mode') != 'short_45':
         return
     if hasattr(shader, 'kernel'):
@@ -246,5 +247,4 @@ def configure_short(shader, layout, puncture):
         n = len(shader.dip) - 1
         shader.dip = [1.0 - puncture * (-1.0 + 2.0 * i / n) ** 4 for i in range(n + 1)]
 def run(value):
-    """Пропустить данные при проверке цепочки узлов."""
     return bytes(value)
