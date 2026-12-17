@@ -1,4 +1,4 @@
-"""Девять вышитых сюжетов: python -m tools.preview_mega_portfolio."""
+"""Девять сюжетов после склейки глади: python -m tools.preview_mega_portfolio."""
 import hashlib
 import time
 from pathlib import Path
