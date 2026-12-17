@@ -1,16 +1,11 @@
 {
-  "cmd": "run",
-  "ts": "2026-12-17T06:07:08+00:00",
+  "cmd": "build",
+  "ts": "2026-12-17T06:09:20+00:00",
   "seal_id": "DFB2DD1E - Halenan - Utu",
-  "gates": {
-    "G1": "ok",
-    "G2": "ok",
-    "G4": "ok",
-    "G5": "ok"
-  },
-  "color": "YELLOW",
+  "gates": {},
+  "color": "GREEN",
   "status": "OK",
-  "next": "см. статусы рубежей в gates",
+  "next": "см. dist/ и BUILDINFO.txt",
   "warnings": [],
-  "wall_ms": 976
+  "wall_ms": 11623
 }
