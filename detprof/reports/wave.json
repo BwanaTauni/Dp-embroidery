@@ -1,8 +1,8 @@
 {
- "wave": "CODE:docs/relay/Halenan-Utu/artifacts/preview_test_1_crest.png,MAP.md",
- "opened": "2026-12-17T10:55:28+00:00",
+ "wave": "CODE:docs/relay/Halenan-Utu/artifacts/preview_test_2_typography.png,MAP.md",
+ "opened": "2026-12-17T10:56:35+00:00",
  "allow": [
-  "docs/relay/Halenan-Utu/artifacts/preview_test_1_crest.png",
+  "docs/relay/Halenan-Utu/artifacts/preview_test_2_typography.png",
   "MAP.md"
  ],
  "snapshot": {
@@ -64,6 +64,7 @@
   "docs/HISTORY_CONSTITUTION_v31.md": "5a7f5d0c828bc5e97ab8d451304c80c45b8479597f79b6199c1c710238f40afb",
   "docs/relay/Halenan-Utu/JOURNAL.md": "de68b48600f5d5104436825d63ea410012692ded3e1fc62f90ab289c1a7ce334",
   "docs/relay/Halenan-Utu/RELAY.md": "a6f9c48839c48173b8800f52972e0bac7c7185d56efc38123f478d4441a3ce42",
+  "docs/relay/Halenan-Utu/artifacts/preview_test_1_crest.png": "5904aa2f35321973b6a5a66ce172add68f19837ad53b927f486d0778958df55b",
   "fixtures/FROZEN.json": "18db048210115da850df13e0a4c3d4f75548a4d207615147a2cd693c2dcfdda9",
   "fixtures/PLAN.md": "cfcba88671d5c5443d3c24ecdb4bb071511ab2eb93bed2b0bd54160e46b1de53",
   "fixtures/_stand/01.json": "5cec3e922fbc890c7e5753626c5befc8a19af9a31d753e2daade553051222fa1",
