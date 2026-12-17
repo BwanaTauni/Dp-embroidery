@@ -79,10 +79,15 @@ def merged_physics(preset, material):
 
 def capsule_height(d, position, length, settings):
     """Высота закруглённой нити с погружением в точках прокола."""
-    h = math.sqrt(max(0.0, 1.0 - d * d))
-    t = max(0.0, min(1.0, position / length)) if length > 0 else .5
-    taper = max(0.0, 1.0 - min(t, 1.0 - t) / .10)
-    return h * (1.0 - settings['puncture_k'] * taper * .6) * settings['h_scale']
+    width = max(.05, settings.get('width_px', 1.0))
+    length = max(.05, length)
+    edge = max(0.0, min(position, length - position))
+    radius = min(width * .5, length * .5)
+    cap = math.sqrt(max(0.0, 1.0 - max(0.0, 1.0-edge/radius)**2))
+    if 'width_px' not in settings: cap = 1.0
+    puncture = max(0.0, 1.0-edge/max(.05, radius)) * settings['puncture_k']
+    return math.sqrt(max(0.0, 1.0-d*d)) * cap * (1.0-.6*puncture) * settings['h_scale']
+
 
 
 def stitch_profile(raw, d, pos, length, width, p, mode):

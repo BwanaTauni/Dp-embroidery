@@ -1,5 +1,6 @@
 """Освещение цилиндрической нити в плоскости поперечного сечения."""
 import math
+from src.physical_config import capsule_height
 
 
 def smooth(lo, hi, value):
@@ -12,7 +13,8 @@ def section(sample, kernel, settings):
     """Отдельно видимая ширина ряда и физическая ширина нити."""
     d = max(-1.0, min(1.0, sample.u))
     width = sample.width_px or kernel.width
-    row_gap = kernel.width * (.55 if kernel.fill_mode == 'satin' else .72)
+    row_gap = getattr(sample, 'row_gap_px', None) or getattr(kernel, 'row_gap_px', None)
+    row_gap = row_gap or kernel.width * (.55 if kernel.fill_mode == 'satin' else .72)
     v = abs(d) * width * .5
     q = min(1.0, v / max(.5, .5 * row_gap))
     raw = math.sqrt(max(0.0, 1.0-d*d))
@@ -21,26 +23,44 @@ def section(sample, kernel, settings):
     return d, raw, ao * valley
 
 
+def surface(sample, kernel, p):
+    """Высота и нормаль одного профиля с закруглением и погружением концов."""
+    d = max(-1.0, min(1.0, sample.u))
+    width = sample.width_px or kernel.width
+    length = sample.length_px or width * 6.0
+    pos = sample.s_px if sample.s_px is not None else length * .5
+    settings = dict(p, width_px=width)
+    def height(u, x):
+        return capsule_height(max(-1.0, min(1.0, u)), x, length, settings)
+    h = height(d, pos)
+    step = .02
+    du = (height(d+step, pos)-height(d-step, pos)) / (step*width)
+    ds = (height(d, pos+step)-height(d, pos-step)) / (2*step)
+    return h, -du, -ds
+
+
 def optics(d, z, sample, kernel, p):
-    """Нормаль эллиптической нити и блик в поперечной плоскости."""
+    """Нормаль поверхности и анизотропный блик относительно оси нити."""
     sa, ca = math.sin(kernel.angle), math.cos(kernel.angle)
     position = sample.s_px if sample.s_px is not None else 0.0
     phase = math.tau * (position / p['twist_pitch_px'] + d*.25)
     wave = math.sin(phase)
-    nu, nz = d*p['h_scale'] + p['twist_amp'] * .12 * wave, z
-    norm = math.hypot(nu, nz)
-    if not norm:
-        return 0.0, 0.0, wave
-    nu, nz = nu/norm, nz/norm
-    light_u, light_z = .46*sa-.58*ca, .82
-    light_norm = math.hypot(light_u, light_z)
-    diffuse = max(0.0, (nu*light_u+nz*light_z)/light_norm)
-    half_u, half_z = .4*sa-.6*ca+.025*wave, 1.7
-    half_norm = math.hypot(half_u, half_z)
-    dot = max(0.0, min(1.0, (nu*half_u+nz*half_z)/half_norm))
-    axis = .4*ca+.6*sa
-    spec = dot ** p['spec_pow'] * p['spec_gain'] * (1.0-.30*axis*axis)
+    height, nu, ns = surface(sample, kernel, p)
+    nu += p['twist_amp'] * .12 * wave
+    norm = math.sqrt(nu*nu+ns*ns+1.0)
+    nu, ns, nz = nu/norm, ns/norm, 1.0/norm
+    light_u, light_s, light_z = .46*sa-.58*ca, .46*ca+.58*sa, .82
+    light_norm = math.sqrt(light_u**2+light_s**2+light_z**2)
+    diffuse = max(0.0, (nu*light_u+ns*light_s+nz*light_z)/light_norm)
+    half_norm = math.sqrt(light_u**2+light_s**2+(light_z+1.0)**2)
+    dot = max(0.0, (nu*light_u+ns*light_s+nz*(light_z+1.0))/half_norm)
+    spec = dot ** p['spec_pow'] * p['spec_gain'] * (1.0-.30*light_s*light_s)
     return diffuse, spec, wave
+
+
+def position_noise(sample):
+    """Воспроизводимая мелкая фактура нити."""
+    return (sample.s_px or 0.0) * 5.3 + sample.u * 19.7
 
 
 def shade(sample, rgb, kernel, p):
@@ -49,17 +69,18 @@ def shade(sample, rgb, kernel, p):
     diffuse, spec, wave = optics(d, z, sample, kernel, p)
     material = kernel.material
     metallic = 1.0 if material == 'metallic' else 0.0
-    fiber = 1.0 + (.06 * wave if material == 'cotton' else .015 * wave)
+    fuzz = p['fuzz'] * math.sin(position_noise(sample))
+    fiber = 1.0 + (.06 * wave if material == 'cotton' else .015 * wave) + fuzz * .18
     glint = (1.0 + .22 * max(0.0, wave)) if metallic else 1.0
     luma = .2126*rgb[0] + .7152*rgb[1] + .0722*rgb[2]
     dark = max(0.0, min(1.0, (65.0-luma)/65.0))
     crown_lift = 9.0 * dark * z ** 3
     brightness = (.42 + .58*diffuse) * occlusion * fiber
-    reflection = max(0.0, min(.78, spec * glint))
+    reflection = max(0.0, min(.28, spec * glint * .35))
     output = []
     for channel in rgb:
         base = max(0.0, min(1.0, channel * brightness / 255.0))
-        tint = (1.0-metallic) + metallic * channel / 255.0
+        tint = .20 + .80 * channel / 255.0
         value = base + (1.0-base) * reflection * tint
         output.append(max(0, min(255, round(value*255.0+crown_lift))))
     return tuple(output)
