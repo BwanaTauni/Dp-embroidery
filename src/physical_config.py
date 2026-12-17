@@ -104,30 +104,8 @@ def stitch_profile(raw, d, pos, length, width, p, mode):
 
 
 def physical_shade(sample, rgb, kernel):
-    """Мировой полувектор, цилиндрический профиль и блик на чёрной нити."""
+    """Осветить физическую нить общим цилиндрическим шейдером."""
     from src.thread_config import TEXTURE_ORDER
+    from src.nodes.yarn_shader import shade
     p = merged_physics(TEXTURE_ORDER[sample.layer - 1], getattr(kernel, 'material', 'polyester'))
-    d = max(-1.0, min(1.0, sample.u))
-    raw = lookup(HEIGHT_TABLE, abs(d)) if abs(d) < .98 else math.sqrt(max(0.0, 1.0-d*d))
-    sa, ca = light_angle(kernel.angle)
-    nx, ny, nz = -sa * d, ca * d, raw * p['h_scale']
-    norm = math.sqrt(nx * nx + ny * ny + nz * nz)
-    half = HALF_VECTOR
-    dot = max(0.0, min(1.0, (nx * -.4 + ny * -.6 + nz * 1.7) / (norm * half))) if norm else 0.0
-    spec = lookup(spec_table(p['spec_pow']), dot) * p['spec_gain']
-    pos = sample.s_px if sample.s_px is not None else 0.0
-    twist = 1.0 + p['twist_amp'] * math.sin(math.tau * (pos / p['twist_pitch_px'] + d * .25))
-    mode = getattr(kernel, 'fill_mode', None)
-    if mode in ('satin', 'tatami'):
-        settings = dict(p, name=TEXTURE_ORDER[sample.layer - 1])
-        diffuse = stitch_profile(raw, d, pos, sample.length_px or 0.0,
-                                 sample.width_px or kernel.width, settings, mode) * twist
-    else:
-        floor = p['ao_floor']
-        ao = floor + (1.0 - floor) * math.exp(-((abs(d) - .9) * 4.0) ** 2)
-        height = capsule_height(d, pos, sample.length_px or 0.0, p) / p['h_scale']
-        diffuse = (.52 + .48 * height) * twist * ao
-    luma = .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2]
-    silver = min(28.0, max(0.0, 60.0 - luma) * .45) * max(0.0, raw - .65) / .35
-    return tuple(max(0, min(255, round(c * diffuse + 255 * spec + silver * tint)))
-                 for c, tint in zip(rgb, (.90, .92, 1.00)))
+    return shade(sample, rgb, kernel, p)

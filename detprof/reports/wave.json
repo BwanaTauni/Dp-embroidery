@@ -1,9 +1,9 @@
 {
- "wave": "CODE:src/thread_config.py,src/nodes/stitch_macro.py,MAP.md",
- "opened": "2026-12-17T10:45:34+00:00",
+ "wave": "CODE:src/nodes/yarn_shader.py,src/physical_config.py,MAP.md",
+ "opened": "2026-12-17T10:46:00+00:00",
  "allow": [
-  "src/thread_config.py",
-  "src/nodes/stitch_macro.py",
+  "src/nodes/yarn_shader.py",
+  "src/physical_config.py",
   "MAP.md"
  ],
  "snapshot": {
@@ -12,7 +12,7 @@
   ".gitignore": "1adf3cf92e09d7adcff196f7ec3c60c9ffa6fc47a29ecff7dcb3d67a1afcf093",
   "AGENT.md": "97bfe61d067d5cda03ed9959c7eb7ebeae1c3b621a5902ceab3222085e5bed00",
   "CONSTITUTION.md": "cbadfe6762a4ce853093226a6d5c9821bdf8804a328a45966bdd67823d612b23",
-  "MAP.md": "6cb6b4d90fd6410f03ae51f354e935e68da1310c56205b97cdc963c8f45ebb8c",
+  "MAP.md": "8025cfc2267507aef188e440daf491e6f2e0606d9e32c626c85ecf0f6f258bcd",
   "README.md": "5c52594ffcc8a8bc3228205ba2e5159fec856ab9cfddf7d7b75ff1e0c8c96f1f",
   "contracts/REGISTRY.json": "55ac182b273897ebeba4771dbaa7b301d35ec6f50a674047cc2d7bc73d0bbddb",
   "demo/MAP.md": "fe291c088be149774ba9a98a2b976ba60de97011ef02628da143989bf8a9ee8b",
@@ -418,7 +418,7 @@
   "src/nodes/render_fill.py": "ad8eea5a40248412cc178cf4ae17c218f46e012f053c29dc209d05424f880a46",
   "src/nodes/satin_phase.py": "58400c3ffeb4fae15b474be2938f5b094ffbe7f16f5feb1850b4860d2d61aa5b",
   "src/nodes/stitch.py": "390220a2f9a1ed3054d2394f9caf6f49036a92437f3af4139bf600fcf5be2613",
-  "src/nodes/stitch_macro.py": "9f11b5195f205056740f40dc103148b39718cb213d584e11340c736cbba46fc2",
+  "src/nodes/stitch_macro.py": "0c37d0adf0ce3ce0a0db5e5d731530ddc5f2caf2b25304e767ba67972771093b",
   "src/nodes/svg_arc.py": "d28fdb36976bec9b2b4b2ed81e32ba8e16c32192a8f380d43ee48385cb0ac417",
   "src/nodes/svg_paint.py": "1bce4592be381971dedd6c44fdb3afaa0341a61b5df3d097b2ae3b2fdf211a4d",
   "src/nodes/svg_path.py": "782ed7bd882469d1fa3d8a74d6f8e7de868caebad20508558d0950aa08e39d30",
@@ -432,7 +432,7 @@
   "src/resample.py": "d7ddcfabfa8332bb49ba09501174ce056b3b4067a05ee1d897df5ca69171f948",
   "src/studio_params.py": "c366a35fdca308fd7112029e0f502200b49ae52f06f21400755f50958e98ea01",
   "src/textio.py": "8b7624534fdff7881b7404ef1e8abf24e1467e9ca5605668488f03ea4a3abed1",
-  "src/thread_config.py": "97b30151499c3c04a48cf5252f79a8685f566af914d10fe1074266bb4a3b170b",
+  "src/thread_config.py": "bb524179b437b3d87147d135d5946565a58b63f341371e5b6dd763ffd51d81a7",
   "tests/test_cyrillic_catalog.py": "c64052b4e77ec2b958f3cb773d21659849f8359f240578e3afbf0612fdde5bc7",
   "tests/test_emblem_variants.py": "8f357a658a8fb7731f8a38b576799b91ce372a80101fbf4119bd02d182daf698",
   "tests/test_organic_fill.py": "44a142f736e88dd78ea68d4fa57b2a9407b9668e778fcf614100729c3a8706e5",
@@ -459,7 +459,6 @@
  },
  "backed": [
   "MAP.md",
-  "src/nodes/stitch_macro.py",
-  "src/thread_config.py"
+  "src/physical_config.py"
  ]
 }
