@@ -17,7 +17,6 @@ def _edge(labels, width, height, index):
     top, bottom = outside(x, y - 1), outside(x, y + 1)
     return (left or right or top or bottom), int(right) - int(left), int(bottom) - int(top)
 def _border_sample(labels, width, height, index, row, label, max_length):
-    """Однопиксельный проход вдоль касательной к внешнему контуру."""
     edge, nx, ny = _edge(labels, width, height, index)
     if not edge:
         return None
@@ -35,7 +34,6 @@ def _noise(row, col, salt=0):
     value = ((value ^ (value >> 15)) * 0x846ca68b) & 0xffffffff
     return 2.0 * (value ^ (value >> 16)) / 0xffffffff - 1.0
 def _boundary(row, col, length):
-    """Соседние отрезки используют одну общую смещённую границу."""
     phase = 0.5 * _noise(row, 0, 1)
     return length * (col + phase + ORGANIC_LENGTH_JITTER * 0.5 * _noise(row, col, 2))
 def _interval(row, along, length):
@@ -49,7 +47,6 @@ class OrganicSample(satin.FanSample):
     """Образец верхней нити и необязательная нить под ней."""
     __slots__ = ('under', 'preset', 'adjacent', 'underlay', 'width_scale', 'height_scale')
 def _organic_sample(label, row, along, across, layout, length, left, right, column=None):
-    """Положение, наклон, яркость и подложенный конец соседнего стежка."""
     exact = layout.get('physical_exact', False)
     shift = ((row + int(exact)) & 1) * length * .5 if layout.get('texture_preset') else 0.0
     if exact:
@@ -82,7 +79,6 @@ def _organic_sample(label, row, along, across, layout, length, left, right, colu
                                         left, right, col - 1)
     return sample
 def _packed_sample(label, row, along, across, layout, length, left, right):
-    """Добавить соседний ряд только там, где цилиндры пересекаются."""
     sample = _organic_sample(label, row, along, across, layout, length, left, right)
     preset = sample.preset
     if preset is None:
@@ -100,7 +96,6 @@ def _packed_sample(label, row, along, across, layout, length, left, right):
         sample.underlay = base
     return sample
 def _height(sample, shader):
-    """Точная высота капсулы с материалом, подкладкой и концами."""
     preset = getattr(sample, 'preset', None) or sample.lighting
     settings = merged_physics(preset, shader.material)
     width = shader.thickness * settings['w_mult'] * getattr(sample, 'width_scale', 1.0)
@@ -110,7 +105,6 @@ def _height(sample, shader):
     height = capsule_height(d, sample.s_px, sample.length_px, settings)
     return height * getattr(sample, 'height_scale', 1.0)
 def _physical_layers(shader, color, sample, height_buf, index):
-    """Сопоставить высоты соседних нитей до записи в пиксель."""
     adjacent = getattr(sample, 'adjacent', None)
     candidates = [sample, getattr(sample, 'under', None), adjacent,
                   getattr(sample, 'underlay', None)]
@@ -181,6 +175,10 @@ def _short_span(out, label, row, points, layout):
     p = TEXTURE_PRESETS.get(layout.get('texture_preset'))
     factor = 1.6 if layout.get('physical_exact') else (p['length'] if p else SHORT45_LENGTH)
     length = layout['thickness'] * factor
+    if layout.get('physical_exact'):
+        width = points[-1][0] - points[0][0] + 1.0
+        width *= .92 * (1.0 + .08 * _noise(row, label, 9))
+        length = max(2.4 * layout['thickness'], min(5.5 * layout['thickness'], width))
     left = points[0][0] - 0.5 + _boundary_jitter(row, label, False)
     right = points[-1][0] + 0.5 + _boundary_jitter(row, label, True)
     if right - left < 0.25:
@@ -199,6 +197,8 @@ def _selected_span(out, label, row, points, layout, maxlen, labels, width, heigh
     else:
         preset = TEXTURE_PRESETS.get(layout.get('texture_preset'))
         length = thread * (4.8 if physical else preset['length']) if preset else maxlen
+        if physical:
+            length = max(2.4*thread, min(5.5*thread, .92*span*(1+.08*_noise(row, label, 9))))
         local = dict(layout, fill_mode='tatami') if physical else layout
         add_span(out, label, row, points, local, length, labels, width, height)
 def prepare(labels, width, height, layout, max_length=16.0, mode='tatami', density_px=None):
