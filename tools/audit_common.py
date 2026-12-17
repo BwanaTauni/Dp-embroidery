@@ -20,12 +20,14 @@ def blank(w=SIZE, h=SIZE):
 
 
 def cloth(color, w=SIZE, h=SIZE):
-    """Непрозрачная диагональная ткань в точных размерах листа."""
+    """Непрозрачная ткань с тонким переплетением основы и утка."""
     image = Raster.solid(w, h, color)
     image.receiver_height = array('f', [0]) * (w*h)
     for y in range(h):
         for x in range(w):
-            v = 2 if (x - y) % 7 < 2 else -1
+            warp, weft = x % 7 in (0, 1), y % 7 in (0, 1)
+            v = (2 if warp ^ weft else -1 if warp and weft else 0)
+            v *= 1 if (x//7 + y//7) % 2 else -1
             i = (y * w + x) * 3
             for k in range(3):
                 image.rgb[i + k] = max(0, min(255, color[k] + v))
@@ -41,7 +43,7 @@ def paint(image, mask, colors, mode='tatami', preset='silky', material='rayon', 
         return
     xs, ys = [i % w for i in bounds], [i // w for i in bounds]
     elevation = 3.2 if mode == 'satin' else 1.2
-    pad = math.ceil(3*elevation+3)
+    pad = math.ceil(3*(elevation+2)+3)
     x0, x1 = max(0, min(xs)-pad), min(w, max(xs)+pad+1)
     y0, y1 = max(0, min(ys)-pad), min(h, max(ys)+pad+1)
     sw, sh = x1-x0, y1-y0
@@ -56,7 +58,8 @@ def paint(image, mask, colors, mode='tatami', preset='silky', material='rayon', 
                                     skip_bg=True, quality='enhanced', shader_style='macro')
     finally:
         render_fill.contour = old
-    cast(image, stitch, image.receiver_height, elevation, x0, y0)
+    cast(image, stitch, image.receiver_height, elevation, x0, y0,
+         height_map=getattr(stitch, 'height_map', None))
     composite(image, stitch, x0, y0)
 
 

@@ -55,11 +55,9 @@ CONTOUR_STITCH_LENGTH = 6.0
 GLINT_THRESHOLD = 0.975
 GLINT_STRENGTH = 12.0
 
-
 def row_spacing(thickness, density):
     """Шаг рядов в пикселях после ограничения физического множителя."""
     return float(thickness) * max(SPACING_MIN, min(SPACING_MAX, float(density) * DENSE_FACTOR))
-
 
 def black_lift(sample, rgb, color):
     """Добавить серебристый блик на вершине тёмной цилиндрической нити."""
@@ -70,7 +68,6 @@ def black_lift(sample, rgb, color):
     raw = math.sqrt(max(0.0, 1.0 - d * d))
     lift = min(36.0, (65.0 - luma) * .55) * max(0.0, raw - .78) / .22
     return tuple(min(255, round(c + lift)) for c in color)
-
 
 def stitch_relief(sample, color, quality):
     """Приподнятая дуга, направленный свет и бороздки между нитями."""
@@ -152,7 +149,15 @@ class MacroShader:
         if style:
             settings['gloss'] *= style.get('sheen', .22) / .22
             settings['puncture_k'] *= style.get('puncture_k', .35) / .35
-        self.kernel = StitchKernel(settings, width=thickness, quality=quality)
+        class FiberKernel(StitchKernel):
+            def shade(self, sample, rgb):
+                color = super().shade(sample, rgb)
+                if color is None or self._q != 2 or not sample.layer or not self.fuzz:
+                    return color
+                phase = (sample.s_px or 0.0)*5.3 + sample.u*19.7
+                gain = 1.0 + self.fuzz*.10*math.sin(phase)
+                return tuple(max(0, min(255, round(c*gain))) for c in color)
+        self.kernel = FiberKernel(settings, width=thickness, quality=quality)
         self.quality, self.thickness = quality, thickness
         self.material = material or 'polyester'
         self.kernel.material = self.material
@@ -178,13 +183,16 @@ class MacroShader:
 
     def rgba(self, color, source):
         """Адаптивно сгладить край и прокол четырьмя подточками."""
-        self.kernel.fill_mode = ('tatami' if hasattr(source, 'preset') else
-                                 'satin' if getattr(source, 'lighting', None) else None)
+        self.kernel.fill_mode = ('satin' if getattr(source, 'lighting', None) and not
+                                 getattr(source, 'preset', None) else 'tatami')
         angle = getattr(source, 'angle', None)
         if angle is not None:
             self.kernel.angle = angle
         sample = self._sample(source)
         preset = TEXTURE_ORDER[sample.layer - 1] if sample.layer else None
+        packing = {'silky': .82, 'plush': .85, 'heavy': .91, 'macro_relief': .88}
+        gap = .55 if self.kernel.fill_mode == 'satin' else packing.get(preset, .72)
+        self.kernel.row_gap_px = getattr(source, 'row_gap_px', None) or self.thickness*gap
         self.kernel.fuzz = (merged_physics(preset, self.material)['fuzz']
                             if preset else self.base_fuzz)
         near_edge = abs(sample.u) >= 0.65 or sample.axial < 2.0
