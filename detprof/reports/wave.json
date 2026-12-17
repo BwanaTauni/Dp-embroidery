@@ -1,9 +1,9 @@
 {
- "wave": "CODE:docs/relay/Halenan-Utu/JOURNAL.md,tests/test_organic_fill.py,MAP.md",
- "opened": "2026-12-17T12:37:08+00:00",
+ "wave": "CODE:docs/relay/illuminati_relief/artifacts/crop_eye_macro.png,docs/relay/illuminati_relief/artifacts/crop_rays_macro.png,MAP.md",
+ "opened": "2026-12-17T13:43:44+00:00",
  "allow": [
-  "docs/relay/Halenan-Utu/JOURNAL.md",
-  "tests/test_organic_fill.py",
+  "docs/relay/illuminati_relief/artifacts/crop_eye_macro.png",
+  "docs/relay/illuminati_relief/artifacts/crop_rays_macro.png",
   "MAP.md"
  ],
  "snapshot": {
@@ -12,7 +12,8 @@
   ".gitignore": "1adf3cf92e09d7adcff196f7ec3c60c9ffa6fc47a29ecff7dcb3d67a1afcf093",
   "AGENT.md": "97bfe61d067d5cda03ed9959c7eb7ebeae1c3b621a5902ceab3222085e5bed00",
   "CONSTITUTION.md": "cbadfe6762a4ce853093226a6d5c9821bdf8804a328a45966bdd67823d612b23",
-  "MAP.md": "e5b6964cc3a0b6a4c13067a6f131ea4be093ef170db06f426bdf1f9ade5ce887",
+  "Illuminati-Logo.svg": "60a8e8a30e70e6c4019ddf1bc21cb117bad7a3e4bff455e5c19ab7d46c8e5632",
+  "MAP.md": "5a70aa864cc8994fe5688c5e864483aa7fc6bfd01520bff48904a557856aca05",
   "README.md": "5c52594ffcc8a8bc3228205ba2e5159fec856ab9cfddf7d7b75ff1e0c8c96f1f",
   "contracts/REGISTRY.json": "55ac182b273897ebeba4771dbaa7b301d35ec6f50a674047cc2d7bc73d0bbddb",
   "demo/MAP.md": "fe291c088be149774ba9a98a2b976ba60de97011ef02628da143989bf8a9ee8b",
@@ -63,11 +64,14 @@
   "detprof/wavelock.py": "a153e91b1fafe3511ba709eaa94bf8a3150512fc3a22d4313f66f93e12f47149",
   "docs/ARCHITECTURE.md": "122321a040dde4f7c422e15c8ac542185be1135a1cbbdd9bfb4c6a58b40dc5c4",
   "docs/HISTORY_CONSTITUTION_v31.md": "5a7f5d0c828bc5e97ab8d451304c80c45b8479597f79b6199c1c710238f40afb",
-  "docs/relay/Halenan-Utu/JOURNAL.md": "1d3a2e0eca9957b6c9fd5e67e9b6c888039848a6769b4467865874a0b5725e6c",
+  "docs/relay/Halenan-Utu/JOURNAL.md": "5a5c596f01f2b035708ff9fc0a2760bff5502d13ffc137889ebf274debaff344",
   "docs/relay/Halenan-Utu/RELAY.md": "641719e84c8462f5f957ab4adb0f66c9963fedde548329d2a3a68be79fa2dc76",
   "docs/relay/Halenan-Utu/artifacts/preview_test_1_crest.png": "876914e71a05ebfa0874679863c8b4675484b066b620ee0a0582094fd5d280ec",
   "docs/relay/Halenan-Utu/artifacts/preview_test_2_typography.png": "2bde89b97d1804ed16498b1163f9d45a547a485f32023cf738775a8b315fc128",
   "docs/relay/Halenan-Utu/artifacts/preview_test_3_matrix.png": "b1a389a5543e036bea2152ed3e1a2adcffe5ac0d812439b18329913c315887ba",
+  "docs/relay/illuminati_relief/JOURNAL.md": "228016b176a0af8cb3edc5a38df286b5e5cf7ef2b222c024c333defe77281be7",
+  "docs/relay/illuminati_relief/RELAY.md": "44bb6402e36ac5c06907b4368df3d13af09327a76eb4338f519baf55d3351a92",
+  "docs/relay/illuminati_relief/artifacts/illuminati_benchmark.png": "809924de9794c3fe6eccaa74ec7141c8a82049202ab56938ff9af664b5511983",
   "fixtures/FROZEN.json": "18db048210115da850df13e0a4c3d4f75548a4d207615147a2cd693c2dcfdda9",
   "fixtures/PLAN.md": "cfcba88671d5c5443d3c24ecdb4bb071511ab2eb93bed2b0bd54160e46b1de53",
   "fixtures/_stand/01.json": "5cec3e922fbc890c7e5753626c5befc8a19af9a31d753e2daade553051222fa1",
@@ -411,8 +415,8 @@
   "src/nodes/fabric.py": "3055bf48178bc30cf6c1b1ceeac2359996d0ef576906337c935c764c15c2451a",
   "src/nodes/fill_chevron.py": "304cf6d199288b1cd01f8ff91fb3ce07e8518aef0638497e4531bda509039123",
   "src/nodes/fill_interlock.py": "214057d781e3dbc515b44924debd7b9e7b91be8ce9b3a884a04462e3d7b773cb",
-  "src/nodes/fill_satin.py": "94162b760a9cc2bf4d616b1862127e25d1a2ad8282955280754a389b0068511b",
-  "src/nodes/fill_tatami.py": "0c0d9fef45d329d5279ac0b432837798a2a0a7ea529e66497978442bb635773f",
+  "src/nodes/fill_satin.py": "098a2f50c37c7196cb9906ef234ddc1519975c2af1dbee1d563a98f701af1474",
+  "src/nodes/fill_tatami.py": "2dce06adbae0026c480b4f4e57046c54975e0593b5c6077d74677ca026188eff",
   "src/nodes/fills.py": "a966c0b440e87bf671104003b1b4277ddab0bbb05eb5d3834c2c16b2c1d64eaf",
   "src/nodes/layer_shadow.py": "5e48391592a8af9d9899fdd0aa931be592c2a837b761ee4ab79d170c806da82b",
   "src/nodes/load_image.py": "01e702e38f2b61f2499c6ab45c1543c71a0386222dadb5501a01aa5f3423b742",
@@ -432,9 +436,9 @@
   "src/nodes/svg_scene.py": "690f71939b210d4fe67108ccde2e62477529eb1310c1ca1ebd1a56d46fd88082",
   "src/nodes/svg_xform.py": "3226f2d0ba843d2e30846029cbfeef98f4e8af0737a01c376352cfd634079a53",
   "src/nodes/underlay.py": "c015e5b38316a878827102452a0fa6c73ef7bd8a961ca15483b9a2a447a64920",
-  "src/nodes/yarn_shader.py": "b8c30989b3e18681be8f6af19973d9ca43bcc91cb9488e01ad8c2128236b84b2",
+  "src/nodes/yarn_shader.py": "02f358f194fd605db75502cac3900a70bab227265c2192cdf487bdcd3dec5d8a",
   "src/params.py": "46ea9eacac41bd6a2ad6aec3bd267b403812fa1a54d4f29e12f307edde497578",
-  "src/physical_config.py": "297a5cf3e644807093f8357b71bf6f094b471df36ba3ca1eb916f5f1e9a24022",
+  "src/physical_config.py": "2d42c66e06f1dca816c455b2851c95f9cb337ae69ee0b839a5a9d5481dbdac8d",
   "src/raster.py": "59d702b7b9d529197c327deaf976ababa922cef2975185241202771d32485fa9",
   "src/resample.py": "d7ddcfabfa8332bb49ba09501174ce056b3b4067a05ee1d897df5ca69171f948",
   "src/studio_params.py": "c366a35fdca308fd7112029e0f502200b49ae52f06f21400755f50958e98ea01",
@@ -442,7 +446,7 @@
   "src/thread_config.py": "3367082ac2676c805f16c36b90fef0fdb80570a40004bea05f06f9d8491caa2b",
   "tests/test_cyrillic_catalog.py": "c64052b4e77ec2b958f3cb773d21659849f8359f240578e3afbf0612fdde5bc7",
   "tests/test_emblem_variants.py": "8f357a658a8fb7731f8a38b576799b91ce372a80101fbf4119bd02d182daf698",
-  "tests/test_organic_fill.py": "c585a36f27df75629fe0035a00ed35dbaa269b5c1eac531ebcddda2ad8aa5f3c",
+  "tests/test_organic_fill.py": "546de87b4cb9aa0cd3dc8a84ec5cd51a7934588aca8b15838c6175ef35531c9f",
   "tests/test_phase17_physics.py": "dd5a61d47ad9081733643a30320e97c7d3cef120a3e697b7fdc9292a2b3299d5",
   "tests/test_phase20b.py": "83184d36821905d500e250ddce3c9962e7ae718d4fcaa9ee8ff14fb2305cd0a4",
   "tests/test_phase4.py": "6d1af1c9a2ade47d06e64a5108351fdc92496ce9ece46c554cc172134a0f6ee4",
@@ -465,8 +469,6 @@
   "tools/relay.py": "473fd99dceb53d4e71c4df454691415f50e3a80d76c2a9fbcafae28c4fadfcd1"
  },
  "backed": [
-  "MAP.md",
-  "docs/relay/Halenan-Utu/JOURNAL.md",
-  "tests/test_organic_fill.py"
+  "MAP.md"
  ]
 }

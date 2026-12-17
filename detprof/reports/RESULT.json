@@ -1,11 +1,11 @@
 {
   "cmd": "build",
-  "ts": "2026-12-17T12:37:34+00:00",
+  "ts": "2026-12-17T13:44:21+00:00",
   "seal_id": "DFB2DD1E - Halenan - Utu",
   "gates": {},
   "color": "GREEN",
   "status": "OK",
   "next": "см. dist/ и BUILDINFO.txt",
   "warnings": [],
-  "wall_ms": 11131
+  "wall_ms": 8410
 }

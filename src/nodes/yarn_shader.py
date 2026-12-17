@@ -85,7 +85,7 @@ def shade(sample, rgb, kernel, p):
     dark = max(0.0, min(1.0, (65.0-luma)/65.0))
     # анизотропная полоса Kajiya–Kay вдоль пучка + мягкая ямка прокола
     band = max(0.0, 1.0 - ((d + 0.12) / 0.55) ** 2)
-    sheen = kajiya_sheen(d, kernel.angle, p) * band
+    sheen = kajiya_sheen(d, kernel.angle, p) * band * 1.25
     crown_lift = 5.0 * dark * z ** 3
     brightness = (.42 + .58*diffuse) * occlusion * fiber
     brightness *= needle_dimple(sample.s_px, sample.length_px, 0.10)
