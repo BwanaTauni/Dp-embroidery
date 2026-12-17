@@ -1,9 +1,8 @@
 {
- "wave": "CODE:src/nodes/fill_tatami.py,src/nodes/render_fill.py,MAP.md",
- "opened": "2026-12-17T06:21:25+00:00",
+ "wave": "CODE:tools/audit_common.py,MAP.md",
+ "opened": "2026-12-17T06:23:02+00:00",
  "allow": [
-  "src/nodes/fill_tatami.py",
-  "src/nodes/render_fill.py",
+  "tools/audit_common.py",
   "MAP.md"
  ],
  "snapshot": {
@@ -406,7 +405,7 @@
   "src/nodes/fill_chevron.py": "304cf6d199288b1cd01f8ff91fb3ce07e8518aef0638497e4531bda509039123",
   "src/nodes/fill_interlock.py": "8740cafb28793513d54b5a69b39406b398fbdaff061bf2b8ae47cff48ac722a4",
   "src/nodes/fill_satin.py": "8223eb1b55e04fe23fc9c734456d9b65df77e3ab60d2631bbca7504794daa97c",
-  "src/nodes/fill_tatami.py": "da0fcd0cbe64e04dc0ed75eaf9a845c26582e1d86e4055e3e0162f47ef38ce27",
+  "src/nodes/fill_tatami.py": "b406247aeea3a5668e7c1363db7bb346248291f68b7f837344508d9f24b2148e",
   "src/nodes/fills.py": "a966c0b440e87bf671104003b1b4277ddab0bbb05eb5d3834c2c16b2c1d64eaf",
   "src/nodes/load_image.py": "01e702e38f2b61f2499c6ab45c1543c71a0386222dadb5501a01aa5f3423b742",
   "src/nodes/map_threads.py": "80cb758672986843ec2767aced8072b6314948665872780b3022cb44eccfb878",
@@ -455,7 +454,6 @@
  },
  "backed": [
   "MAP.md",
-  "src/nodes/fill_tatami.py",
-  "src/nodes/render_fill.py"
+  "tools/audit_common.py"
  ]
 }
