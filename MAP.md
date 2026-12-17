@@ -79,3 +79,4 @@ U fill_interlock src/nodes/fill_interlock.py - 94 -> raid:off bud:- entry:no nb:
 U portfolio_shapes tools/portfolio_shapes.py - 155 -> raid:off bud:- entry:no nb:-
 U portfolio_type tools/portfolio_type.py - 62 -> raid:off bud:- entry:no nb:catalog_art,portfolio_shapes
 U preview_mega tools/preview_mega_portfolio.py - 125 -> raid:off bud:- entry:no nb:entry,raster,fill_chevron,fill_tatami,render_fill,encode_png,catalog_art,portfolio_shapes,portfolio_type
+U corner_fan src/nodes/corner_fan.py - 83 -> raid:off bud:- entry:no nb:fill_satin,fill_tatami

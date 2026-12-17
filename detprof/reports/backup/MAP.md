@@ -59,7 +59,7 @@ U materials src/nodes/materials.py - 23 -> raid:off bud:- entry:no nb:errors,thr
 U fill_satin src/nodes/fill_satin.py - 241 -> raid:off bud:- entry:no nb:errors,fills,stitch_macro
 U fill_tatami src/nodes/fill_tatami.py - 250 -> raid:off bud:- entry:no nb:errors,fills,fill_satin,thread_config,physical_config,fabric
 U tests_phase4 tests/test_phase4.py - 82 -> raid:off bud:- entry:no nb:engine,fabric,fill_chevron,fill_satin,fill_tatami,materials,errors
-U thread_config src/thread_config.py - 238 -> raid:off bud:- entry:no nb:stitch_macro,physical_config
+U thread_config src/thread_config.py - 240 -> raid:off bud:- entry:no nb:stitch_macro,physical_config
 U svg_paint src/nodes/svg_paint.py - 110 -> raid:off bud:- entry:no nb:errors
 U gui_swatch src/gui_swatch.py - 106 -> raid:off bud:- entry:no nb:stitch,thread_config
 U stitch_macro src/nodes/stitch_macro.py - 250 -> raid:off bud:- entry:no nb:-
@@ -68,7 +68,7 @@ U preview_illuminati tools/preview_illuminati.py - 135 -> raid:off bud:- entry:n
 U catalog_art tools/catalog_art.py - 118 -> raid:off bud:- entry:no nb:raster,fill_chevron,fill_tatami,render_fill
 U preview_cyrillic tools/preview_cyrillic_catalog.py - 118 -> raid:off bud:- entry:no nb:raster,encode_png,catalog_art
 U tests_cyrillic tests/test_cyrillic_catalog.py - 42 -> raid:off bud:- entry:no nb:catalog_art,preview_cyrillic
-U physical_config src/physical_config.py - 94 -> raid:off bud:- entry:no nb:thread_config
+U physical_config src/physical_config.py - 118 -> raid:off bud:- entry:no nb:thread_config
 U preview_macro tools/preview_macro_matrix.py - 120 -> raid:off bud:- entry:no nb:raster,fill_chevron,fill_tatami,render_fill,encode_png,catalog_art
 U tests_physics tests/test_phase17_physics.py - 72 -> raid:off bud:- entry:no nb:physical_config,thread_config,entry,fill_chevron,fill_tatami,preview_macro,catalog_art
 U emblem_shapes tools/emblem_shapes.py - 169 -> raid:off bud:- entry:no nb:catalog_art

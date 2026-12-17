@@ -4,11 +4,11 @@ from src.errors import ChevronError
 from src.physical_config import capsule_height, merged_physics
 from src.nodes.fills import Sample
 import src.nodes.fill_satin as satin
+from src.nodes.corner_fan import apply as corner_fan
 from src.thread_config import (row_spacing, SHORT45_LENGTH, SHORT45_SPACING, SHORT45_JITTER,
                                ORGANIC_LENGTH_JITTER, ORGANIC_ANGLE, ORGANIC_LIGHT,
                                TEXTURE_PRESETS, PHYSICAL_PRESETS)
 def _edge(labels, width, height, index):
-    """Четырёхсвязная граница области и локальная нормаль."""
     y, x = divmod(index, width)
     label = labels[index]
     def outside(xx, yy):
@@ -30,7 +30,6 @@ def _border_sample(labels, width, height, index, row, label, max_length):
     return Sample(u, 0.0, (row * 2017 + label * 8191) & 0x7fffff,
                   index & 0x7fffff, 1.0)
 def _noise(row, col, salt=0):
-    """Устойчивое число от минус единицы до единицы для стежка."""
     value = (row * 73856093 ^ col * 19349663 ^ salt * 83492791) & 0xffffffff
     value = ((value ^ (value >> 16)) * 0x7feb352d) & 0xffffffff
     value = ((value ^ (value >> 15)) * 0x846ca68b) & 0xffffffff
@@ -40,7 +39,6 @@ def _boundary(row, col, length):
     phase = 0.5 * _noise(row, 0, 1)
     return length * (col + phase + ORGANIC_LENGTH_JITTER * 0.5 * _noise(row, col, 2))
 def _interval(row, along, length):
-    """Найти непрерывный отрезок без пропусков и наложений."""
     col = math.floor(along / length - 0.5 * _noise(row, 0, 1))
     if along < _boundary(row, col, length):
         col -= 1
@@ -224,6 +222,8 @@ def prepare(labels, width, height, layout, max_length=16.0, mode='tatami', densi
         fan = dict(layout, row_gap=layout['thickness'] * .55) if physical else layout
         limit = (3 * layout['thickness'] if mode == 'auto' else max(width, height) * 2)
         out.update(satin.cross_stroke(labels,width,height,fan,limit if physical else max_length))
+    if physical and mode in ('auto', 'satin', 'tatami'):
+        corner_fan(out, labels, width, height, layout)
     return out
 def flood_background(labels, width, height):
     from src.nodes.fabric import background_labels
