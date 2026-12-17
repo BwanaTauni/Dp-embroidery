@@ -1,9 +1,7 @@
 """Procedural machine-embroidery stitch engine."""
 from __future__ import annotations
-
 from functools import lru_cache
 from math import cos, pi, sin, sqrt
-
 __all__ = ["Sample", "StitchKernel"]; TAU = 2.0 * pi  # noqa: E702
 _Q = {"fast": 0, "detailed": 1, "enhanced": 2}; _MASK = (1 << 64) - 1
 _BASE = {"twist": 1.0, "gloss": 1.0, "occlusion": 1.0, "fuzz": 1.0,
@@ -19,11 +17,8 @@ _PRESETS = {
               "puncture_k": 1.0, "ply_k": .7},
 }
 _SUB2 = tuple((dx, dy) for dy in (-.25, .25) for dx in (-.25, .25))
-
-
 def _clamp(x, lo=0.0, hi=1.0):
     return lo if x < lo else hi if x > hi else x
-
 def _byte(x):
     return 0 if x <= 0 else 255 if x >= 255 else int(x + .5)
 def _smooth(a, b, x):
@@ -38,7 +33,6 @@ def _end_jitter(k1, k2, far):
     return (-1.0 if z & 1 else 1.0) * (.4 + .45 * ((z >> 40) / 16777216.0))
 @lru_cache(maxsize=8192)
 def _variation(k1, k2):
-    """SplitMix64: stable across runs and independent of PYTHONHASHSEED."""
     state = (int(k1) * 0x9E3779B97F4A7C15 + int(k2) * 0xBF58476D1CE4E5B9
              + 0x94D049BB133111EB) & _MASK
     def rnd():
@@ -54,7 +48,6 @@ def _variation(k1, k2):
     tint = (1.0 + hue, 1.0 - .15 * hue, 1.0 - .85 * hue)
     return phase, bright, twist, gloss, tint, spec, grain
 class Sample:
-    """One stitch-local shading sample; trailing slots are kernel scratch."""
     __slots__ = ("u", "v_px", "k1", "k2", "extra", "taper_bias", "alpha", "edge_alpha",
                  "s_px", "axial", "length_px", "cone", "var", "width_px", "overlap", "layer")
     def __init__(self, u: float, v_px: float, k1: int, k2: int,
@@ -71,7 +64,6 @@ class Sample:
         self.overlap = 0.0         # contact shadow cast by a higher layer
         self.layer = 0
 class StitchKernel:
-    """True-width calibrated coverage and macro-photographic thread shading."""
     __slots__ = ("quality", "_q", "angle", "width", "twist", "gloss",
                  "occlusion", "fuzz", "puncture_k", "ply_k", "overlap_k",
                  "_lu", "_lz", "_spec_u", "short_45", "material", "fill_mode")
@@ -120,7 +112,6 @@ class StitchKernel:
             foot = 1.0 if extra is None else extra
         return _clamp(abs(foot), .004, 4.0)
     def edge_alpha(self, sample, extra=None) -> float:
-        """Full body for |u|<=1, smooth AA only in the outer 0.5 px."""
         if isinstance(sample, Sample):
             u, v = sample.u, sample.v_px
             sample.cone = self._cone(sample)
@@ -217,7 +208,6 @@ class StitchKernel:
         else:
             sp = v if sample.s_px is None else sample.s_px
             wpx = sample.width_px or self.width
-            # Fine, diagonal filament glints; no low-frequency rope-like ribs.
             wave = TAU * (sp / max(1.0, .28 * wpx) + .48 * u * self.twist) + phase
             fiber = self.ply_k * (.018 * cos(wave) + .006 * cos(2.0 * wave + phase))
             center = self._spec_u + spec_off + .006 * cos(wave)
@@ -235,6 +225,16 @@ class StitchKernel:
             from src.thread_config import stitch_relief, graphite_ridge
             color = graphite_ridge(sample, rgb_tuple, stitch_relief(sample, color, self._q))
         return color
+def height_contact(out, active, heights):
+    """Тень соседней нити по буферу высот после обоих проходов."""
+    w, h = out.width, out.height
+    for i in set(active):
+        y, x = divmod(i, w)
+        if x + 2 >= w or y + 2 >= h or heights[i] <= 0: continue
+        height, neighbor = heights[i], heights[i + 2 * w + 2]
+        if neighbor > 1.15 * height:
+            shadow = .82 + .18 * height / (neighbor + 1e-6)
+            for k in range(3): out.rgb[3*i+k] = round(out.rgb[3*i+k] * shadow)
 def configure_short(shader, layout, puncture):
     if layout.get('fill_mode') != 'short_45':
         return

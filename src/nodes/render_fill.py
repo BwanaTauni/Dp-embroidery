@@ -12,7 +12,7 @@ from src.nodes.stitch import Shader
 from src.raster import Raster
 from src.thread_config import (SHADOW_OFFSETS, QUALITY_PRESETS, contour, choose_shader,
                                contact_shadow, SHORT45_PUNCTURE)
-from src.nodes.stitch_macro import configure_short
+from src.nodes.stitch_macro import configure_short, height_contact
 from src.nodes.fill_tatami import shade_layers as layers, flood_background
 from src.nodes.fill_interlock import interlock, backing
 from src.nodes.underlay import underlay, overlay
@@ -99,6 +99,7 @@ def _transparent(labels, threads, layout, style, thickness, samples, material, q
         elif height_buf is not None: height_buf[i] = previous
     if samples is not None and layout.get("texture_preset") and hasattr(sh, "kernel"):
         active.extend(backing(out, labels, threads, samples, sh))
+    if height_buf is not None: height_contact(out, active, height_buf)
     _shadow(out, active, quality)
     if samples is not None and layout.get('fill_mode') != 'short_45':
         contour(out, labels, threads, sh, _thread_at)

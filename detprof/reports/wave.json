@@ -1,8 +1,8 @@
 {
- "wave": "CODE:src/nodes/underlay.py,src/nodes/render_fill.py,MAP.md",
- "opened": "2026-12-17T07:21:06+00:00",
+ "wave": "CODE:src/nodes/stitch_macro.py,src/nodes/render_fill.py,MAP.md",
+ "opened": "2026-12-17T07:22:17+00:00",
  "allow": [
-  "src/nodes/underlay.py",
+  "src/nodes/stitch_macro.py",
   "src/nodes/render_fill.py",
   "MAP.md"
  ],
@@ -11,7 +11,7 @@
   ".gitattributes": "1a1dbe176bc233b499d35a57db7513f2941c99ab9759f177830c9149be99005b",
   "AGENT.md": "97bfe61d067d5cda03ed9959c7eb7ebeae1c3b621a5902ceab3222085e5bed00",
   "CONSTITUTION.md": "cbadfe6762a4ce853093226a6d5c9821bdf8804a328a45966bdd67823d612b23",
-  "MAP.md": "604a9f5204911b81c1198b427d682b49e231cc38bfc4a13e19933c2b2f132054",
+  "MAP.md": "cf67851a8d97c60867f62f270cc21291124d15eadf1c75554132585851b7c5ad",
   "README.md": "5c52594ffcc8a8bc3228205ba2e5159fec856ab9cfddf7d7b75ff1e0c8c96f1f",
   "contracts/REGISTRY.json": "55ac182b273897ebeba4771dbaa7b301d35ec6f50a674047cc2d7bc73d0bbddb",
   "demo/MAP.md": "fe291c088be149774ba9a98a2b976ba60de97011ef02628da143989bf8a9ee8b",
@@ -414,7 +414,7 @@
   "src/nodes/median_cut.py": "2f55e7aa144d302a57f701fce08bf0896ce20719189b01300fcd98d9715dc1ca",
   "src/nodes/png_filters.py": "1640f973a3b97d2798802fbd834b19cd72e0781fea7ab61054b397a5a9de6a9a",
   "src/nodes/quantize.py": "da7fc2332212c81bce920bf726ae8d463b41748323dc042740a81f3d3e849f95",
-  "src/nodes/render_fill.py": "8123f8619887a338cfdc34ee4b898325be15d6416efaca09cf35e173c4bf6492",
+  "src/nodes/render_fill.py": "105cbbef3908921ebbc5b840fad06cabf366605b48ed6d035bf5151ecd0f215d",
   "src/nodes/stitch.py": "390220a2f9a1ed3054d2394f9caf6f49036a92437f3af4139bf600fcf5be2613",
   "src/nodes/stitch_macro.py": "78b5b757491a401e9bad2daa0dd17535ff5dab0c8401f98e1b98256fa579490a",
   "src/nodes/svg_arc.py": "d28fdb36976bec9b2b4b2ed81e32ba8e16c32192a8f380d43ee48385cb0ac417",
@@ -423,6 +423,7 @@
   "src/nodes/svg_raster.py": "2a240111062a3c23eed17cc9a857d6f39678fed9c895e8c5937134b5f4895329",
   "src/nodes/svg_scene.py": "690f71939b210d4fe67108ccde2e62477529eb1310c1ca1ebd1a56d46fd88082",
   "src/nodes/svg_xform.py": "3226f2d0ba843d2e30846029cbfeef98f4e8af0737a01c376352cfd634079a53",
+  "src/nodes/underlay.py": "c015e5b38316a878827102452a0fa6c73ef7bd8a961ca15483b9a2a447a64920",
   "src/params.py": "46ea9eacac41bd6a2ad6aec3bd267b403812fa1a54d4f29e12f307edde497578",
   "src/physical_config.py": "9964bb2d3f3574f293e6ba67408f2514b95f2ac32afe665e8a65b3927d581702",
   "src/raster.py": "59d702b7b9d529197c327deaf976ababa922cef2975185241202771d32485fa9",
@@ -455,6 +456,7 @@
  },
  "backed": [
   "MAP.md",
-  "src/nodes/render_fill.py"
+  "src/nodes/render_fill.py",
+  "src/nodes/stitch_macro.py"
  ]
 }

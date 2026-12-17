@@ -15,6 +15,7 @@ from src.thread_config import (SHADOW_OFFSETS, QUALITY_PRESETS, contour, choose_
 from src.nodes.stitch_macro import configure_short
 from src.nodes.fill_tatami import shade_layers as layers, flood_background
 from src.nodes.fill_interlock import interlock, backing
+from src.nodes.underlay import underlay, overlay
 NODE = "render_fill"
 LABEL_BG = 255
 GAP_BG = 0.30
@@ -30,7 +31,6 @@ def _check_labels(labels, width, height):
                            f"метки {len(labels)} != {width * height}")
     return labels
 def _split_style(style):
-    """Стиль -> (стиль для шейдера, gap_bg): ключи фона шейдеру не нужны."""
     if style is None:
         return None, GAP_BG
     if not isinstance(style, dict):
@@ -48,8 +48,7 @@ def _thread_at(label, threads, cache):
         cache[label] = _check_rgb(threads[label])
     return cache[label]
 def _shadow(out, active, quality=None):
-    w, h = out.width, out.height
-    shadow = {}
+    w, h = out.width, out.height; shadow = {}
     for i in active:
         y, x = divmod(i, w)
         for dx, dy, strength in SHADOW_OFFSETS:
@@ -79,25 +78,25 @@ def _transparent(labels, threads, layout, style, thickness, samples, material, q
     if hasattr(sh, 'kernel'): sh.kernel.angle = layout.get('angle_deg', 0) * .017453292519943295
     height_buf = array('f', [-1.0]) * len(labels) if layout.get('texture_preset') else None
     out = Raster.blank(w, h)
-    cache = {}
-    active = []
+    cache = {}; active = []
+    if height_buf is not None and samples is not None and hasattr(sh, "kernel"):
+        active = underlay(out, labels, threads, samples, layout, height_buf)
     indices = range(len(labels)) if samples is None else samples.keys()
     for i in indices:
-        if not 0 <= i < len(labels):
-            continue
+        if not 0 <= i < len(labels): continue
         label = labels[i]
-        if label == LABEL_BG:
-            continue
+        if label == LABEL_BG: continue
         y, x = divmod(i, w)
         sample = fc.sample_at(x + 0.5, y + 0.5, layout) if samples is None else samples.get(i)
         arg = tuple(sample) if sample and isinstance(sh, Shader) else sample
         thread = _thread_at(label, threads, cache)
+        previous = height_buf[i] if height_buf is not None else -1
+        if height_buf is not None: height_buf[i] = -1
         px, alpha = layers(sh, thread, arg, height_buf, i) if sample else (None, 0)
         if px is not None:
-            out.rgb[i * 3:i * 3 + 3] = bytes(px)
-            out.alpha[i] = alpha
-            if out.alpha[i]:
-                active.append(i)
+            overlay(out, i, px, alpha)
+            if out.alpha[i]: active.append(i)
+        elif height_buf is not None: height_buf[i] = previous
     if samples is not None and layout.get("texture_preset") and hasattr(sh, "kernel"):
         active.extend(backing(out, labels, threads, samples, sh))
     _shadow(out, active, quality)
@@ -107,7 +106,6 @@ def _transparent(labels, threads, layout, style, thickness, samples, material, q
         contact_shadow(out, labels)
     return out
 def _opaque(sh, thread, sample, back, quality, height_buf=None, index=None):
-    """Смешать край стежка с подложкой; старый режим не меняется."""
     if sample is None:
         return back
     if quality is None:
@@ -120,8 +118,7 @@ def _opaque(sh, thread, sample, back, quality, height_buf=None, index=None):
 def render(labels, threads, layout, style=None, thickness=None,
            bg=(255, 255, 255), fabric_base=None, skip_bg=False, samples=None, material=None,
            quality=None, shader_style='macro'):
-    bg = _check_rgb(bg)
-    w, h = layout["width"], layout["height"]
+    bg = _check_rgb(bg); w, h = layout["width"], layout["height"]
     _check_labels(labels, w, h)
     thick = layout["thickness"] if thickness is None else thickness
     if skip_bg:
@@ -132,8 +129,7 @@ def render(labels, threads, layout, style=None, thickness=None,
     configure_short(sh, layout, SHORT45_PUNCTURE)
     if hasattr(sh, 'kernel'): sh.kernel.angle = layout.get('angle_deg', 0) * .017453292519943295
     height_buf = array('f', [-1.0]) * len(labels) if layout.get('texture_preset') else None
-    gap_scale = 1.0 - gap_bg
-    gap = tuple(int(bg[i] * gap_scale + 0.5) for i in range(3))
+    gap_scale = 1.0 - gap_bg; gap = tuple(int(c * gap_scale + 0.5) for c in bg)
     out = fabric.make(w, h, fabric_base) if fabric_base is not None else Raster.solid(w, h, bg)
     buf = out.rgb
     cache = {}
@@ -162,8 +158,7 @@ def render_stats(labels, threads, layout, style=None, thickness=None):
     _check_labels(labels, w, h)
     sh_style, _gap = _split_style(style)
     sh = Shader(sh_style, layout["thickness"] if thickness is None else thickness)
-    covered = gaps = bg_n = 0
-    cache = {}
+    covered = gaps = bg_n = 0; cache = {}
     for y in range(h):
         row = y * w
         for x in range(w):
