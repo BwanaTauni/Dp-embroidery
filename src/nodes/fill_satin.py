@@ -45,12 +45,14 @@ def add_span(out, label, row, points, layout, max_length):
     left = points[0][0] - 0.5
     width = span_width(points)
     count = max(1, math.ceil(width / max_length))
-    if layout.get("texture_preset"):
-        count = min(count, max(1, int(width / (2.4 * layout["thickness"]))))
-    length = width / count
+    physical = bool(layout.get('texture_preset'))
+    if physical and count > 1 and width - (count - 1) * max_length < 2.4 * layout['thickness']:
+        count -= 1
+    step = max_length if physical else width / count
     for along, index, across in points:
-        tile = min(count - 1, max(0, int((along - left) / length)))
-        u = max(-1.0, min(1.0, 2 * (along - left - tile * length) / length - 1))
+        tile = min(count - 1, max(0, int((along - left) / step)))
+        length = width - tile * step if tile == count - 1 else step
+        u = max(-1.0, min(1.0, 2 * (along - left - tile * step) / length - 1))
         v = across - (row + 0.5) * layout['row_gap']
         k1 = (row * 2017 + tile * 131 + label * 8191) & 0x7fffff
         k2 = ((row & 255) << 16) ^ (tile & 65535)

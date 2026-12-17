@@ -1,8 +1,9 @@
 {
- "wave": "CODE:tools/preview_mega_portfolio.py,MAP.md",
- "opened": "2026-12-17T05:05:07+00:00",
+ "wave": "CODE:src/nodes/fill_satin.py,tests/test_satin_spans.py,MAP.md",
+ "opened": "2026-12-17T05:51:53+00:00",
  "allow": [
-  "tools/preview_mega_portfolio.py",
+  "src/nodes/fill_satin.py",
+  "tests/test_satin_spans.py",
   "MAP.md"
  ],
  "snapshot": {
@@ -445,10 +446,10 @@
   "tools/preview_illuminati.py": "8b572e051120c856212863cc44a0495c64e6af9625371d02c6454c50bb96f3de",
   "tools/preview_kernel_final.py": "a34517bfc491c3826b4acfe6c26f595cc558edb6e604f1e4b7c2e62699d87c2b",
   "tools/preview_macro_matrix.py": "1dbb1052b2de9dfe7ead56013464e4ff5895ebcefeae61e0c98cb572d03944ae",
-  "tools/preview_mega_portfolio.py": "ccd2100de63b7b9b3e54db028e7381c6faae6ebc343c47e3050388fe4fa9dd49"
+  "tools/preview_mega_portfolio.py": "c15bd6c1fe58103b0afb27f293c81f6802b1e375aa15bd5bd80ad99ce8882f8e"
  },
  "backed": [
   "MAP.md",
-  "tools/preview_mega_portfolio.py"
+  "src/nodes/fill_satin.py"
  ]
 }
