@@ -82,12 +82,12 @@ U preview_mega tools/preview_mega_portfolio.py - 125 -> raid:off bud:- entry:no 
 U corner_fan src/nodes/corner_fan.py - 83 -> raid:off bud:- entry:no nb:fill_satin,fill_tatami
 U tests_20b tests/test_phase20b.py - 51 -> raid:off bud:- entry:no nb:entry,corner_fan,fill_chevron,fill_satin,fill_tatami,physical_config,thread_config
 U tests_satin_spans tests/test_satin_spans.py - 43 -> raid:off bud:- entry:no nb:entry,fill_chevron,fill_satin
-U audit_common tools/audit_common.py - 84 -> raid:off bud:- entry:no nb:entry,raster,fill_chevron,fill_tatami,render_fill,encode_png,catalog_art,layer_shadow
+U audit_common tools/audit_common.py - 80 -> raid:off bud:- entry:no nb:entry,raster,fill_chevron,fill_tatami,render_fill,encode_png,catalog_art,layer_shadow,relay
 U audit_crest tools/audit_crest.py - 81 -> raid:off bud:- entry:no nb:audit_common,portfolio_shapes
 U audit_typography tools/audit_typography.py - 88 -> raid:off bud:- entry:no nb:audit_common,portfolio_shapes,preview_mega
 U audit_matrix tools/audit_matrix.py - 62 -> raid:off bud:- entry:no nb:audit_common,portfolio_shapes,catalog_art
 U underlay src/nodes/underlay.py - 62 -> raid:off bud:- entry:no nb:render_fill
-U relay tools/relay.py - 147 -> raid:off bud:- entry:no nb:-
+U relay tools/relay.py - 28 -> raid:off bud:- entry:no nb:-
 U satin_phase src/nodes/satin_phase.py - 93 -> raid:off bud:- entry:no nb:fill_satin
 U yarn_shader src/nodes/yarn_shader.py - 70 -> raid:off bud:- entry:no nb:physical_config
 U layer_shadow src/nodes/layer_shadow.py - 79 -> raid:off bud:- entry:no nb:-

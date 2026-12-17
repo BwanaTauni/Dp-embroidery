@@ -1,9 +1,8 @@
 {
- "wave": "CODE:tools/relay.py,tools/audit_common.py,MAP.md",
- "opened": "2026-12-17T10:54:58+00:00",
+ "wave": "CODE:docs/relay/Halenan-Utu/artifacts/preview_test_1_crest.png,MAP.md",
+ "opened": "2026-12-17T10:55:28+00:00",
  "allow": [
-  "tools/relay.py",
-  "tools/audit_common.py",
+  "docs/relay/Halenan-Utu/artifacts/preview_test_1_crest.png",
   "MAP.md"
  ],
  "snapshot": {
@@ -12,7 +11,7 @@
   ".gitignore": "1adf3cf92e09d7adcff196f7ec3c60c9ffa6fc47a29ecff7dcb3d67a1afcf093",
   "AGENT.md": "97bfe61d067d5cda03ed9959c7eb7ebeae1c3b621a5902ceab3222085e5bed00",
   "CONSTITUTION.md": "cbadfe6762a4ce853093226a6d5c9821bdf8804a328a45966bdd67823d612b23",
-  "MAP.md": "355c2753ab7b5e23c476c7f70dae83e6aeae614f169bab9c380a0b36199a9e6f",
+  "MAP.md": "23fde0bb03d51515a7025017baa8ce8797262f2b85a72441ab2c8dc9a2a74338",
   "README.md": "5c52594ffcc8a8bc3228205ba2e5159fec856ab9cfddf7d7b75ff1e0c8c96f1f",
   "contracts/REGISTRY.json": "55ac182b273897ebeba4771dbaa7b301d35ec6f50a674047cc2d7bc73d0bbddb",
   "demo/MAP.md": "fe291c088be149774ba9a98a2b976ba60de97011ef02628da143989bf8a9ee8b",
@@ -445,7 +444,7 @@
   "tests/test_phase4.py": "6d1af1c9a2ade47d06e64a5108351fdc92496ce9ece46c554cc172134a0f6ee4",
   "tests/test_satin_spans.py": "232066ae2cc3b154a430360d395ec2b9ca60a96e782b50e9b6df7a179165cb61",
   "tests/test_stitch_controls.py": "c0ba85aad78aa7d2e882ae0df33f0e158254e75fceb624769d7044e90e4b3de7",
-  "tools/audit_common.py": "e8ef9b98939be90aa42b6bc10ecafd123c1f68b2a0aa88cc5fd21c7ee3ba6368",
+  "tools/audit_common.py": "c42c26ef177fd780984b355a59987711592e0481d433c170a9a427f7abd259fc",
   "tools/audit_crest.py": "8f22a2cb91f8482303d34b13bf831c64d7b1f3be7672e653a14fa8d9067d4f60",
   "tools/audit_matrix.py": "01b1e54b03b72f64ce7b23a590256afef6c7502874d1a56fdc9133d240ef06e7",
   "tools/audit_typography.py": "86d0ea40bfb03996920a950661673a53c7ff5115bd7699c0c77fd61a3d84e5dc",
@@ -459,11 +458,9 @@
   "tools/preview_kernel_final.py": "a34517bfc491c3826b4acfe6c26f595cc558edb6e604f1e4b7c2e62699d87c2b",
   "tools/preview_macro_matrix.py": "1dbb1052b2de9dfe7ead56013464e4ff5895ebcefeae61e0c98cb572d03944ae",
   "tools/preview_mega_portfolio.py": "6f01925f0200d4419fda6fd6e9830efa8b46a359ed305ec9377d312e4a41c88a",
-  "tools/relay.py": "586bfced9279f99b42df1830b649a2f1fea506b79bdbe01dd1e7a029e01086ff"
+  "tools/relay.py": "473fd99dceb53d4e71c4df454691415f50e3a80d76c2a9fbcafae28c4fadfcd1"
  },
  "backed": [
-  "MAP.md",
-  "tools/audit_common.py",
-  "tools/relay.py"
+  "MAP.md"
  ]
 }
