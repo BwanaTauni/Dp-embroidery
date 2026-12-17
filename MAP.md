@@ -84,3 +84,4 @@ U tests_20b tests/test_phase20b.py - 51 -> raid:off bud:- entry:no nb:entry,corn
 U tests_satin_spans tests/test_satin_spans.py - 43 -> raid:off bud:- entry:no nb:entry,fill_chevron,fill_satin
 U audit_common tools/audit_common.py - 69 -> raid:off bud:- entry:no nb:entry,raster,fill_chevron,fill_tatami,render_fill,encode_png,catalog_art
 U audit_crest tools/audit_crest.py - 81 -> raid:off bud:- entry:no nb:audit_common,portfolio_shapes
+U audit_typography tools/audit_typography.py - 88 -> raid:off bud:- entry:no nb:audit_common,portfolio_shapes,preview_mega
