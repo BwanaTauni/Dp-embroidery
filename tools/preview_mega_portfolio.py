@@ -115,7 +115,7 @@ def main():
     png = encode_png(sheet)
     for old in REPORTS.glob('preview_*.png'):
         old.unlink()
-    target = REPORTS / 'preview_mega_portfolio.png'
+    target = REPORTS / 'preview_portfolio_v2.png'
     target.write_bytes(png)
     print('Лист:', target, '1260 x 960, масштаб 1:1; макронить построена шире в 3 раза')
     print('SHA-256:', hashlib.sha256(png).hexdigest())
