@@ -1,9 +1,9 @@
 {
- "wave": "CODE:docs/relay/illuminati_relief/artifacts/crop_eye_macro.png,docs/relay/illuminati_relief/artifacts/crop_rays_macro.png,MAP.md",
- "opened": "2026-12-17T13:43:44+00:00",
+ "wave": "CODE:docs/relay/illuminati_relief/JOURNAL.md,docs/relay/illuminati_relief/RELAY.md,MAP.md",
+ "opened": "2026-12-17T14:07:29+00:00",
  "allow": [
-  "docs/relay/illuminati_relief/artifacts/crop_eye_macro.png",
-  "docs/relay/illuminati_relief/artifacts/crop_rays_macro.png",
+  "docs/relay/illuminati_relief/JOURNAL.md",
+  "docs/relay/illuminati_relief/RELAY.md",
   "MAP.md"
  ],
  "snapshot": {
@@ -12,7 +12,7 @@
   ".gitignore": "1adf3cf92e09d7adcff196f7ec3c60c9ffa6fc47a29ecff7dcb3d67a1afcf093",
   "AGENT.md": "97bfe61d067d5cda03ed9959c7eb7ebeae1c3b621a5902ceab3222085e5bed00",
   "CONSTITUTION.md": "cbadfe6762a4ce853093226a6d5c9821bdf8804a328a45966bdd67823d612b23",
-  "Illuminati-Logo.svg": "60a8e8a30e70e6c4019ddf1bc21cb117bad7a3e4bff455e5c19ab7d46c8e5632",
+  "Illuminati-Logo.svg": "112f2a09a4358ceb89740938caa570440c39a56b134d8eaedc83978a1e8194ca",
   "MAP.md": "5a70aa864cc8994fe5688c5e864483aa7fc6bfd01520bff48904a557856aca05",
   "README.md": "5c52594ffcc8a8bc3228205ba2e5159fec856ab9cfddf7d7b75ff1e0c8c96f1f",
   "contracts/REGISTRY.json": "55ac182b273897ebeba4771dbaa7b301d35ec6f50a674047cc2d7bc73d0bbddb",
@@ -71,7 +71,9 @@
   "docs/relay/Halenan-Utu/artifacts/preview_test_3_matrix.png": "b1a389a5543e036bea2152ed3e1a2adcffe5ac0d812439b18329913c315887ba",
   "docs/relay/illuminati_relief/JOURNAL.md": "228016b176a0af8cb3edc5a38df286b5e5cf7ef2b222c024c333defe77281be7",
   "docs/relay/illuminati_relief/RELAY.md": "44bb6402e36ac5c06907b4368df3d13af09327a76eb4338f519baf55d3351a92",
-  "docs/relay/illuminati_relief/artifacts/illuminati_benchmark.png": "809924de9794c3fe6eccaa74ec7141c8a82049202ab56938ff9af664b5511983",
+  "docs/relay/illuminati_relief/artifacts/crop_eye_macro.png": "0235dc4af54cf24dc649ffecd441d4ceed71e891764cb6fa8707e4035e4c6463",
+  "docs/relay/illuminati_relief/artifacts/crop_rays_macro.png": "efff53f91071d04e48611d79629a8c085a34e310a27ccfb09e83d04e9a2b9530",
+  "docs/relay/illuminati_relief/artifacts/illuminati_benchmark.png": "0e762f4935e04d101a95741c57ea53f65640b2e2bf45f068bd010d2ae933ed2f",
   "fixtures/FROZEN.json": "18db048210115da850df13e0a4c3d4f75548a4d207615147a2cd693c2dcfdda9",
   "fixtures/PLAN.md": "cfcba88671d5c5443d3c24ecdb4bb071511ab2eb93bed2b0bd54160e46b1de53",
   "fixtures/_stand/01.json": "5cec3e922fbc890c7e5753626c5befc8a19af9a31d753e2daade553051222fa1",
@@ -469,6 +471,8 @@
   "tools/relay.py": "473fd99dceb53d4e71c4df454691415f50e3a80d76c2a9fbcafae28c4fadfcd1"
  },
  "backed": [
-  "MAP.md"
+  "MAP.md",
+  "docs/relay/illuminati_relief/JOURNAL.md",
+  "docs/relay/illuminati_relief/RELAY.md"
  ]
 }

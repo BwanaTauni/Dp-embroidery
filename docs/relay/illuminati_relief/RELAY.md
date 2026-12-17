@@ -7,30 +7,32 @@
 
 ## Назначение
 
-Редизайн геометрии и шейдера стежка: тонкая живая нить с анизотропным
-бликом Kajiya–Kay (+25%), микро-ступенью татами и сатиновыми колонками.
-Финальный логотип сохраняет зелёный `#719d5e`, глубокий чёрный `#030402`
-и золотой `#d4a017` раздельными слоями: 0° поле, 45° чёрные веки/лучи,
-90° поперечная гладь на золотых дугах/контурном валике.
+Восстановлен оригинальный `Illuminati-Logo.svg` из вложения пользователя.
+SVG содержит 69 сложных путей в исходном порядке, зелёные и тёмные цветовые
+семейства. Никакая геометрия, отсутствующие золотые акценты или внешние лучи
+не выдумывались. Два прохода вышивки: зелёный 0° и графитово-чёрный 45°.
 
 ## Артефакты
 
 | Путь | Тип | Примечание |
 |---|---|---|
-| `docs/relay/illuminati_relief/artifacts/illuminati_benchmark.png` | PNG 1600×1400 | трёхслойный высокодетальный рендер |
-| `docs/relay/illuminati_relief/artifacts/crop_eye_macro.png` | PNG, 1:1 макро | глаз, веки, поперечная гладь дуг |
-| `docs/relay/illuminati_relief/artifacts/crop_rays_macro.png` | PNG, 1:1 макро | лучи, вершина треугольника, угловые стыки |
-| `docs/relay/illuminati_relief/JOURNAL.md` | MD | журнал диагноза и редизайна |
+| `docs/relay/illuminati_relief/artifacts/illuminati_benchmark.png` | PNG 1600×1400 | исходные контуры, вышитые в порядке слоёв SVG |
+| `docs/relay/illuminati_relief/artifacts/crop_eye_macro.png` | PNG 640×640 | центральный глазной мотив, 1:1 |
+| `docs/relay/illuminati_relief/artifacts/crop_rays_macro.png` | PNG 600×600 | вершина и стыки контуров; не лучи, их в оригинале нет |
+| `docs/relay/illuminati_relief/JOURNAL.md` | MD | ход восстановления и параметры рендера |
 | `docs/relay/illuminati_relief/RELAY.md` | MD | этот файл |
-| `Illuminati-Logo.svg` | SVG | входной контур эмблемы (исходник) |
+| `Illuminati-Logo.svg` | SVG | точная копия вложенного пользователем оригинала |
 
-## Статус волн
+## Рендер
 
-Финальная полировка: отдельные цветовые проходы отрендерены через
-`src.engine.pipeline` при 1600×1400 и скомпонованы по альфа-каналу.
-`tools/preview_illuminati.py` не изменялся. Макро-кадры приложены отдельно.
+- Субпиксельное покрытие: 2× векторный supersampling, мягкое перекрытие
+  стыков стежка около ±0.8 px.
+- Физические параметры только для этого рендера: `valley=0.42`,
+  `ao_floor=0.65`; графитовый гребневой блик чёрной нити до `#383a3e`.
+- Заблокированные `TEXTURE_PRESETS` / `THREAD_MATERIALS` не менялись.
+- `tools/preview_illuminati.py` не изменялся.
 
 ## Проверка
 
-- `python -m unittest discover -s tests` → 36/36 OK.
-- `python -m detprof build` → ЗЕЛЁНЫЙ (SEAL-ID DFB2DD1E, 50 файлов).
+- `python -m unittest discover -s tests -p 'test_*.py'` → 36/36 OK.
+- `python -m detprof build` → GREEN (SEAL-ID DFB2DD1E, 50 файлов).
