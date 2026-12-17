@@ -1,8 +1,9 @@
 {
- "wave": "CODE:tools/audit_common.py,MAP.md",
- "opened": "2026-12-17T06:23:02+00:00",
+ "wave": "CODE:src/nodes/underlay.py,src/nodes/render_fill.py,MAP.md",
+ "opened": "2026-12-17T07:21:06+00:00",
  "allow": [
-  "tools/audit_common.py",
+  "src/nodes/underlay.py",
+  "src/nodes/render_fill.py",
   "MAP.md"
  ],
  "snapshot": {
@@ -437,7 +438,7 @@
   "tests/test_phase4.py": "6d1af1c9a2ade47d06e64a5108351fdc92496ce9ece46c554cc172134a0f6ee4",
   "tests/test_satin_spans.py": "232066ae2cc3b154a430360d395ec2b9ca60a96e782b50e9b6df7a179165cb61",
   "tests/test_stitch_controls.py": "c0ba85aad78aa7d2e882ae0df33f0e158254e75fceb624769d7044e90e4b3de7",
-  "tools/audit_common.py": "efe7e7cba66f598d5dbd075c69f8de704c6c3ec477477814ef4d216f197a5f24",
+  "tools/audit_common.py": "d6f2f93ea2603b96d067fd036e4c958bdc674d009ddea477b602b994bc129565",
   "tools/audit_crest.py": "8f22a2cb91f8482303d34b13bf831c64d7b1f3be7672e653a14fa8d9067d4f60",
   "tools/audit_matrix.py": "f5d4ae7cca05a4cfca539cf183a43026bab188c0181e510a2ce824ce60df1ddf",
   "tools/audit_typography.py": "86d0ea40bfb03996920a950661673a53c7ff5115bd7699c0c77fd61a3d84e5dc",
@@ -454,6 +455,6 @@
  },
  "backed": [
   "MAP.md",
-  "tools/audit_common.py"
+  "src/nodes/render_fill.py"
  ]
 }

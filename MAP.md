@@ -43,7 +43,7 @@ U map_threads src/nodes/map_threads.py - 159 -> raid:off bud:- entry:no nb:error
 U stitch src/nodes/stitch.py - 242 -> raid:off bud:- entry:no nb:errors,materials,thread_config
 U fills src/nodes/fills.py - 165 -> raid:off bud:- entry:no nb:errors
 U fill_chevron src/nodes/fill_chevron.py - 213 -> raid:off bud:- entry:no nb:fills,errors
-U render_fill src/nodes/render_fill.py - 250 -> raid:off bud:- entry:no nb:stitch,fill_chevron,fills,raster,errors,fabric,thread_config,stitch_macro,fill_tatami,fill_interlock
+U render_fill src/nodes/render_fill.py - 245 -> raid:off bud:- entry:no nb:stitch,fill_chevron,fills,raster,errors,fabric,thread_config,stitch_macro,fill_tatami,fill_interlock
 U engine src/engine.py - 250 -> raid:off bud:- entry:no nb:errors,params,textio,raster,resample,catalog,load_image,svg_scene,svg_raster,quantize,map_threads,fill_chevron,render_fill,encode_png,color_metric,fill_tatami,studio_params
 U cli_main src/cli.py - 109 -> raid:off bud:- entry:no nb:engine,textio,errors
 U pkg_src src/__init__.py - 5 -> raid:off bud:- entry:no nb:-
@@ -86,3 +86,4 @@ U audit_common tools/audit_common.py - 69 -> raid:off bud:- entry:no nb:entry,ra
 U audit_crest tools/audit_crest.py - 81 -> raid:off bud:- entry:no nb:audit_common,portfolio_shapes
 U audit_typography tools/audit_typography.py - 88 -> raid:off bud:- entry:no nb:audit_common,portfolio_shapes,preview_mega
 U audit_matrix tools/audit_matrix.py - 61 -> raid:off bud:- entry:no nb:audit_common,portfolio_shapes,catalog_art
+U underlay src/nodes/underlay.py - 62 -> raid:off bud:- entry:no nb:render_fill
