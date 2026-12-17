@@ -59,7 +59,7 @@ U materials src/nodes/materials.py - 23 -> raid:off bud:- entry:no nb:errors,thr
 U fill_satin src/nodes/fill_satin.py - 250 -> raid:off bud:- entry:no nb:errors,fills,stitch_macro
 U fill_tatami src/nodes/fill_tatami.py - 250 -> raid:off bud:- entry:no nb:errors,fills,fill_satin,thread_config,physical_config,fabric
 U tests_phase4 tests/test_phase4.py - 82 -> raid:off bud:- entry:no nb:engine,fabric,fill_chevron,fill_satin,fill_tatami,materials,errors
-U thread_config src/thread_config.py - 242 -> raid:off bud:- entry:no nb:stitch_macro,physical_config
+U thread_config src/thread_config.py - 250 -> raid:off bud:- entry:no nb:stitch_macro,physical_config
 U svg_paint src/nodes/svg_paint.py - 110 -> raid:off bud:- entry:no nb:errors
 U gui_swatch src/gui_swatch.py - 106 -> raid:off bud:- entry:no nb:stitch,thread_config
 U stitch_macro src/nodes/stitch_macro.py - 250 -> raid:off bud:- entry:no nb:-
@@ -82,7 +82,7 @@ U preview_mega tools/preview_mega_portfolio.py - 125 -> raid:off bud:- entry:no 
 U corner_fan src/nodes/corner_fan.py - 83 -> raid:off bud:- entry:no nb:fill_satin,fill_tatami
 U tests_20b tests/test_phase20b.py - 51 -> raid:off bud:- entry:no nb:entry,corner_fan,fill_chevron,fill_satin,fill_tatami,physical_config,thread_config
 U tests_satin_spans tests/test_satin_spans.py - 43 -> raid:off bud:- entry:no nb:entry,fill_chevron,fill_satin
-U audit_common tools/audit_common.py - 80 -> raid:off bud:- entry:no nb:entry,raster,fill_chevron,fill_tatami,render_fill,encode_png,catalog_art,layer_shadow,relay
+U audit_common tools/audit_common.py - 83 -> raid:off bud:- entry:no nb:entry,raster,fill_chevron,fill_tatami,render_fill,encode_png,catalog_art,layer_shadow,relay
 U audit_crest tools/audit_crest.py - 81 -> raid:off bud:- entry:no nb:audit_common,portfolio_shapes
 U audit_typography tools/audit_typography.py - 88 -> raid:off bud:- entry:no nb:audit_common,portfolio_shapes,preview_mega
 U audit_matrix tools/audit_matrix.py - 62 -> raid:off bud:- entry:no nb:audit_common,portfolio_shapes,catalog_art

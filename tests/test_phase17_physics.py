@@ -4,7 +4,8 @@ import unittest
 
 from src.physical_config import THREAD_MATERIALS, TEXTURE_PRESETS, capsule_height, merged_physics
 from src.thread_config import MacroShader
-from src.nodes import fill_chevron, fill_tatami
+from src.nodes import fill_chevron, fill_tatami, layer_shadow
+from src.raster import Raster
 from tools.preview_macro_matrix import MODE_TITLES, PRESET_TITLES, MATERIAL_TITLES
 from tools.catalog_art import GLYPHS
 
@@ -39,6 +40,11 @@ class PhysicalCalibrationTest(unittest.TestCase):
         self.assertAlmostEqual(capsule_height(0, 0, 10, p), 1.35 * (1 - .2 * .6))
         self.assertEqual(capsule_height(1, 5, 10, p), 0)
         self.assertAlmostEqual(capsule_height(.6, 5, 10, p), 1.35 * math.sqrt(1 - .6 ** 2))
+        physical = dict(p, width_px=4.0)
+        self.assertEqual(capsule_height(0, 0, 10, physical), 0)
+        self.assertAlmostEqual(capsule_height(0, 5, 10, physical), 1.35)
+        self.assertGreater(capsule_height(0, 1, 10, physical), 0)
+        self.assertLess(capsule_height(0, 1, 10, physical), 1.35)
 
     def test_underlay_and_heights(self):
         w = h = 60
@@ -63,6 +69,15 @@ class PhysicalCalibrationTest(unittest.TestCase):
             self.fail('Нет видимых стежков с высотой')
 
     def test_matrix_labels(self):
+        image = Raster.solid(12, 12, (200, 200, 200))
+        mask = Raster.solid(3, 3, (255, 255, 255), alpha=128)
+        receiver = [10.0] * 144
+        receiver[6*12+6] = 0.0
+        layer_shadow.cast(image, mask, receiver, 1.0, 3, 3, height_map=[2.0]*9)
+        self.assertLess(image.rgb[3*(6*12+6)], 200)
+        self.assertEqual(image.rgb[3*(6*12+7)], 200)
+        self.assertEqual(receiver[3*12+3], 10.0)
+        self.assertEqual(receiver[6*12+6], 0.0)
         for title in (*MODE_TITLES, *PRESET_TITLES, *MATERIAL_TITLES,
                       'ВЕЛИКИЙ И МОГУЧИЙ / Ж Ф Щ Э'):
             self.assertFalse(set(title) - GLYPHS.keys())

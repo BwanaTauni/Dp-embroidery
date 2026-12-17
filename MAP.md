@@ -63,14 +63,14 @@ U thread_config src/thread_config.py - 250 -> raid:off bud:- entry:no nb:stitch_
 U svg_paint src/nodes/svg_paint.py - 110 -> raid:off bud:- entry:no nb:errors
 U gui_swatch src/gui_swatch.py - 106 -> raid:off bud:- entry:no nb:stitch,thread_config
 U stitch_macro src/nodes/stitch_macro.py - 250 -> raid:off bud:- entry:no nb:-
-U tests_organic tests/test_organic_fill.py - 141 -> raid:off bud:- entry:no nb:entry,fill_chevron,fill_tatami,stitch,thread_config
+U tests_organic tests/test_organic_fill.py - 163 -> raid:off bud:- entry:no nb:entry,fill_chevron,fill_tatami,stitch,thread_config,satin_phase,fill_interlock
 U preview_illuminati tools/preview_illuminati.py - 135 -> raid:off bud:- entry:no nb:engine,encode_png,fabric,raster
 U catalog_art tools/catalog_art.py - 118 -> raid:off bud:- entry:no nb:raster,fill_chevron,fill_tatami,render_fill
 U preview_cyrillic tools/preview_cyrillic_catalog.py - 118 -> raid:off bud:- entry:no nb:raster,encode_png,catalog_art
 U tests_cyrillic tests/test_cyrillic_catalog.py - 42 -> raid:off bud:- entry:no nb:catalog_art,preview_cyrillic
 U physical_config src/physical_config.py - 116 -> raid:off bud:- entry:no nb:thread_config
 U preview_macro tools/preview_macro_matrix.py - 120 -> raid:off bud:- entry:no nb:raster,fill_chevron,fill_tatami,render_fill,encode_png,catalog_art
-U tests_physics tests/test_phase17_physics.py - 72 -> raid:off bud:- entry:no nb:physical_config,thread_config,entry,fill_chevron,fill_tatami,preview_macro,catalog_art
+U tests_physics tests/test_phase17_physics.py - 87 -> raid:off bud:- entry:no nb:physical_config,thread_config,entry,fill_chevron,fill_tatami,preview_macro,catalog_art,layer_shadow,raster
 U emblem_shapes tools/emblem_shapes.py - 169 -> raid:off bud:- entry:no nb:catalog_art
 U preview_emblems tools/preview_emblem_variants.py - 85 -> raid:off bud:- entry:no nb:raster,fill_chevron,fill_tatami,render_fill,encode_png,catalog_art,emblem_shapes
 U tests_emblems tests/test_emblem_variants.py - 44 -> raid:off bud:- entry:no nb:raster,emblem_shapes,preview_emblems

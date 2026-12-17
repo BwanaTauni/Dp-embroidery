@@ -2,7 +2,7 @@
 import math
 import unittest
 
-from src.nodes import fill_chevron, fill_tatami, stitch
+from src.nodes import fill_chevron, fill_tatami, fill_interlock, satin_phase, stitch
 from src.thread_config import (MacroShader, ORGANIC_ANGLE, TEXTURE_PRESETS,
                                graphite_ridge)
 
@@ -22,6 +22,15 @@ class OrganicFillTest(unittest.TestCase):
         self.assertGreater(max(widths) - min(widths), 4.0)
         phases = {fill_tatami._boundary(row, 0, 10.0) for row in range(20)}
         self.assertGreater(len(phases), 18)
+        w = 41
+        labels = bytearray(0 if 10 <= math.hypot(x-20, y-20) <= 15 else 255
+                           for y in range(w) for x in range(w))
+        normals = {i: ((i%w-20)/math.hypot(i%w-20, i//w-20),
+                       (i//w-20)/math.hypot(i%w-20, i//w-20))
+                   for i, label in enumerate(labels) if label == 0}
+        phase = satin_phase.integrate(labels, w, w, normals, 3.0)
+        delta = (phase[20*w+33]-phase[19*w+33]+1.5) % 3.0 - 1.5
+        self.assertLess(abs(delta), 1.5)
 
     def test_samples_are_repeatable_for_both_modes(self):
         w = h = 80
@@ -94,6 +103,19 @@ class OrganicFillTest(unittest.TestCase):
         plain = fill_tatami.shade_layers(shader, (120, 90, 60), sample)
         sample.under = under
         self.assertNotEqual((px, alpha), plain)
+        w = h = 32
+        labels = bytearray((0 if x < 16 else 1) if 4 <= x < 28 and 4 <= y < 28 else 255
+                           for y in range(h) for x in range(w))
+        geometry = fill_chevron.describe(w, h, thickness=4, angle_deg=0)
+        geometry.update(texture_preset='silky', fill_mode='tatami')
+        samples = fill_tatami.prepare(labels, w, h, geometry, 16, 'tatami', 4)
+        marked, pairs = fill_interlock.interlock(labels, [(180, 40, 30), (200, 160, 30)],
+                                                samples, geometry)
+        self.assertEqual(marked, labels)
+        self.assertTrue(all(hasattr(value, 'length_px') for value in samples.values()))
+        self.assertTrue(any(isinstance(value, fill_interlock.SeamSample)
+                            for value in pairs.values()))
+        self.assertTrue(all(labels[i] != 255 for i in pairs))
 
     def test_end_and_valley_are_darker(self):
         layout = {'row_gap': 4.0}
