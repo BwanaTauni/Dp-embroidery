@@ -1,9 +1,9 @@
 {
- "wave": "CODE:src/nodes/yarn_shader.py,src/physical_config.py,MAP.md",
- "opened": "2026-12-17T10:46:00+00:00",
+ "wave": "CODE:src/nodes/layer_shadow.py,src/nodes/fill_tatami.py,MAP.md",
+ "opened": "2026-12-17T10:46:51+00:00",
  "allow": [
-  "src/nodes/yarn_shader.py",
-  "src/physical_config.py",
+  "src/nodes/layer_shadow.py",
+  "src/nodes/fill_tatami.py",
   "MAP.md"
  ],
  "snapshot": {
@@ -12,7 +12,7 @@
   ".gitignore": "1adf3cf92e09d7adcff196f7ec3c60c9ffa6fc47a29ecff7dcb3d67a1afcf093",
   "AGENT.md": "97bfe61d067d5cda03ed9959c7eb7ebeae1c3b621a5902ceab3222085e5bed00",
   "CONSTITUTION.md": "cbadfe6762a4ce853093226a6d5c9821bdf8804a328a45966bdd67823d612b23",
-  "MAP.md": "8025cfc2267507aef188e440daf491e6f2e0606d9e32c626c85ecf0f6f258bcd",
+  "MAP.md": "6a90afe71d7cc82e591540ef5f871d04992a7768e7be7f6df3e749f6002ac674",
   "README.md": "5c52594ffcc8a8bc3228205ba2e5159fec856ab9cfddf7d7b75ff1e0c8c96f1f",
   "contracts/REGISTRY.json": "55ac182b273897ebeba4771dbaa7b301d35ec6f50a674047cc2d7bc73d0bbddb",
   "demo/MAP.md": "fe291c088be149774ba9a98a2b976ba60de97011ef02628da143989bf8a9ee8b",
@@ -426,8 +426,9 @@
   "src/nodes/svg_scene.py": "690f71939b210d4fe67108ccde2e62477529eb1310c1ca1ebd1a56d46fd88082",
   "src/nodes/svg_xform.py": "3226f2d0ba843d2e30846029cbfeef98f4e8af0737a01c376352cfd634079a53",
   "src/nodes/underlay.py": "c015e5b38316a878827102452a0fa6c73ef7bd8a961ca15483b9a2a447a64920",
+  "src/nodes/yarn_shader.py": "0270e802159cc8b8f2ed2987f9d3bab5bd2740529309438755889c5e8264b808",
   "src/params.py": "46ea9eacac41bd6a2ad6aec3bd267b403812fa1a54d4f29e12f307edde497578",
-  "src/physical_config.py": "9964bb2d3f3574f293e6ba67408f2514b95f2ac32afe665e8a65b3927d581702",
+  "src/physical_config.py": "05db6e76c2b80175ee2716e0e16cbebf630ffdf5dd4c8447df36ec3119157f90",
   "src/raster.py": "59d702b7b9d529197c327deaf976ababa922cef2975185241202771d32485fa9",
   "src/resample.py": "d7ddcfabfa8332bb49ba09501174ce056b3b4067a05ee1d897df5ca69171f948",
   "src/studio_params.py": "c366a35fdca308fd7112029e0f502200b49ae52f06f21400755f50958e98ea01",
@@ -459,6 +460,6 @@
  },
  "backed": [
   "MAP.md",
-  "src/physical_config.py"
+  "src/nodes/fill_tatami.py"
  ]
 }

@@ -90,3 +90,4 @@ U underlay src/nodes/underlay.py - 62 -> raid:off bud:- entry:no nb:render_fill
 U relay tools/relay.py - 147 -> raid:off bud:- entry:no nb:-
 U satin_phase src/nodes/satin_phase.py - 93 -> raid:off bud:- entry:no nb:fill_satin
 U yarn_shader src/nodes/yarn_shader.py - 70 -> raid:off bud:- entry:no nb:physical_config
+U layer_shadow src/nodes/layer_shadow.py - 79 -> raid:off bud:- entry:no nb:-

@@ -44,20 +44,20 @@ def _interval(row, along, length):
         col += 1
     return col, _boundary(row, col, length), _boundary(row, col + 1, length)
 class OrganicSample(satin.FanSample):
-    """Образец верхней нити и необязательная нить под ней."""
     __slots__ = ('under', 'preset', 'adjacent', 'underlay', 'width_scale', 'height_scale')
 def _organic_sample(label, row, along, across, layout, length, left, right, column=None):
     exact = layout.get('physical_exact', False)
-    shift = ((row + int(exact)) & 1) * length * .5 if layout.get('texture_preset') else 0.0
+    shift = ((0., .5, .25, .75)[row % 4] if exact else (row & 1)*.5) * length
+    if not layout.get('texture_preset'): shift = 0.0
     if exact:
         col = math.floor((along + shift) / length) if column is None else column
-        start, end = col * length, (col + 1) * length
+        start = (col + .055 * _noise(row, col, 2)) * length
+        end = (col + 1 + .055 * _noise(row, col + 1, 2)) * length
     elif column is None:
         col, start, end = _interval(row, along + shift, length)
     else:
         col, start, end = column, _boundary(row, column, length), _boundary(row, column + 1, length)
-    start, end = start - shift, end - shift
-    joint = start
+    start, end = start - shift, end - shift; joint = start
     start, end = max(left, start), min(right, end + 0.55)
     if end <= start:
         start = max(left, min(along, right - 0.001))
@@ -71,8 +71,7 @@ def _organic_sample(label, row, along, across, layout, length, left, right, colu
     sample = OrganicSample(u, v, k1, k2, end - start, pos, 0.0)
     sample.extra = 1.0 + ORGANIC_LIGHT * _noise(row, col, 4)
     sample.under = sample.adjacent = sample.underlay = None
-    sample.width_scale = sample.height_scale = 1.0
-    sample.preset = layout.get('texture_preset')
+    sample.width_scale = sample.height_scale = 1.0; sample.preset = layout.get('texture_preset')
     sample.angle = math.radians(layout.get('angle_deg', 0.0))
     if column is None and left < joint and joint <= along < joint + .55:
         sample.under = _organic_sample(label, row, along, across, layout, length,
@@ -198,7 +197,8 @@ def _selected_span(out, label, row, points, layout, maxlen, labels, width, heigh
         preset = TEXTURE_PRESETS.get(layout.get('texture_preset'))
         length = thread * (4.8 if physical else preset['length']) if preset else maxlen
         if physical:
-            length = max(2.4*thread, min(5.5*thread, .92*span*(1+.08*_noise(row, label, 9))))
+            factor = {'silky': 5.8, 'plush': 4.5, 'heavy': 3.8, 'macro_relief': 5.2}
+            length = min(span, thread*factor[layout['texture_preset']])
         local = dict(layout, fill_mode='tatami') if physical else layout
         add_span(out, label, row, points, local, length, labels, width, height)
 def prepare(labels, width, height, layout, max_length=16.0, mode='tatami', density_px=None):
@@ -211,7 +211,8 @@ def prepare(labels, width, height, layout, max_length=16.0, mode='tatami', densi
                                                   density_px / layout['thickness']))
     physical = bool(layout.get('texture_preset') and layout.get('fill_mode'))
     if physical:
-        gap = .55 if mode == 'satin' else SHORT45_SPACING
+        gap = .55 if mode == 'satin' else {
+            'silky': .82, 'plush': .85, 'heavy': .91, 'macro_relief': .88}[layout['texture_preset']]
         layout = dict(layout, physical_exact=True, row_gap=layout['thickness'] * gap)
     elif mode == 'short_45':
         layout = dict(layout, row_gap=layout['thickness'] * SHORT45_SPACING)
@@ -246,5 +247,4 @@ def flood_background(labels, width, height):
                     if 0 <= xx < width and 0 <= yy < height and result[yy * width + xx] == label)
     return result
 def run(data):
-    """Пропуск данных соседних узлов стенда."""
     return bytes(data)

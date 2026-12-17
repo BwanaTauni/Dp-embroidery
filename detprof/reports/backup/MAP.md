@@ -68,7 +68,7 @@ U preview_illuminati tools/preview_illuminati.py - 135 -> raid:off bud:- entry:n
 U catalog_art tools/catalog_art.py - 118 -> raid:off bud:- entry:no nb:raster,fill_chevron,fill_tatami,render_fill
 U preview_cyrillic tools/preview_cyrillic_catalog.py - 118 -> raid:off bud:- entry:no nb:raster,encode_png,catalog_art
 U tests_cyrillic tests/test_cyrillic_catalog.py - 42 -> raid:off bud:- entry:no nb:catalog_art,preview_cyrillic
-U physical_config src/physical_config.py - 133 -> raid:off bud:- entry:no nb:thread_config
+U physical_config src/physical_config.py - 111 -> raid:off bud:- entry:no nb:thread_config
 U preview_macro tools/preview_macro_matrix.py - 120 -> raid:off bud:- entry:no nb:raster,fill_chevron,fill_tatami,render_fill,encode_png,catalog_art
 U tests_physics tests/test_phase17_physics.py - 72 -> raid:off bud:- entry:no nb:physical_config,thread_config,entry,fill_chevron,fill_tatami,preview_macro,catalog_art
 U emblem_shapes tools/emblem_shapes.py - 169 -> raid:off bud:- entry:no nb:catalog_art
@@ -89,3 +89,4 @@ U audit_matrix tools/audit_matrix.py - 61 -> raid:off bud:- entry:no nb:audit_co
 U underlay src/nodes/underlay.py - 62 -> raid:off bud:- entry:no nb:render_fill
 U relay tools/relay.py - 147 -> raid:off bud:- entry:no nb:-
 U satin_phase src/nodes/satin_phase.py - 93 -> raid:off bud:- entry:no nb:fill_satin
+U yarn_shader src/nodes/yarn_shader.py - 70 -> raid:off bud:- entry:no nb:physical_config
