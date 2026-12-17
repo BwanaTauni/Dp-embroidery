@@ -16,6 +16,7 @@ from src.nodes.stitch_macro import configure_short, height_contact
 from src.nodes.fill_tatami import shade_layers as layers, flood_background
 from src.nodes.fill_interlock import interlock, backing
 from src.nodes.underlay import underlay, overlay
+from src.nodes.layer_shadow import draw_seam
 NODE = "render_fill"
 LABEL_BG = 255
 GAP_BG = 0.30
@@ -92,18 +93,16 @@ def _transparent(labels, threads, layout, style, thickness, samples, material, q
         thread = _thread_at(label, threads, cache)
         previous = height_buf[i] if height_buf is not None else -1
         if height_buf is not None: height_buf[i] = -1
-        px, alpha = layers(sh, thread, arg, height_buf, i) if sample else (None, 0)
-        if px is not None:
-            overlay(out, i, px, alpha)
+        if draw_seam(out, i, arg, sh, thread, threads, height_buf):
             if out.alpha[i]: active.append(i)
         elif height_buf is not None: height_buf[i] = previous
     if samples is not None and layout.get("texture_preset") and hasattr(sh, "kernel"):
         active.extend(backing(out, labels, threads, samples, sh))
-    if height_buf is not None: height_contact(out, active, height_buf)
-    _shadow(out, active, quality)
+    if height_buf is None: _shadow(out, active, quality)
+    else: out.height_map = array('f', (max(0.0, v) for v in height_buf))
     if samples is not None and layout.get('fill_mode') != 'short_45':
         contour(out, labels, threads, sh, _thread_at)
-    if quality in ('detailed', 'enhanced') and shader_style == 'macro':
+    if height_buf is None and quality in ('detailed', 'enhanced') and shader_style == 'macro':
         contact_shadow(out, labels)
     return out
 def _opaque(sh, thread, sample, back, quality, height_buf=None, index=None):
@@ -151,7 +150,8 @@ def render(labels, threads, layout, style=None, thickness=None,
                                                          for v in buf[j:j + 3])
             px = _opaque(sh, thread, s, back, quality, height_buf, row + x)
             buf[j], buf[j + 1], buf[j + 2] = px
-    if quality in ('detailed', 'enhanced') and shader_style == 'macro':
+    if height_buf is not None: out.height_map = array('f', (max(0.0, v) for v in height_buf))
+    if height_buf is None and quality in ('detailed', 'enhanced') and shader_style == 'macro':
         contact_shadow(out, labels)
     return out
 def render_stats(labels, threads, layout, style=None, thickness=None):
